@@ -2,20 +2,94 @@
 
 CampusBeat là đồ án ứng dụng Android cho sinh viên Bách khoa. Khách có thể xem video YouTube, nghe nhạc Jamendo và đọc bản tin. Người dùng đăng nhập để lưu nội dung. Quản trị viên quản lý nội dung ngay trong ứng dụng.
 
-Nhóm sẽ dùng React Native, TypeScript và Expo cho ứng dụng, cùng Supabase cho xác thực, dữ liệu và ảnh bìa. Bản nghiệm thu chạy trên Android Studio Emulator.
+Ứng dụng Android dùng React Native, TypeScript và Expo SDK 58. Supabase cung cấp xác thực, dữ liệu và ảnh bìa. Nhóm phát triển và nghiệm thu trên Android Studio Emulator.
 
-| Đường dẫn | Nội dung |
-| --- | --- |
-| [mobile/](mobile/) | Vị trí khởi tạo ứng dụng Expo |
-| [supabase/](supabase/) | Vị trí đặt migration, seed và Edge Functions |
-| [docs/report/](docs/report/) | Nguồn LaTeX và [PDF đặc tả hiện hành](docs/report/report.pdf) |
-| [docs/design/](docs/design/) | [Preview 14 màn hình](docs/design/campusbeat-android-preview.png) và gói nhập Figma |
-| [docs/reference/](docs/reference/) | Slide học phần và báo cáo tham chiếu |
-| [docs/archive/](docs/archive/) | Báo cáo, ghi chú và bản khởi đầu Flutter trước đây |
+| Đường dẫn                          | Nội dung                                                                            |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| [mobile/](mobile/)                 | Ứng dụng Expo, điều hướng và kết nối Supabase                                        |
+| [supabase/](supabase/)             | Cấu hình local, migration, dữ liệu mẫu và kiểm thử cơ sở dữ liệu                     |
+| [docs/report/](docs/report/)       | Nguồn LaTeX và [PDF đặc tả hiện hành](docs/report/report.pdf)                       |
+| [docs/design/](docs/design/)       | [Preview 14 màn hình](docs/design/campusbeat-android-preview.png) và gói nhập Figma |
+| [docs/reference/](docs/reference/) | Slide học phần và báo cáo tham chiếu                                                |
+| [docs/archive/](docs/archive/)     | Báo cáo, ghi chú và bản khởi đầu Flutter trước đây                                  |
 
-Ứng dụng và backend sẽ được khởi tạo trong các nhánh triển khai. Đọc đặc tả trước khi bắt đầu một luồng nghiệp vụ. Dùng mã màn hình, ca sử dụng và API trong báo cáo để đối chiếu thay đổi.
+Bản khởi tạo có ba tab **Trang chủ**, **Thư viện** và **Tài khoản**. Trang chủ gọi `get_home` để đọc danh mục công khai và hiển thị video mẫu từ Supabase. Các tab Thư viện và Tài khoản đã có tuyến điều hướng để nhóm triển khai nghiệp vụ ở các nhánh tiếp theo.
+
+Xem [kế hoạch triển khai và phân công nhóm](docs/IMPLEMENTATION_PLAN.md) để biết đầu việc, người phụ trách và thứ tự tích hợp.
+
+## Chạy trên Windows, macOS và Linux
+
+Cài [Node.js](https://nodejs.org/) từ 22.13 trở lên, JDK 17, [Android Studio](https://developer.android.com/studio) và Docker. Trên Windows và macOS có thể dùng [Docker Desktop](https://docs.docker.com/desktop/). Trong **SDK Manager**, cài Android SDK Platform 37, Build-Tools, Platform-Tools và Android Emulator. Trong **Device Manager**, tạo và khởi động một máy ảo Android, chẳng hạn API 36 với Google APIs. Chọn system image phù hợp với kiến trúc máy, chẳng hạn arm64 trên Apple Silicon. [Hướng dẫn Expo cho máy ảo Android](https://docs.expo.dev/get-started/set-up-your-environment/?buildEnv=local&device=simulated&mode=development-build&platform=android)
+
+### Windows (PowerShell)
+
+Nếu Android SDK dùng vị trí mặc định, chạy các lệnh sau trong terminal dành cho ứng dụng. Nếu SDK nằm ở nơi khác, lấy đường dẫn **Android SDK Location** trong Android Studio.
+
+```powershell
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:Path = "$env:ANDROID_HOME\platform-tools;$env:Path"
+java -version
+adb devices
+```
+
+Nếu `java -version` chưa báo Java 17, đặt `JAVA_HOME` tới thư mục cài JDK 17 và thêm `%JAVA_HOME%\bin` vào Path của Windows.
+
+### macOS (Terminal)
+
+```sh
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
+java -version
+adb devices
+```
+
+Trên Linux, dùng các lệnh tương tự và đặt `ANDROID_HOME` theo vị trí SDK thực tế, thường là `$HOME/Android/Sdk`. Đặt JDK 17 trên `PATH` hoặc qua `JAVA_HOME`. Trước khi chạy ứng dụng, `adb devices` phải liệt kê máy ảo với trạng thái `device`.
+
+### 1. Chạy Supabase
+
+Mở Docker, sau đó chạy từ thư mục gốc của repo. Lần đầu CLI tải các image và áp dụng migration cùng dữ liệu mẫu.
+
+```sh
+npx --yes supabase@3.4.0 start
+npx --yes supabase@3.4.0 status
+```
+
+Sao chép **Publishable key** từ kết quả `status`. Supabase Studio mở tại `http://127.0.0.1:54323`. Hộp thư OTP local mở tại `http://127.0.0.1:54324`. [Hướng dẫn Supabase local](https://supabase.com/docs/guides/local-development/cli/getting-started)
+
+### 2. Cấu hình và chạy ứng dụng
+
+Từ thư mục gốc, dùng lệnh tương ứng với terminal của bạn.
+
+```powershell
+# Windows
+Copy-Item mobile/.env.example mobile/.env.local
+```
+
+```sh
+# macOS và Linux
+cp mobile/.env.example mobile/.env.local
+```
+
+Điền publishable key vào `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Giữ `EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:54321` khi dùng Supabase local trên Android Studio Emulator. Địa chỉ `10.0.2.2` trỏ về máy đang chạy trình giả lập. Chỉ dùng publishable key trong ứng dụng. [Mạng của Android Emulator](https://developer.android.com/studio/run/emulator-networking-address)
+
+Trong terminal đã cấu hình JDK và SDK, chạy từ thư mục gốc.
+
+```sh
+cd mobile
+npm ci
+npm run android
+```
+
+Expo tạo dự án Android, biên dịch và cài development build lên máy ảo đang mở. Màn hình **Trang chủ** hiển thị **Video mẫu YouTube IFrame Player API** khi app kết nối được với Supabase. Các lần sau dùng `npm start` để bật Metro, rồi nhấn `a` để mở bản đã cài. Chạy lại `npm run android` khi thay đổi cấu hình hoặc thư viện có mã Android. [Cách Expo biên dịch ứng dụng cục bộ](https://docs.expo.dev/guides/local-app-development/)
+
+### Kiểm tra khi phát triển
+
+Chạy `npm run typecheck` và `npm run lint` trong `mobile/`. Khi Supabase đang chạy, dùng `npx --yes supabase@3.4.0 test db` từ thư mục gốc để kiểm tra quyền đọc và dữ liệu danh mục. Dừng backend bằng `npx --yes supabase@3.4.0 stop`.
 
 Mỗi thành viên tạo nhánh từ `main` cho phần việc của mình và mở pull request để nhóm review. Trong pull request, ghi phần đã làm, các bước kiểm tra và kết quả trên máy ảo Android nếu thay đổi liên quan đến giao diện hoặc luồng ứng dụng.
+
+## Biên dịch đặc tả
 
 Để biên dịch đặc tả bằng XeLaTeX và BibTeX, chạy từ thư mục gốc của repo.
 
