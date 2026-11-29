@@ -1,0 +1,75 @@
+\documentclass[final]{hcmut-report}
+\usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
+\usepackage{array,longtable,tabularx,enumitem,float,xurl,microtype,fvextra,needspace}
+\definecolor{accent}{HTML}{9F3A21}
+\definecolor{ink}{HTML}{211C1B}
+\definecolor{muted}{HTML}{605654}
+\definecolor{paper}{HTML}{FFF8F3}
+\definecolor{linecolor}{HTML}{EDDDD5}
+\definecolor{ocean}{HTML}{26575A}
+\geometry{left=2.55cm,right=2.15cm,top=1.75cm,bottom=1.75cm,headheight=35pt,headsep=14pt,footskip=22pt}
+\setstretch{1.11}
+\setlength{\parskip}{.26em}
+\setlength{\LTpre}{.3em}
+\setlength{\LTpost}{.45em}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=*}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\renewcommand{\arraystretch}{1.175}
+\setlength{\tabcolsep}{4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\route}[1]{\nolinkurl{#1}}
+\newcommand{\tagid}[1]{\textcolor{accent}{\textbf{#1}}}
+\newcommand{\docnote}[1]{\par\smallskip\noindent\textcolor{ocean}{\textbf{#1}}\quad}
+\newcommand{\screens}[1]{\textsf{#1}}
+\newcommand{\newreportsection}{\clearpage}
+\newenvironment{contract}{\VerbatimEnvironment\begin{Verbatim}[fontsize=\small,breaklines,frame=single,framerule=.3pt,rulecolor=\color{linecolor}]}{\end{Verbatim}}
+\tikzset{flowbox/.style={draw=linecolor,fill=paper,rounded corners=2pt,align=center,font=\small\sffamily,inner xsep=6pt,inner ysep=5pt},flowedge/.style={-{Stealth[length=2mm]},draw=muted,semithick},flowlabel/.style={font=\scriptsize\sffamily,fill=white,inner sep=1pt}}
+\hypersetup{pdftitle={CampusBeat -- Đặc tả yêu cầu và thiết kế MVP Android},pdfauthor={Nguyễn Tấn Đạt, Trần Nguyên Anh, Võ Quốc Phong},pdfsubject={CO3043 -- Phát triển ứng dụng trên thiết bị di động},citecolor=accent,urlcolor=ocean}
+\coursename{\parbox[c]{0.82\linewidth}{\centering PHÁT TRIỂN ỨNG DỤNG TRÊN THIẾT BỊ DI ĐỘNG\\(CO3043)}}
+\reporttype{Đặc tả yêu cầu và thiết kế}
+\title{\LARGE CampusBeat\\[.35em]\Large MVP Android dành cho sinh viên Bách khoa}
+\advisor{Phan Trần Minh Khuê}
+\stuname{%
+  & Nguyễn Tấn Đạt & 2352234 \\
+  & Trần Nguyên Anh & 2352069 \\
+  & Võ Quốc Phong & 2352913 \\
+}
+\begin{document}
+\coverpage
+\section*{Tóm tắt}
+CampusBeat là ứng dụng dành cho sinh viên Trường Đại học Bách khoa, Đại học Quốc gia Thành phố Hồ Chí Minh. Khách có thể xem video YouTube nhúng, nghe trọn bài hát từ Jamendo và đọc toàn văn bản tin do nhóm biên soạn. Tài khoản cá nhân bổ sung Thư viện lưu từng mục. Quản trị viên quản lý danh mục và xuất bản ngay trong ứng dụng.
+ 
+Bản đặc tả quy định phạm vi MVP Android, yêu cầu, luồng xác thực email bằng mã OTP, hành vi phát nội dung, thiết kế giao diện, mô hình PostgreSQL, hợp đồng Supabase và kế hoạch nghiệm thu trên Android Studio Emulator. Các mô hình, giao diện và ca kiểm thử trong báo cáo là đầu vào cho triển khai và nghiệm thu.
+\bigskip
+
+\tableofcontents
+
+\newreportsection
+\input{chapters/c1_introduce/introduction}
+\input{chapters/c2_relative_work/relative_work}
+\newreportsection
+\input{chapters/c3_requirement_analysis/requirement_analys}
+\input{chapters/c4_architecture/architecture}
+\newreportsection
+\input{chapters/c5_workflows/workflows}
+\newreportsection
+\input{chapters/c6_data_api/data_api}
+\input{chapters/c7_uiux/uiux}
+\newreportsection
+\input{chapters/c9_testing/testing}
+\input{chapters/c8_traceability/traceability}
+\input{chapters/c10_constraints/constraints}
+\input{chapters/c11_conclusion/conclusion}
+
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\bibliographystyle{unsrt}
+\bibliography{refs/campusbeat}
+\end{document}

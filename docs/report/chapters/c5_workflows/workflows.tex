@@ -1,0 +1,101 @@
+\section{Luồng nghiệp vụ}
+\label{sec:flow}
+\subsection{Điều hướng và vai trò}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[flowbox,text width=3.1cm] (root) {CampusBeat};
+\node[flowbox,text width=4cm,below=of root,xshift=-5.1cm] (home) {S01 · Trang chủ};
+\node[flowbox,text width=4cm,below=of root] (lib) {S10 · Thư viện};
+\node[flowbox,text width=4cm,below=of root,xshift=5.1cm] (acc) {S07 · Tài khoản};
+\node[flowbox,text width=4cm,below=of home] (areas) {S02/S04/S05\\Video / Nhạc / Bản tin};
+\node[flowbox,text width=4cm,below=of areas] (detail) {S03/S06/S11\\Chi tiết / Đang phát / Đọc};
+\node[flowbox,text width=4cm,below=of lib] (gate) {Khách được mời đăng nhập\\Có phiên thì mở mục đã lưu};
+\node[flowbox,text width=4cm,below=of acc] (auth) {S08/S09\\Đăng nhập, đăng ký, OTP};
+\node[flowbox,text width=4cm,below=of auth] (admin) {S12/S13/S14\\Quản lý, soạn tin, thêm URL};
+\draw[flowedge] (root)--(home);
+\draw[flowedge] (root)--(lib);
+\draw[flowedge] (root)--(acc);
+\draw[flowedge] (home)--(areas);
+\draw[flowedge] (areas)--(detail);
+\draw[flowedge] (gate)--(detail);
+\draw[flowedge] (lib)--(gate);
+\draw[flowedge] (acc)--(auth);
+\draw[flowedge] (acc.east)--++(3mm,0)|- node[pos=.66,flowlabel]{Admin} (admin.east);
+\end{tikzpicture}
+\caption{Kiến trúc thông tin và đường vào màn hình theo vai trò}
+\end{figure}
+
+\subsection{Xác thực và tiếp tục thao tác lưu}
+Bật Confirm email của Supabase Auth. Đặt mẫu Confirm signup chứa \verb|{{ .Token }}| và hướng dẫn nhập mã trực tiếp trên S09. Định cấu hình SMTP với địa chỉ gửi thuộc miền đã xác minh và gửi thử tới hộp thư thật của ca nghiệm thu. Mật khẩu tối thiểu tám ký tự theo cấu hình đề xuất, kiểm tra cùng quy tắc tại app và Auth. S08 dùng \code{signUp} cho đăng ký và \code{signInWithPassword} cho lần đăng nhập sau. S09 dùng \code{verifyOtp} với \code{type: 'email'}. Gửi lại bằng \code{resend} với \code{type: 'signup'}. Mã sai hoặc hết hạn có thể cùng trả \code{otp_expired}. Hiển thị “Mã không đúng hoặc đã hết hạn”, giữ ô nhập và cho gửi lại theo giới hạn của Auth. Cấu hình thời hạn OTP dự kiến 10 phút và khoảng chờ gửi lại 60 giây. Bộ đếm giao diện chỉ hỗ trợ người dùng. Máy chủ xác định thời hạn và giới hạn thực tế.\citep{supaauth,supatemplate,supaotp,suparesend,supasmtp}
+ 
+Khi khách bấm Lưu, app nhớ \code{item_id} và tuyến màn hình cùng tham số trong bộ nhớ tiến trình. Chuyển qua ứng dụng email vẫn giữ ý định nếu tiến trình còn sống. Đóng hẳn app, hủy luồng hoặc đăng xuất xóa ý định. Phiên được lưu an toàn để tiếp tục dùng tài khoản, còn ý định lưu chỉ thuộc lần sử dụng hiện tại. Khi trở lại màn đích, đọc lại quyền đọc mục. Nếu mục đã gỡ sau lúc bấm Lưu, hiển thị mục không còn khả dụng. Lỗi ghi tạm thời cho phép Thử lưu lại bằng cùng ID. Máy chủ chống trùng khi gửi lại sau khi mất phản hồi.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=3mm,otpbox/.style={flowbox,font=\footnotesize\sffamily,inner ysep=4pt}]
+\node[otpbox,text width=6.4cm] (start) {S03/S06/S11 · Khách bấm Lưu\\Giữ ID và màn đích trong bộ nhớ};
+\node[otpbox,text width=4.9cm,below=of start] (sign) {S08 · Chọn cách xác thực};
+\node[otpbox,text width=4.9cm,below=of sign,xshift=-4.8cm] (pass) {A08 · Đăng nhập bằng mật khẩu\\Sai thông tin thì thử lại};
+\node[otpbox,text width=4.9cm,below=of sign,xshift=4.8cm] (reg) {A07 · Đăng ký\\Máy chủ gửi OTP qua SMTP};
+\node[otpbox,text width=4.9cm,below=of reg] (otp) {S09 · A09 nhập và xác nhận OTP\\A10 gửi lại khi cần};
+\node[otpbox,text width=4.9cm,below=3mm of otp,xshift=-4.8cm] (session) {Nhận phiên hợp lệ\\A05 · Gửi lệnh lưu};
+\node[otpbox,text width=4.9cm,below=of session,xshift=-4.4cm] (ok) {Thành công\\Quay về màn cũ, hiện Đã lưu};
+\node[otpbox,text width=4.9cm,below=of session,xshift=4.4cm] (fail) {Ghi lỗi\\Quay về, giữ phiên, cho thử lại};
+\draw[flowedge] (start)--(sign);
+\draw[flowedge] (sign)--(pass);
+\draw[flowedge] (sign)--(reg);
+\draw[flowedge] (reg)--(otp);
+\draw[flowedge] (pass.south)|-(session.west);
+\draw[flowedge] (otp.south)--(otp.south |- session.east)--node[flowlabel,above]{Mã hợp lệ}(session.east);
+\draw[flowedge] (session)--(ok);
+\draw[flowedge] (session)--(fail);
+\end{tikzpicture}
+\caption{Lưu sau đăng nhập hoặc đăng ký OTP. Hủy hay đóng app kết thúc nhánh lưu chờ.}
+\label{fig:otpflow}
+\end{figure}
+
+\subsection{Công bố và gỡ nội dung}
+Với bản tin, S13 kiểm tra trường bắt buộc, tải ảnh bìa mới lên Storage rồi gọi giao dịch đăng. Chỉ sau khi giao dịch thành công nội dung mới xuất hiện công khai. Sửa dùng cùng ID và chỉ đổi thời gian cập nhật. Ứng dụng hiển thị cảnh báo khi rời biểu mẫu còn thay đổi trong bộ nhớ. Với video và bài hát, S14 kiểm tra liên kết và hiển thị metadata do máy chủ trả về. Bấm Thêm mới kiểm tra lại nguồn và ghi vào danh mục. Mục đã gỡ được phục hồi qua S12. Với bản tin, nút tương ứng là Đăng lại. Mục mới và mục đăng lại có thời gian công bố do máy chủ cấp. Lệnh gỡ không xóa bản ghi hay mục đã lưu, vì vậy các mục cũ vẫn giữ liên kết đến đúng ID.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8mm and 11mm]
+\node[flowbox,text width=4cm] (form) {Biểu mẫu đang mở\\Dữ liệu chỉ trong bộ nhớ};
+\node[flowbox,text width=4cm,right=of form] (live) {Đang công khai\\Đọc được qua API};
+\node[flowbox,text width=4cm,right=of live] (off) {Đã gỡ\\Chỉ admin thấy nội dung};
+\draw[flowedge] (form)-- node[flowlabel,above]{Đăng / Thêm} (live);
+\draw[flowedge] ($(live.east)+(0,.15)$)--node[flowlabel,above]{Gỡ}($(off.west)+(0,.15)$);
+\draw[flowedge] ($(off.west)+(0,-.15)$)--node[flowlabel,below]{Phục hồi}($(live.east)+(0,-.15)$);
+\end{tikzpicture}
+\caption{Vòng đời công bố. Lỗi ghi giữ nguyên trạng thái trước đó.}
+\end{figure}
+
+\subsection{Phát nhạc và chuyển sang video}
+\begin{enumerate}
+\item Khi chọn bài trong Nhạc, danh sách kết quả hoặc Thư viện, ghi lại thứ tự các hàng đã tải trong danh sách tại thời điểm chọn và giữ các ID bài hát phía sau. Với Trang chủ, dùng thứ tự nhóm Nhạc đang hiển thị. Nếu xuất phát từ Thư viện Tất cả thì chỉ lấy các bài hát phía sau. Mục vừa ẩn không được phát. Kết quả tìm kiếm hoặc lọc thay đổi sau đó không sửa hàng đợi hiện tại.
+\item Mỗi lần bắt đầu bài, yêu cầu URL stream mới. Nếu phát bài do người dùng chọn mà nguồn lỗi thì hiển thị lỗi và cho thử lại. Khi hết bài, duyệt các ID kế tiếp theo thứ tự đã ghi, bỏ qua bài đã gỡ hoặc được xác định không khả dụng ở nguồn. Lỗi mạng tạm thời dừng chuyển bài và cho thử lại mục đang xét. Hết danh sách thì dừng. Nút Bài sau dùng cùng quy tắc, Bài trước quay về bài khả dụng đã phát trong phiên này.
+\item Vào S03 khi đang nghe nhạc vẫn tiếp tục nghe tới khi IFrame báo \code{PLAYING}. Khi đó dừng tạm nhạc tại vị trí hiện tại. Chặn phát nhạc từ thanh thu gọn, màn Đang phát hoặc điều khiển Android trong khi video giữ phiên phát. Khi rời S03 hoặc Android đưa ứng dụng xuống nền, dừng và hủy IFrame. Nhạc tiếp tục sau khi người dùng bấm Phát tiếp.
+\item Khi quay lại ứng dụng từ Home hoặc màn khóa, trình phát nhạc và vị trí khớp với điều khiển media của Android. Danh sách và vị trí phát chỉ phục vụ phiên nghe hiện tại. Khi mở lại sau khi ứng dụng đã bị đóng hẳn thì bắt đầu phiên mới.
+\end{enumerate}
+
+\subsection{Đặc tả thao tác}
+\small
+\begin{longtable}{@{}L{1.10cm}L{3.45cm}L{6.00cm}L{4.40cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Điểm vào và tiền điều kiện} & \textbf{Các bước chính} & \textbf{Ngoại lệ và hậu điều kiện} \\
+\midrule\endhead
+UC01 & Khách hoặc có phiên mở S01. & (1) Tải ba nhóm qua A01. (2) Chọn thẻ để mở mục hoặc Xem tất cả để mở danh mục tương ứng. & Nhóm rỗng vẫn đi tới danh mục. Lỗi tải hiện Thử lại. Kết quả là đúng màn theo thẻ hoặc nhóm đã chọn. \\
+UC02 & Từ S01 tới S02, S04 hoặc S05. & (1) Nhập từ khóa và chọn chuyên mục nếu ở S05. (2) A02 trả trang đầu. (3) Cuộn để lấy trang kế, chọn kết quả để mở. & Từ khóa mới bỏ cursor cũ. Trang rỗng giữ bộ lọc. Lỗi lấy thêm giữ các hàng đã tải. \\
+UC03 & Khách hoặc có phiên mở video công khai. & (1) A03 lấy ID YouTube. (2) S03 nạp IFrame và người dùng bấm Phát. (3) Khi nhận sự kiện phát, điều phối nhạc theo quy tắc ở trên. (4) Rời màn thì hủy player. & Lỗi nhúng báo mã đã phân loại. Mục 404 dừng trước khi nạp IFrame. Kết thúc không còn tiếng video. \\
+UC04 & Khách hoặc có phiên chọn bài công khai. & (1) Ghi lại thứ tự bài tại nguồn chọn. (2) A03 và A13 cấp metadata/URL. (3) Mở S06 và kích hoạt điều khiển media. (4) Hết bài duyệt các ID kế tiếp. & Bỏ qua bài đã gỡ hoặc nguồn xác định không khả dụng. Mất mạng cho thử lại. Hết ID thì dừng. Đổi màn trong app giữ phiên nhạc nếu chưa phát video. \\
+UC05 & Khách hoặc có phiên mở một bản tin. & (1) A03 lấy toàn văn và thông tin công bố. (2) A14 đọc ảnh. (3) Người đọc cuộn nội dung và có thể mở URL gốc. & 404 chỉ hiện thông báo không khả dụng. Lỗi ảnh hiện bìa giữ chỗ, vẫn đọc được toàn văn đã trả hợp lệ. \\
+UC06 & Tác nhân chưa có phiên mở S08 từ S07 hoặc luồng lưu. & (1) Nhập email/mật khẩu. (2) Đăng nhập bằng A08 hoặc đăng ký A07. (3) Với đăng ký, mở S09 và nhập OTP qua A09. (4) Nhận phiên rồi mở màn đích. & A10 gửi lại mã. Sai hoặc hết hạn giữ ở S09. Hủy không tạo phiên trong ứng dụng. Nếu chỉ vào từ S07 thì về Tài khoản. \\
+UC07 & Khách hoặc có phiên bấm Lưu ở chi tiết; mục đang công khai. & (1) Nếu thiếu phiên, giữ ID và tuyến đích. (2) Hoàn tất UC06. (3) Gọi A05 và về màn đích. (4) Xác nhận Đã lưu khi máy chủ phản hồi. & Hủy S09 hoặc đóng hẳn app bỏ ý định. 404 sau xác thực báo mục đã gỡ, không lưu. Lỗi mạng giữ phiên và nút Thử lưu lại. \\
+UC08 & Có phiên, mở S10 hoặc chọn Bỏ lưu ở chi tiết. & (1) Xem A04 theo bộ lọc. (2) Chọn mở mục công khai hoặc Bỏ lưu. (3) A06 xác nhận rồi bỏ dòng. & Mục đã gỡ chỉ mở thao tác Bỏ lưu. Gỡ lỗi giữ dòng. Đăng lại hiện đúng mục cũ nếu còn lưu. \\
+UC09 & Admin mở S13 từ S12, có quyền ghi. & (1) Soạn mới hoặc lấy dữ liệu A24. (2) Chọn và tải ảnh A21 nếu mới/đổi ảnh. (3) A16 kiểm tra và ghi. (4) Từ S12 xác nhận gỡ hoặc chọn Đăng lại qua A17. & Sai trường giữ biểu mẫu. Ghi xung đột yêu cầu tải lại. Gỡ thành công chặn đọc công khai ở lần tải lại, giữ ID và liên kết lưu. \\
+UC10 & Admin mở S14 từ S12, có liên kết nguồn. & (1) Dán URL, gọi A19. (2) Đối chiếu tiêu đề, tác giả, bấm Thêm và gọi A20. (3) Dùng A17 tại S12 để gỡ hoặc phục hồi. & Sai nguồn, không phát được hoặc trùng thì không tạo mục. Mục trùng đã gỡ có thể phục hồi cùng ID. Trạng thái nguồn được kiểm tra khi phát. \\
+UC11 & Có phiên, mở S07. & (1) A12 tính vai trò. (2) Admin thấy và mở Quản lý nội dung. (3) Server xác minh lại quyền khi đọc/ghi quản trị. & Tài khoản tự đăng ký không có quyền admin. Nếu bị thu hồi quyền, từ chối truy cập và hiển thị S07. \\
+\bottomrule
+\end{longtable}
+\normalsize

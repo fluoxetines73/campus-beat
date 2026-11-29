@@ -1,0 +1,23 @@
+\section{Bối cảnh và phạm vi}
+\label{sec:context}
+\subsection{Vấn đề và đối tượng}
+Giữa các tiết học hoặc khi di chuyển, sinh viên có thể muốn mở một video đã chọn lọc, nghe nhạc trong lúc dùng ứng dụng khác, hoặc tra một bản tin của trường. Giả định sản phẩm là việc tổ chức ba nhóm trên một Trang chủ và cho phép lưu từng mục sẽ giảm thao tác chuyển ứng dụng khi muốn tìm lại. Nhu cầu và mức độ hữu ích của thiết kế cần được kiểm chứng qua các tác vụ ở Mục~\ref{sec:ux-test}. Cách xác định tác vụ ngắn, phản hồi khi chờ và quản lý tài nguyên dựa trên Chương 1. Cách ưu tiên, dựng luồng, làm mẫu và thử tính khả dụng dựa trên Chương 2 của CO3043.\citep{co3043ch1,co3043ch2}
+
+\noindent\begin{tabularx}{\linewidth}{@{}L{3.1cm}YY@{}}
+\toprule
+\textbf{Nhóm người dùng} & \textbf{Tình huống giả định} & \textbf{Kết quả cần đạt} \\
+\midrule
+Khách & Sinh viên tìm lại tên kênh hoặc đọc một thông báo vừa được nhắc. & Tìm và mở nội dung công khai ngay khi vào ứng dụng. \\
+Người dùng đã đăng nhập & Sinh viên muốn giữ một bài hát hay bản tin để mở lại. & Lưu, tìm lại, bỏ lưu bằng Thư viện cá nhân. \\
+Quản trị viên & Thành viên nhóm biên tập bản tin hoặc cập nhật danh mục nguồn. & Đăng, gỡ và phục hồi đúng mục bằng tài khoản được cấp quyền trước. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Ranh giới MVP}
+Bản đầu chạy trên Android bằng React Native, TypeScript và Expo development build. Máy phát triển có thể dùng Windows, Linux hoặc macOS. Toàn bộ trình diễn và nghiệm thu thao tác ứng dụng diễn ra trên Android Studio Emulator. Mã khởi đầu Flutter và Supabase được lưu trong \route{docs/archive/CampusBeat_Starter.zip}. Báo cáo này xác định triển khai React Native mới.
+
+\textbf{Trong phạm vi.} Trang chủ và danh mục công khai gồm Video, Nhạc, Bản tin. Mỗi danh mục có tìm kiếm riêng, Bản tin có lọc chuyên mục. Phạm vi còn có phát nhúng video, nghe trọn bài và phát nhạc nền, đăng ký/xác thực OTP, đăng nhập bằng mật khẩu, Thư viện cá nhân và quản trị nội dung trong app. Đối tượng phục vụ là sinh viên Bách khoa. Email cá nhân là thông tin đăng ký và xác thực hộp thư.
+
+\textbf{Ngoài phạm vi.} iOS, đếm giờ tập trung, lịch sử học, cá nhân hóa theo sở thích, tạo playlist hoặc lưu cả playlist, tải nội dung ngoại tuyến, đăng nhập Google và khôi phục mật khẩu.
+
+Các quy ước về phân trang, biểu mẫu, thời hạn OTP, bố cục mockup và bộ dữ liệu thử trong các phần sau là lựa chọn thiết kế phục vụ triển khai MVP.

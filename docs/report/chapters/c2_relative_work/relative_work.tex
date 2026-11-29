@@ -1,0 +1,23 @@
+\section{Tham chiếu và ưu tiên}
+\noindent\begin{tabularx}{\linewidth}{@{}L{3.1cm}YY@{}}
+\toprule
+\textbf{Tham chiếu} & \textbf{Áp dụng trong CampusBeat} & \textbf{Giới hạn} \\
+\midrule
+YouTube & Nhận diện thumbnail, tiêu đề, tên kênh và trình phát chính thức.\citep{youtubeiframe} & Danh mục do nhóm chọn, chỉ phát video cho phép nhúng. \\
+SoundCloud và Jamendo & Tham chiếu thanh phát thu gọn từ SoundCloud. Jamendo cấp metadata, luồng nghe và thông tin giấy phép.\citep{soundcloud,jamtracks} & Chỉ phát các bài trong danh mục CampusBeat theo thứ tự đang xem. \\
+Thông báo HCMUT & Tham chiếu cách trình bày đối tượng, hồ sơ, thời hạn và nguồn chính thức khi biên soạn tin.\citep{hcmutnotice} & Chỉ có bản tin do nhóm biên soạn và quản lý. \\
+\bottomrule
+\end{tabularx}
+
+\noindent Điểm thuận lợi của danh mục biên tập là sinh viên có thể xem cả nội dung phát và nội dung đọc qua cùng một điều hướng. Danh mục phụ thuộc khâu biên tập, mạng và điều kiện của nhà cung cấp. Vì vậy, lưu mục và gỡ mục cần có trạng thái riêng, còn lỗi phát có phản hồi theo nguồn.
+
+\subsection{Ưu tiên theo tác động và công sức}
+\noindent\begin{tabularx}{\linewidth}{@{}L{3.1cm}YY@{}}
+\toprule
+\textbf{Tác động / công sức} & \textbf{Hạng mục} & \textbf{Thứ tự thực hiện dự kiến} \\
+\midrule
+Cao / vừa & Trang chủ, tra từng danh mục, đọc toàn văn, hiển thị tải/rỗng/lỗi. & Hoàn thiện luồng từ truy vấn dữ liệu đến hiển thị để thử tác vụ tra cứu sớm. \\
+Cao / cao & OTP, RLS, Thư viện, đăng/gỡ/phục hồi, nhúng YouTube và phát nhạc nền. & Thử sớm tích hợp OTP và hai trình phát trên emulator, sau đó hoàn thiện các luồng xuyên suốt. \\
+Thấp đối với MVP & Cá nhân hóa, playlist người dùng, hỗ trợ thêm nền tảng. & Để ngoài phạm vi đã chốt. \\
+\bottomrule
+\end{tabularx}

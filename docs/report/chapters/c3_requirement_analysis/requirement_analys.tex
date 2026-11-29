@@ -1,0 +1,39 @@
+\section{Yêu cầu theo kết quả sử dụng}
+\label{sec:req}
+Mỗi mã \textbf{UC} đi với một kết quả sử dụng. Tiêu chí bên dưới là điều kiện chấp nhận. Mục~\ref{sec:trace} liên kết các mã này với màn hình, hợp đồng API và ca kiểm thử.
+
+\subsection{Khám phá và sử dụng nội dung}
+\begin{longtable}{@{}L{1.25cm}L{5.05cm}L{9.05cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
+\midrule\endhead
+\tagid{UC01} & Là khách, tôi muốn thấy mục mới của cả ba mảng để chọn nội dung nhanh. & Trang chủ xếp riêng Video, Nhạc, Bản tin theo thời điểm công bố mới nhất. Mỗi nhóm có nút Xem tất cả tới danh mục tương ứng. Thanh điều hướng dưới chỉ có Trang chủ, Thư viện, Tài khoản. \\
+\tagid{UC02} & Là khách, tôi muốn tra đúng nội dung để mở mục cần dùng. & Video tìm theo tiêu đề hoặc tên kênh. Nhạc tìm theo tên bài hoặc nghệ sĩ. Bản tin tìm theo tiêu đề, có thể kết hợp với bộ lọc một chuyên mục. Kết quả chỉ gồm mục công khai. Truy vấn rỗng trả về danh mục hiện tại. \\
+\tagid{UC03} & Là khách, tôi muốn xem video ngay trong ứng dụng để giữ ngữ cảnh. & Màn chi tiết phát YouTube IFrame sau thao tác Phát. Rời màn dừng video. Lỗi mạng, lỗi nhà cung cấp và video cấm nhúng có thông báo thích hợp. \\
+\tagid{UC04} & Là khách, tôi muốn nghe trọn bài và tiếp tục nghe khi chuyển màn. & Có màn Đang phát, thanh thu gọn, điều khiển media Android và phát nền qua Home hoặc khóa máy. Hết bài phát tiếp theo thứ tự các hàng nhạc đã tải tại lúc chọn, bỏ qua bài phía sau bị gỡ hoặc không khả dụng rồi dừng ở cuối. Khi video bắt đầu phát, nhạc dừng tạm tại vị trí hiện tại và người dùng chủ động Phát tiếp. \\
+\tagid{UC05} & Là khách, tôi muốn đọc toàn văn bản tin ngay trong app. & Thứ tự là ảnh bìa, thời gian đăng, tiêu đề, toàn văn và liên kết gốc nếu có. Hiển thị tên đơn vị nếu được nhập. Bản tin thuộc đúng một trong năm chuyên mục đã quy định. \\
+\bottomrule
+\end{longtable}
+
+\Needspace{6\baselineskip}
+\subsection{Tài khoản và Thư viện}
+\begin{longtable}{@{}L{1.25cm}L{5.05cm}L{9.05cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
+\midrule\endhead
+\tagid{UC06} & Là khách, tôi muốn xác nhận email cá nhân để dùng tài khoản. & Đăng ký bằng email, mật khẩu. OTP được gửi qua email và nhập trực tiếp trong app. Có lỗi cho mã sai/hết hạn và chức năng gửi lại. Xác nhận đúng cấp phiên tự động. Các lần sau đăng nhập bằng email/mật khẩu. \\
+\tagid{UC07} & Là người đọc hoặc nghe, tôi muốn lưu đúng mục để tìm lại. & Khi khách bấm Lưu, nhớ mục và màn trước khi đăng nhập hoặc đăng ký OTP. Sau khi có phiên, gửi lệnh lưu và trở lại màn đó. Chỉ hiện Đã lưu khi máy chủ xác nhận. Lỗi ghi giữ phiên và cho Thử lưu lại. Hủy xác thực hoặc đóng hẳn app xóa ý định chờ. \\
+\tagid{UC08} & Là người dùng, tôi muốn quản lý các mục đã lưu của mình. & Mặc định Tất cả, lọc Video/Nhạc/Bản tin, lưu mới nhất trước, thao tác lặp không tạo mục trùng. Từng tài khoản chỉ đọc và bỏ lưu của mình. Mục bị gỡ có dòng giữ chỗ và Bỏ lưu. Chi tiết bị chặn cho đến lúc mục phục hồi với cùng ID. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Quản lý nội dung}
+\begin{longtable}{@{}L{1.25cm}L{5.05cm}L{9.05cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
+\midrule\endhead
+\tagid{UC09} & Là quản trị viên, tôi muốn đăng, sửa và gỡ bản tin để cập nhật nội dung công khai. & Đăng trực tiếp sau xác thực dữ liệu. Ảnh bìa lấy từ thư viện thiết bị, cùng tiêu đề, chuyên mục và toàn văn là bắt buộc. Sửa hoặc đăng lại giữ nguyên ID. Khách không đọc được nội dung sau khi tải lại mục đã gỡ. \\
+\tagid{UC10} & Là quản trị viên, tôi muốn thêm hoặc gỡ mục nguồn để kiểm soát danh mục phát. & Dán URL YouTube hoặc Jamendo rồi xem trước tên nội dung và kênh/nghệ sĩ. Bấm Thêm mới công bố. Báo lỗi URL/nguồn/mục trùng. Có gỡ và phục hồi cùng ID. Không tìm kiếm trực tiếp trên nguồn ngoài trong màn quản lý. \\
+\tagid{UC11} & Là quản trị viên được cấp quyền, tôi muốn quản lý trong cùng ứng dụng. & Vào Quản lý nội dung qua Tài khoản. Mọi tài khoản tự đăng ký là tài khoản thường. Máy chủ kiểm tra quyền đối với các lệnh quản trị, kể cả yêu cầu gửi trực tiếp. \\
+\bottomrule
+\end{longtable}

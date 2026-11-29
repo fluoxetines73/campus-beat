@@ -1,0 +1,125 @@
+\section{Giao diện và bàn giao thiết kế}
+\label{sec:ui}
+Các hình dưới trình bày giao diện Android mới được tạo từ bản preview CampusBeat. Thiết kế sử dụng nền sáng, chữ tối, sắc cam đất, ảnh bìa và thanh phát nhạc thu gọn. Nội dung và ảnh trong hình có tính minh họa. Các màn hình được đánh mã S01--S14 để đối chiếu với luồng nghiệp vụ và bảng trạng thái bên dưới.\citep{campusfigma,soundcloud}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s01.png}\par
+\smallskip\footnotesize\textbf{S01 · Trang chủ}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s02.png}\par
+\smallskip\footnotesize\textbf{S02 · Video}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s03.png}\par
+\smallskip\footnotesize\textbf{S03 · Chi tiết video}
+\end{minipage}
+\caption{Màn hình Trang chủ và xem video}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s04.png}\par
+\smallskip\footnotesize\textbf{S04 · Nhạc}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s06.png}\par
+\smallskip\footnotesize\textbf{S06 · Đang phát}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s10.png}\par
+\smallskip\footnotesize\textbf{S10 · Thư viện}
+\end{minipage}
+\caption{Màn hình nghe nhạc và Thư viện}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s05.png}\par
+\smallskip\footnotesize\textbf{S05 · Bản tin}
+\end{minipage}\hspace{0.08\linewidth}
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s11.png}\par
+\smallskip\footnotesize\textbf{S11 · Đọc bản tin}
+\end{minipage}
+\caption{Màn hình danh sách và đọc bản tin}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s07.png}\par
+\smallskip\footnotesize\textbf{S07 · Tài khoản}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s08.png}\par
+\smallskip\footnotesize\textbf{S08 · Đăng nhập}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s09.png}\par
+\smallskip\footnotesize\textbf{S09 · Xác nhận email}
+\end{minipage}
+\caption{Màn hình tài khoản và xác thực}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s12.png}\par
+\smallskip\footnotesize\textbf{S12 · Quản lý nội dung}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s13.png}\par
+\smallskip\footnotesize\textbf{S13 · Soạn bản tin}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}
+\centering
+\includegraphics[width=\linewidth]{graphics/ui/s14.png}\par
+\smallskip\footnotesize\textbf{S14 · Thêm liên kết}
+\end{minipage}
+\caption{Màn hình quản lý dành cho quản trị viên}
+\end{figure}
+
+\subsection{Chức năng và trạng thái cần bàn giao}
+\footnotesize
+\begin{longtable}{@{}L{2.0cm}L{5.25cm}L{8.1cm}@{}}
+\toprule
+\textbf{Màn} & \textbf{Thành phần và điều hướng} & \textbf{Trạng thái đặc thù} \\
+\midrule\endhead
+S01 & Ba dải mới nhất, Xem tất cả và ba tab. & Một nhóm rỗng vẫn hiện tiêu đề và liên kết tới danh mục. Có tải, lỗi tải, kéo làm mới. \\
+S02/S04 & Tìm kiếm theo mảng, danh sách cuộn. & Từ khóa không có kết quả hiển thị thông báo cùng nút xóa tìm kiếm. Lỗi trang sau giữ các hàng đã tải. \\
+S03 & Vùng nhúng, tên kênh và Lưu. & Chưa phát, đang tải, phát, lỗi nhúng, đã gỡ. Nút Thử lại nằm ngoài vùng IFrame. \\
+S05 & Tìm theo tiêu đề, chọn chuyên mục, danh sách. & Tất cả hoặc một trong năm chuyên mục. Rỗng và lỗi tải giữ bộ lọc. \\
+S06 & Điều khiển, ảnh bài, lưu, nguồn và giấy phép. & Tạm dừng, tải đệm, đang phát, giữ vị trí khi nhường video, hết danh sách, lỗi nguồn. \\
+S07/S08 & Trạng thái phiên. Đăng nhập/đăng ký hoặc đăng xuất. & Nút Quản lý nội dung chỉ xuất hiện khi A12 trả admin. Sai mật khẩu hoặc dữ liệu biểu mẫu có nhắc tại chỗ. \\
+S09 & Nhập một mã, Xác nhận, Gửi lại và Hủy. & Mã thiếu, mã sai/hết hạn, đang gửi, thời gian chờ, lỗi SMTP/mạng. \\
+S10 & Bốn bộ lọc, danh sách mục lưu, Bỏ lưu. & Khách được mời đăng nhập. Phiên mới tải dữ liệu riêng. Mục gỡ dùng “Video đã được gỡ”, “Bài hát đã được gỡ” hoặc “Bản tin đã được gỡ”. \\
+S11 & Bìa, ngày, tiêu đề, nội dung đầy đủ, đơn vị và nguồn nếu có. & Bài gỡ khi tải lại chỉ hiện trạng thái không khả dụng. Lỗi ảnh có hình giữ chỗ. \\
+S12 & Lọc loại, trạng thái, thao tác theo từng mục. & Xác nhận trước khi gỡ. Thành công làm mới danh sách. Hết quyền quay về Tài khoản. \\
+S13 & Chọn ảnh hệ thống, nhập nội dung và đăng/sửa. & Lỗi bắt buộc sát trường. Tải ảnh/ghi đang chờ chống bấm lặp. Ghi lỗi giữ biểu mẫu. \\
+S14 & Dán URL, Xem trước, Thêm. & Đổi URL xóa bản xem trước cũ. Mục đã có báo trùng. Mục đã gỡ có đường tới S12 để phục hồi. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection{Quy cách Android và khả năng tiếp cận}
+Chọn nền sáng \texttt{\#FAF9F6}, bề mặt trắng \texttt{\#FFFFFF}, chữ \texttt{\#211D1A}, màu hành động \texttt{\#B73812} và chữ phụ \texttt{\#615851}. Đây là mã màu đề xuất. Dùng Roboto hệ thống, cỡ gợi ý 24~sp cho tiêu đề màn, 18~sp cho tiêu đề nhóm, 16~sp cho nội dung chính và 14~sp cho chú thích. Khung 8~dp, lề màn 16~dp, góc thẻ 12~dp. Ảnh media dùng tỉ lệ 16:9 hoặc vuông tùy loại và bố cục. Icon hệ thống/vector và ảnh bìa dùng bản phù hợp mật độ màn hình. Hình ảnh co theo chiều rộng. Chừa khoảng cho thanh hệ thống, bàn phím và thanh phát thu gọn.
+
+Mục tiêu tương phản chữ thường là tối thiểu 4,5:1 và vùng chạm nhỏ nhất 48~dp mỗi cạnh. Phóng to chữ theo hệ thống bằng bố cục co giãn và xuống dòng. Các nút chỉ có biểu tượng được đặt nhãn và vai trò để TalkBack đọc rõ. Trạng thái lưu, lỗi và mục bị gỡ cần thể hiện bằng chữ hoặc nhãn cùng màu. Mã OTP dùng một trường có nhãn, cho dán đủ mã và giữ số 0 đầu. Tải, lưu và lỗi có phản hồi tại vị trí thao tác. Khi lỗi xảy ra, giữ nội dung đã điền và chuyển tiêu điểm đến thông báo liên quan. Giữ điều khiển phụ đề của YouTube nếu nguồn có phụ đề.\citep{androida11y,co3043ch2}

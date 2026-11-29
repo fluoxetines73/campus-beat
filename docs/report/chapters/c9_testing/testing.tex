@@ -1,0 +1,39 @@
+\section{Kế hoạch kiểm thử và nghiệm thu}
+\label{sec:test}
+\subsection{Môi trường và dữ liệu}
+Chọn ảnh hệ thống Google Play cho Android Studio Emulator. Kiểm tra mạng, âm thanh và WebView trước khi chạy. Cài Expo development build, đăng nhập hộp thư nghiệm thu trong ứng dụng email hoặc trình duyệt của máy ảo. Kiểm tra Home, nút nguồn/màn khóa và bảng điều khiển media trên máy ảo. Chốt AVD, phiên bản Android, WebView, Expo SDK, bản build và URL môi trường Supabase trong biên bản trước khi chạy. Thiết kế chỉ yêu cầu một cấu hình Android nghiệm thu chính, có thể lặp lại trên máy phát triển Windows, Linux hoặc macOS đủ điều kiện chạy AVD. Các ca API trực tiếp chạy qua trình gọi HTTP chạy trên AVD với token thử nghiệm.\citep{expo-dev,androidavd}
+
+Chuẩn bị hai tài khoản thường U1/U2 và một tài khoản admin xác nhận trước. Giữ thêm một hộp thư mới dùng cho OTP. Seed tối thiểu bốn bản ghi mỗi mảng, nhiều ngày công bố và một số tiêu đề hoặc tên tác giả gần nhau. Tạo một bản tin mẫu mỗi chuyên mục, trong đó một bản tin có hạn nộp và URL gốc. Chọn video mở được và bài Jamendo đủ dài để thử nghe nền hơn ba phút. Dùng một cấu hình kiểm thử tái tạo phản hồi nguồn không có kết quả, không nhúng được hoặc quá giới hạn nếu link lỗi thật không ổn định. Ca phát chuẩn và gửi OTP dùng nhà cung cấp thật. Các mẫu và ca dưới đây là dữ liệu, thao tác và kết quả dự kiến.
+
+\small
+\begin{longtable}{@{}L{1.2cm}L{6.6cm}L{7.75cm}@{}}
+\toprule
+\textbf{Ca} & \textbf{Dữ liệu và thao tác} & \textbf{Kết quả mong đợi} \\
+\midrule\endhead
+\tagid{TC01} & Với khách và ít nhất bốn mục/mảng, mở S01. Bấm Xem tất cả từng nhóm. & Mỗi nhóm đúng ba mục mới nhất, thứ tự đúng. Mở đúng S02, S04, S05. Ba tab điều hướng đúng tên. \\
+\tagid{TC02} & Tìm một video theo tiêu đề và tên kênh. Tìm nhạc theo tên và nghệ sĩ. Ở S05 kết hợp từ khóa có/không dấu với chuyên mục, rồi nhập từ khóa vô nghĩa. Thử lấy trang nhỏ. & A02 chỉ trả mục hợp lệ. Trang tiếp không lặp. Đổi bộ lọc về trang đầu. Tìm vô nghĩa hiện thông báo rỗng và xóa truy vấn khôi phục danh mục. \\
+\tagid{TC03} & Khách mở tin có ảnh, toàn văn dài, hạn nộp và liên kết. Cuộn tới cuối và mở nguồn. & Thứ tự ảnh, ngày, tiêu đề, toàn văn, nguồn đúng. Nội dung đủ dấu tiếng Việt. Mở được URL nếu có. \\
+\tagid{TC04} & Mở video seed thật bằng S03, bắt đầu phát và rời màn. Lặp lại với video cấm nhúng hoặc mô phỏng lỗi IFrame. & Phát tại chỗ có hình và tiếng, rồi dừng khi rời. Lỗi có thông báo theo loại, không chuyển nhầm thành mục đã gỡ. Ghi nhận WebView/Referer với mã 153. \\
+\tagid{TC05} & Danh sách đang tải có ba bài A/B/C theo thứ tự. Chọn A, đổi bộ lọc, gỡ B ở máy thử quản trị, chờ hết A; thử lại từ Thư viện có bản tin xen giữa. & Phát trọn A, bỏ qua B và phát C. Hết danh sách thì dừng. Bộ lọc mới và bài chưa tải ở lần bấm không chen vào thứ tự. \\
+\tagid{TC06} & Phát bài thật trên S06, thu gọn, đổi tab, bấm Home và khóa AVD. Dùng media controls để tạm dừng/phát lại. & Thanh mini và Android hiển thị đúng bài. Nghe tiếng nhạc khi chạy nền hơn ba phút trừ lúc tạm dừng hoặc đã hết danh sách. Vị trí và trạng thái khớp khi mở lại app. \\
+\tagid{TC07} & Đang nghe nhạc, mở S03, chờ vài giây trước khi bấm phát. Thử điều khiển nhạc khi video phát, rời S03 hoặc đưa app xuống nền, rồi chọn Phát tiếp. & Nhạc tiếp tục khi S03 chưa phát. Nhạc dừng tạm khi video bắt đầu. Video dừng khi rời hoặc xuống nền. Không có hai nguồn phát đồng thời. Nhạc chỉ phát tiếp khi được yêu cầu và giữ gần vị trí dừng. \\
+\tagid{TC08} & Đăng ký hộp thư thật. Nhập mã sai, dùng mã hết hạn, gửi lại, nhập mã vừa nhận. Đăng xuất và đăng nhập lại bằng mật khẩu. & Mẫu thư có mã, nhập trực tiếp, app không mở deep link. Sai/hết hạn có phản hồi. OTP đúng cấp phiên; lần sau dùng email/mật khẩu. \\
+\tagid{TC09} & Từ S03, khách bấm Lưu rồi đăng nhập U1. Từ S11 với tài khoản mới, đi qua S09, chuyển sang email rồi quay lại khi tiến trình còn sống. & Cả hai nhánh về đúng mục. Chỉ hiện Đã lưu sau phản hồi A05; có đúng một mục lưu. \\
+\tagid{TC10} & Bấm Lưu rồi hủy tại S09. Lặp lại và buộc dừng app trước khi xác nhận. Trong một lần khác, admin gỡ mục giữa lúc xác thực. & Hai lần đầu không có lệnh ghi chờ khi vào lại. Lần gỡ giữa luồng đăng nhập thành công, app báo mục không khả dụng và A05 không tạo dòng lưu. \\
+\tagid{TC11} & Mô phỏng mất phản hồi A05 sau khi có phiên. Bấm Thử lưu lại hai lần, lọc S10, bỏ lưu hai lần, đăng xuất rồi vào U2. & Phiên giữ nguyên. Một dòng duy nhất sau lưu lặp, ngày lưu ban đầu giữ nguyên. Bỏ lưu lặp thành công. U2 không thấy dữ liệu U1. \\
+\tagid{TC12} & Với admin, soạn tin thiếu ảnh/chuyên mục, sau đó chọn ảnh từ thư viện, điền đủ, đăng, sửa và kiểm tra công khai ở phiên khách. & Thiếu trường chặn đăng; bản hợp lệ hiển thị sau khi lưu. ID giữ nguyên khi sửa. Thời điểm công bố và cập nhật do máy chủ quyết định. \\
+\tagid{TC13} & U1 lưu ba loại. Admin gỡ các mục; tải lại danh mục, chi tiết, ảnh và Thư viện. Bỏ lưu một mục rồi phục hồi cả ba. & Danh mục công khai mất các mục. Đọc trực tiếp chi tiết/ảnh gỡ trả 404. Các dòng còn lưu chỉ hiện giữ chỗ và Bỏ lưu, rồi hiển thị lại khi phục hồi cùng ID. Dòng đã bỏ lưu không quay lại. \\
+\tagid{TC14} & Admin dán URL YouTube và Jamendo hợp lệ. Xem trước rồi thêm. Thử URL sai, nguồn thiếu dữ liệu, URL khác dạng có cùng ID và lặp lệnh thêm. & Xem trước có đúng tên/kênh/nghệ sĩ. Thêm hợp lệ xuất hiện trong danh mục. Báo lỗi tương ứng với URL sai, lỗi nguồn và trùng. Mỗi ID nguồn có một mục. \\
+\tagid{TC15} & Gửi A15/A16/A17/A20/A21 với khách và U1, thử truy cập bảng trực tiếp hoặc sửa ID chủ Thư viện. Gỡ quyền admin rồi gửi lại bằng phiên cũ. & Backend từ chối thao tác quản trị, truy cập bảng hoặc dữ liệu tài khoản khác. U1 chỉ thấy mục của mình. Phiên cũ mất quyền quản trị khi bị thu hồi. \\
+\tagid{TC16} & Bài Jamendo đã công khai có nguồn mất stream. Một lần khác ngắt mạng khi tải trang/đăng bản tin, kết nối lại. & Báo nguồn không khả dụng, mục vẫn trong danh mục. Báo tải lỗi có nút thử. Giữ biểu mẫu và nhận biết lệnh đã ghi thành công nếu mất phản hồi. \\
+\tagid{TC17} & Bật TalkBack và phóng to chữ hệ thống. Đi tới S05, S06, S09 và S10. Kiểm tra bản tin dài và biểu mẫu có bàn phím. & Tên, vai trò, thứ tự đọc, trạng thái lưu có thể tiếp cận. Không cắt chữ, vùng chạm đủ, hành động chính tiếp cận được khi có bàn phím. \\
+\tagid{TC18} & Mở cùng một bản tin qua hai phiên admin. Ghi thay đổi ở phiên thứ nhất rồi gửi bản sửa cũ ở phiên thứ hai. & Lệnh sau báo xung đột và giữ biểu mẫu. Đọc lại thấy phiên bản đã cam kết. Không ghi đè lặng lẽ. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection{Thử tính khả dụng}
+\label{sec:ux-test}
+Tổ chức buổi thử có người điều phối trên máy ảo cùng sinh viên và người đóng vai biên tập. Giao ba tác vụ cho sinh viên gồm tìm bản tin theo chuyên mục rồi đọc hạn, lưu một mục khi chưa đăng nhập và mở lại trong Thư viện, chuyển từ bài hát sang video rồi tiếp tục nghe. Giao người biên tập thêm một liên kết và đăng/gỡ một bản tin. Người điều phối quan sát trước khi can thiệp, ghi hoàn thành hay bỏ dở, số lần cần nhắc, nơi chần chừ, thao tác nhầm, thời gian và nhận xét. Sau buổi thử, ưu tiên sửa lỗi chặn hoàn thành và lỗi làm hiểu sai trạng thái trước. Chạy lại tác vụ đã sửa và đối chiếu với tiêu chí UC.\citep{co3043ch2}
+
+Nghiệm thu khi các ca chức năng bắt buộc và các ca quyền đọc/ghi đạt trên build ghi nhận. Hồ sơ kèm phiên bản build, ảnh hoặc video emulator và kết quả API đã che token. Ghi riêng lỗi có thể tái tạo ở nguồn, bước thực hiện và kết quả quan sát để phân biệt với lỗi ứng dụng.
