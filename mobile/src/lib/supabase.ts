@@ -3,11 +3,11 @@ import * as SecureStore from 'expo-secure-store';
 
 import type { Database } from './database.types';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
-const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+export const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, '');
+export const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
-export const supabase = url && publishableKey
-  ? createClient<Database>(url, publishableKey, {
+export const supabase = supabaseUrl && publishableKey
+  ? createClient<Database>(supabaseUrl, publishableKey, {
       auth: {
         storage: {
           getItem: SecureStore.getItemAsync,

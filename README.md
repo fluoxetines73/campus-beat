@@ -13,7 +13,20 @@ CampusBeat là đồ án ứng dụng Android cho sinh viên Bách khoa. Khách 
 | [docs/reference/](docs/reference/) | Slide học phần và báo cáo tham chiếu                                                |
 | [docs/archive/](docs/archive/)     | Báo cáo, ghi chú và bản khởi đầu Flutter trước đây                                  |
 
-Bản khởi tạo có ba tab **Trang chủ**, **Thư viện** và **Tài khoản**. Trang chủ gọi `get_home` để đọc danh mục công khai và hiển thị video mẫu từ Supabase. Các tab Thư viện và Tài khoản đã có tuyến điều hướng để nhóm triển khai nghiệp vụ ở các nhánh tiếp theo.
+Ứng dụng có ba tab **Trang chủ**, **Thư viện** và **Tài khoản**:
+
+- Khách xem video YouTube nhúng, nghe nhạc Jamendo (phát nền, điều khiển trên màn khóa), tìm kiếm không dấu và đọc bản tin theo chuyên mục.
+- Người dùng đăng ký bằng mã OTP qua email, lưu nội dung và mở lại trong Thư viện. Khách bấm Lưu sẽ được chuyển sang đăng nhập rồi quay lại đúng mục.
+- Quản trị viên mở **Quản lý nội dung** từ tab Tài khoản để soạn, sửa, gỡ, đăng lại bản tin và thêm video hoặc bài hát từ liên kết.
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `mobile/src/app/` | Màn hình theo expo-router (S01–S14) |
+| `mobile/src/lib/` | Gọi RPC và Edge Functions, kiểu dữ liệu theo hợp đồng API |
+| `mobile/src/providers/` | Phiên đăng nhập, vai trò và trình phát nhạc |
+| `supabase/migrations/` | Lược đồ, quyền, RPC A01–A24 |
+| `supabase/functions/` | Edge Functions A13, A14, A18–A20 |
+| `supabase/tests/` | Kiểm thử pgTAP cho quyền và API |
 
 Xem [kế hoạch triển khai và phân công nhóm](docs/IMPLEMENTATION_PLAN.md) để biết đầu việc, người phụ trách và thứ tự tích hợp.
 
