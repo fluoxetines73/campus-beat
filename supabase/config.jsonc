@@ -450,6 +450,16 @@
     }
   },
 
+  // Hàm nhận publishable key nên tắt verify_jwt. Mỗi handler tự kiểm tra tình trạng công
+  // khai (A13, A14) hoặc xác minh JWT và tư cách admin qua Supabase Auth (A18–A20).
+  "functions": {
+    "track-stream": { "verify_jwt": false },
+    "article-cover": { "verify_jwt": false },
+    "admin-cover": { "verify_jwt": false },
+    "admin-preview-media": { "verify_jwt": false },
+    "admin-add-media": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.
