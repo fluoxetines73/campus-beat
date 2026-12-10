@@ -3,6 +3,10 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select plan(5);
 
+-- Bỏ dữ liệu seed trong transaction để test chỉ dùng dữ liệu của mình.
+delete from private.saved_items;
+delete from private.items;
+
 insert into private.items (id, kind, title, published_at, status, withdrawn_at)
 values
   ('10000000-0000-4000-8000-000000000001', 'video', 'Test 1', now(), 'published', null),

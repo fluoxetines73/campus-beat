@@ -57,6 +57,29 @@ npx --yes supabase@3.4.0 status
 
 Sao chép **Publishable key** từ kết quả `status`. Supabase Studio mở tại `http://127.0.0.1:54323`. Hộp thư OTP local mở tại `http://127.0.0.1:54324`. [Hướng dẫn Supabase local](https://supabase.com/docs/guides/local-development/cli/getting-started)
 
+#### Tài khoản và dữ liệu mẫu
+
+`supabase/seed.sql` tạo ba tài khoản đã xác nhận email, cùng mật khẩu `CampusBeat123`:
+
+| Email | Vai trò |
+| --- | --- |
+| `admin@campusbeat.test` | Quản trị viên |
+| `u1@campusbeat.test` | Tài khoản thường U1, đã lưu sẵn một mục mỗi loại |
+| `u2@campusbeat.test` | Tài khoản thường U2 |
+
+Seed có video YouTube cho phép nhúng, bài Jamendo có giấy phép Creative Commons và một bản tin cho mỗi chuyên mục. Ảnh bìa bản tin nằm trong `supabase/covers/`, CLI tự tải lên bucket `covers` khi `start` hoặc `db reset`. Chạy `npx --yes supabase@3.4.0 db reset` để dựng lại dữ liệu từ đầu.
+
+#### Khóa nhà cung cấp
+
+Edge Functions đọc khóa YouTube và Jamendo từ `supabase/functions/.env`. Tạo file từ mẫu rồi điền giá trị thật. File này không được commit.
+
+```sh
+cp supabase/functions/.env.example supabase/functions/.env
+```
+
+- `YOUTUBE_API_KEY`: tạo trong Google Cloud Console, bật **YouTube Data API v3** và giới hạn khóa chỉ dùng API này.
+- `JAMENDO_CLIENT_ID`: lấy **Client ID** của ứng dụng trên [Jamendo Developer Portal](https://devportal.jamendo.com).
+
 ### 2. Cấu hình và chạy ứng dụng
 
 Từ thư mục gốc, dùng lệnh tương ứng với terminal của bạn.
@@ -81,7 +104,7 @@ npm ci
 npm run android
 ```
 
-Expo tạo dự án Android, biên dịch và cài development build lên máy ảo đang mở. Màn hình **Trang chủ** hiển thị **Video mẫu YouTube IFrame Player API** khi app kết nối được với Supabase. Các lần sau dùng `npm start` để bật Metro, rồi nhấn `a` để mở bản đã cài. Chạy lại `npm run android` khi thay đổi cấu hình hoặc thư viện có mã Android. [Cách Expo biên dịch ứng dụng cục bộ](https://docs.expo.dev/guides/local-app-development/)
+Expo tạo dự án Android, biên dịch và cài development build lên máy ảo đang mở. Màn hình **Trang chủ** hiển thị ba nhóm video, nhạc và bản tin mẫu khi app kết nối được với Supabase. Các lần sau dùng `npm start` để bật Metro, rồi nhấn `a` để mở bản đã cài. Chạy lại `npm run android` khi thay đổi cấu hình hoặc thư viện có mã Android. [Cách Expo biên dịch ứng dụng cục bộ](https://docs.expo.dev/guides/local-app-development/)
 
 ### Kiểm tra khi phát triển
 
