@@ -13,7 +13,20 @@ CampusBeat là đồ án ứng dụng Android cho sinh viên Bách khoa. Khách 
 | [docs/reference/](docs/reference/) | Slide học phần và báo cáo tham chiếu                                                |
 | [docs/archive/](docs/archive/)     | Báo cáo, ghi chú và bản khởi đầu Flutter trước đây                                  |
 
-Bản khởi tạo có ba tab **Trang chủ**, **Thư viện** và **Tài khoản**. Trang chủ gọi `get_home` để đọc danh mục công khai và hiển thị video mẫu từ Supabase. Các tab Thư viện và Tài khoản đã có tuyến điều hướng để nhóm triển khai nghiệp vụ ở các nhánh tiếp theo.
+Ứng dụng có ba tab **Trang chủ**, **Thư viện** và **Tài khoản**:
+
+- Khách xem video YouTube nhúng, nghe nhạc Jamendo (phát nền, điều khiển trên màn khóa), tìm kiếm không dấu và đọc bản tin theo chuyên mục.
+- Người dùng đăng ký bằng mã OTP qua email, lưu nội dung và mở lại trong Thư viện. Khách bấm Lưu sẽ được chuyển sang đăng nhập rồi quay lại đúng mục.
+- Quản trị viên mở **Quản lý nội dung** từ tab Tài khoản để soạn, sửa, gỡ, đăng lại bản tin và thêm video hoặc bài hát từ liên kết.
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `mobile/src/app/` | Màn hình theo expo-router (S01–S14) |
+| `mobile/src/lib/` | Gọi RPC và Edge Functions, kiểu dữ liệu theo hợp đồng API |
+| `mobile/src/providers/` | Phiên đăng nhập, vai trò và trình phát nhạc |
+| `supabase/migrations/` | Lược đồ, quyền, RPC A01–A24 |
+| `supabase/functions/` | Edge Functions A13, A14, A18–A20 |
+| `supabase/tests/` | Kiểm thử pgTAP cho quyền và API |
 
 Xem [kế hoạch triển khai và phân công nhóm](docs/IMPLEMENTATION_PLAN.md) để biết đầu việc, người phụ trách và thứ tự tích hợp.
 
@@ -57,6 +70,29 @@ npx --yes supabase@3.4.0 status
 
 Sao chép **Publishable key** từ kết quả `status`. Supabase Studio mở tại `http://127.0.0.1:54323`. Hộp thư OTP local mở tại `http://127.0.0.1:54324`. [Hướng dẫn Supabase local](https://supabase.com/docs/guides/local-development/cli/getting-started)
 
+#### Tài khoản và dữ liệu mẫu
+
+`supabase/seed.sql` tạo ba tài khoản đã xác nhận email, cùng mật khẩu `CampusBeat123`:
+
+| Email | Vai trò |
+| --- | --- |
+| `admin@campusbeat.test` | Quản trị viên |
+| `u1@campusbeat.test` | Tài khoản thường U1, đã lưu sẵn một mục mỗi loại |
+| `u2@campusbeat.test` | Tài khoản thường U2 |
+
+Seed có video YouTube cho phép nhúng, bài Jamendo có giấy phép Creative Commons và một bản tin cho mỗi chuyên mục. Ảnh bìa bản tin nằm trong `supabase/covers/`, CLI tự tải lên bucket `covers` khi `start` hoặc `db reset`. Chạy `npx --yes supabase@3.4.0 db reset` để dựng lại dữ liệu từ đầu.
+
+#### Khóa nhà cung cấp
+
+Edge Functions đọc khóa YouTube và Jamendo từ `supabase/functions/.env`. Tạo file từ mẫu rồi điền giá trị thật. File này không được commit.
+
+```sh
+cp supabase/functions/.env.example supabase/functions/.env
+```
+
+- `YOUTUBE_API_KEY`: tạo trong Google Cloud Console, bật **YouTube Data API v3** và giới hạn khóa chỉ dùng API này.
+- `JAMENDO_CLIENT_ID`: lấy **Client ID** của ứng dụng trên [Jamendo Developer Portal](https://devportal.jamendo.com).
+
 ### 2. Cấu hình và chạy ứng dụng
 
 Từ thư mục gốc, dùng lệnh tương ứng với terminal của bạn.
@@ -81,7 +117,7 @@ npm ci
 npm run android
 ```
 
-Expo tạo dự án Android, biên dịch và cài development build lên máy ảo đang mở. Màn hình **Trang chủ** hiển thị **Video mẫu YouTube IFrame Player API** khi app kết nối được với Supabase. Các lần sau dùng `npm start` để bật Metro, rồi nhấn `a` để mở bản đã cài. Chạy lại `npm run android` khi thay đổi cấu hình hoặc thư viện có mã Android. [Cách Expo biên dịch ứng dụng cục bộ](https://docs.expo.dev/guides/local-app-development/)
+Expo tạo dự án Android, biên dịch và cài development build lên máy ảo đang mở. Màn hình **Trang chủ** hiển thị ba nhóm video, nhạc và bản tin mẫu khi app kết nối được với Supabase. Các lần sau dùng `npm start` để bật Metro, rồi nhấn `a` để mở bản đã cài. Chạy lại `npm run android` khi thay đổi cấu hình hoặc thư viện có mã Android. [Cách Expo biên dịch ứng dụng cục bộ](https://docs.expo.dev/guides/local-app-development/)
 
 ### Kiểm tra khi phát triển
 
