@@ -1,0 +1,3 @@
+# Giữ LF cho script shell và SQL để chạy được trên Windows (Git Bash, Docker).
+*.sh   text eol=lf
+*.sql  text eol=lf
