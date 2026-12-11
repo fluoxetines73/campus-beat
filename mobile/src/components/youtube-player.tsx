@@ -4,7 +4,7 @@
 // origin vì vậy nhất quán với trang nhúng, theo yêu cầu nhận diện ứng dụng của YouTube.
 // Thiếu Referer hợp lệ khiến player báo lỗi 153.
 
-import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import WebViewBase, { type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 
@@ -30,6 +30,8 @@ export type YouTubePlayerHandle = { play: () => void; pause: () => void; stop: (
 
 type Props = {
   videoId: string;
+  /** Tên video để TalkBack đọc khi chạm vào khung phát. */
+  title: string;
   onReady?: () => void;
   onStateChange?: (state: YouTubeState) => void;
   onError?: (kind: YouTubeErrorKind, code: number | null) => void;
@@ -82,17 +84,17 @@ function playerHtml(videoId: string): string {
 }
 
 export const YouTubePlayer = forwardRef<YouTubePlayerHandle, Props>(function YouTubePlayer(
-  { videoId, onReady, onStateChange, onError },
+  { videoId, title, onReady, onStateChange, onError },
   ref,
 ) {
   const webView = useRef<WebViewHandle>(null);
   const source = useMemo(() => ({ html: playerHtml(videoId), baseUrl: EMBED_ORIGIN }), [videoId]);
+  const [playing, setPlaying] = useState(false);
 
-  useImperativeHandle(ref, () => {
-    const run = (command: 'play' | 'pause' | 'stop') =>
-      webView.current?.injectJavaScript(`window.campusbeat && window.campusbeat.${command}(); true;`);
-    return { play: () => run('play'), pause: () => run('pause'), stop: () => run('stop') };
-  }, []);
+  const run = (command: 'play' | 'pause' | 'stop') =>
+    webView.current?.injectJavaScript(`window.campusbeat && window.campusbeat.${command}(); true;`);
+
+  useImperativeHandle(ref, () => ({ play: () => run('play'), pause: () => run('pause'), stop: () => run('stop') }), []);
 
   const handleMessage = (event: WebViewMessageEvent) => {
     let message: { type?: string; data?: number };
@@ -102,7 +104,11 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, Props>(function You
       return;
     }
     if (message.type === 'ready') onReady?.();
-    else if (message.type === 'state' && typeof message.data === 'number') onStateChange?.(stateNames[message.data] ?? 'unstarted');
+    else if (message.type === 'state' && typeof message.data === 'number') {
+      const state = stateNames[message.data] ?? 'unstarted';
+      setPlaying(state === 'playing' || state === 'buffering');
+      onStateChange?.(state);
+    }
     else if (message.type === 'error') {
       const code = typeof message.data === 'number' ? message.data : null;
       onError?.(code === null ? 'playback' : classifyYouTubeError(code), code);
@@ -110,7 +116,16 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, Props>(function You
   };
 
   return (
-    <View style={styles.frame} accessibilityLabel="Trình phát YouTube">
+    // Nội dung IFrame không lộ cho TalkBack, nên khung phát là một nút: chạm hai lần để phát/tạm dừng.
+    <View
+      style={styles.frame}
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={`Trình phát YouTube: ${title}`}
+      accessibilityHint={playing ? 'Chạm hai lần để tạm dừng' : 'Chạm hai lần để phát'}
+      accessibilityActions={[{ name: 'activate' }]}
+      onAccessibilityAction={() => run(playing ? 'pause' : 'play')}
+    >
       <WebView
         ref={webView}
         source={source}

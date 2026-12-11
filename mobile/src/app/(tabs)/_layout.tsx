@@ -29,9 +29,9 @@ export default function TabLayout() {
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
       }}
     >
-      <Tabs.Screen name="(home)" options={{ title: 'Trang chủ', tabBarIcon: tabIcon('home') }} />
-      <Tabs.Screen name="(library)" options={{ title: 'Thư viện', tabBarIcon: tabIcon('playlist-play') }} />
-      <Tabs.Screen name="account" options={{ title: 'Tài khoản', tabBarIcon: tabIcon('person-outline') }} />
+      <Tabs.Screen name="(home)" options={{ title: 'Trang chủ', tabBarAccessibilityLabel: 'Trang chủ', tabBarIcon: tabIcon('home') }} />
+      <Tabs.Screen name="(library)" options={{ title: 'Thư viện', tabBarAccessibilityLabel: 'Thư viện', tabBarIcon: tabIcon('playlist-play') }} />
+      <Tabs.Screen name="account" options={{ title: 'Tài khoản', tabBarAccessibilityLabel: 'Tài khoản', tabBarIcon: tabIcon('person-outline') }} />
     </Tabs>
   );
 }

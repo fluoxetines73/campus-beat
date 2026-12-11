@@ -58,6 +58,9 @@ export function PlayerProvider({ children }: PropsWithChildren) {
   stateRef.current = state;
   // Mỗi lần chuyển bài tăng token để bỏ qua kết quả A13 của lần chuyển cũ.
   const tokenRef = useRef(0);
+  // Android 12+ cấm khởi động foreground service từ nền. Bật điều khiển màn khóa một lần khi
+  // người dùng bấm phát; các lần tự chuyển bài sau đó chỉ cập nhật thông tin bài.
+  const lockScreenActive = useRef(false);
 
   useEffect(() => {
     void setAudioModeAsync({
@@ -67,6 +70,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     });
     return () => {
       player.setActiveForLockScreen(false);
+      lockScreenActive.current = false;
       player.remove();
     };
   }, [player]);
@@ -97,11 +101,18 @@ export function PlayerProvider({ children }: PropsWithChildren) {
       if (token !== tokenRef.current) return;
 
       player.replace({ uri: stream.audio_url });
-      player.setActiveForLockScreen(
-        true,
-        { title: track.title, artist: track.creator ?? 'Jamendo', albumTitle: 'Jamendo', artworkUrl: track.artwork_url ?? undefined },
-        { showSeekBackward: false, showSeekForward: false },
-      );
+      const metadata = {
+        title: track.title,
+        artist: track.creator ?? 'Jamendo',
+        albumTitle: 'Jamendo',
+        artworkUrl: track.artwork_url ?? undefined,
+      };
+      if (lockScreenActive.current) {
+        player.updateLockScreenMetadata(metadata);
+      } else {
+        player.setActiveForLockScreen(true, metadata, { showSeekBackward: false, showSeekForward: false });
+        lockScreenActive.current = true;
+      }
       player.play();
       setState((previous) => ({
         ...previous,
@@ -195,6 +206,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
       tokenRef.current += 1;
       player.pause();
       player.setActiveForLockScreen(false);
+      lockScreenActive.current = false;
       setState(initialState);
     },
     dropItem: (itemId) => {

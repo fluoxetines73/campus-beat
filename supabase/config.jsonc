@@ -229,7 +229,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      "email_sent": 30,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -272,16 +272,17 @@
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 600,
 
-      // Use a production-ready SMTP server
-      // "smtp": {
-      //   "enabled": true,
-      //   "host": "smtp.sendgrid.net",
-      //   "port": 587,
-      //   "user": "apikey",
-      //   "pass": "env(SENDGRID_API_KEY)",
-      //   "admin_email": "admin@email.com",
-      //   "sender_name": "Admin"
-      // },
+      // SMTP thật cho nghiệm thu TC08 (Gmail App Password). Đặt SUPABASE_AUTH_EMAIL_SMTP_ENABLED=true
+      // cùng SMTP_USER và SMTP_PASS trong .env ở thư mục gốc. Không có .env thì OTP vẫn vào Mailpit.
+      "smtp": {
+        "enabled": false,
+        "host": "smtp.gmail.com",
+        "port": 587,
+        "user": "env(SMTP_USER)",
+        "pass": "env(SMTP_PASS)",
+        "admin_email": "env(SMTP_USER)",
+        "sender_name": "CampusBeat"
+      },
 
       // Uncomment to customize email template
       "template": {

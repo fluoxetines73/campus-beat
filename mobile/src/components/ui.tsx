@@ -74,6 +74,8 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
+      // Chip cao 40dp theo thiết kế; mở rộng vùng chạm lên 48dp.
+      hitSlop={{ top: 4, bottom: 4 }}
       style={[ui.chip, selected && ui.chipSelected]}
     >
       <Text style={[ui.chipLabel, selected && ui.chipLabelSelected]}>{label}</Text>
@@ -261,7 +263,7 @@ export const ui = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  searchInput: { flex: 1, fontSize: 16, color: colors.text, paddingVertical: spacing.sm },
+  searchInput: { flex: 1, alignSelf: 'stretch', minHeight: 48, fontSize: 16, color: colors.text, paddingVertical: spacing.sm },
   clear: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   field: { gap: 6 },
   fieldLabel: { color: colors.text, fontSize: 14, fontWeight: '700' },
