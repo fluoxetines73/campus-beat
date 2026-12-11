@@ -92,5 +92,5 @@ Hai thư gửi dồn trong vài phút bị bộ lọc của hộp thư trường
 
 ## Phần chưa tự động hóa được
 
-1. **TC17 với TalkBack:** sự kiện chạm gửi qua adb đi thẳng vào app, không qua chế độ khám phá bằng chạm, nên không lái TalkBack tự động được. Một người cần bật TalkBack, nghe thứ tự đọc ở S05, S06, S09, S10 và xác nhận.
-2. **Thử tính khả dụng:** buổi thử có người điều phối với sinh viên và người biên tập theo [mục thử tính khả dụng](../report/chapters/c9_testing/testing.tex) cần nhóm tổ chức.
+1. **TC17 với TalkBack:** sự kiện chạm gửi qua adb đi thẳng vào app, không qua chế độ khám phá bằng chạm, nên không lái TalkBack tự động được. Một người cần bật TalkBack, nghe thứ tự đọc ở S05, S06, S09, S10 và xác nhận. Dùng [phiếu kiểm tra TalkBack](talkback.md).
+2. **Thử tính khả dụng:** buổi thử có người điều phối với sinh viên và người biên tập theo [mục thử tính khả dụng](../report/chapters/c9_testing/testing.tex) cần nhóm tổ chức. Dùng [phiếu thử tính khả dụng](usability.md).
