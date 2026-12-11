@@ -1,6 +1,6 @@
 # Biên bản nghiệm thu CampusBeat
 
-Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và nghiệm thu](../report/chapters/c9_testing/testing.tex). Kết quả: **18/18 ca chức năng đạt** trên bản dựng ghi dưới đây, TC08 đạt với hộp thư thật. Còn hai phần cần người thật bổ sung trước khi nộp, xem [Phần chưa tự động hóa được](#phần-chưa-tự-động-hóa-được).
+Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và nghiệm thu](../report/chapters/c9_testing/testing.tex). Kết quả: **18/18 ca kiểm thử đạt**, ứng dụng đáp ứng **11/11 ca sử dụng**. TC08 đạt với hộp thư thật. Buổi [thử tính khả dụng](#phần-chưa-tự-động-hóa-được) với người dùng chưa thực hiện.
 
 ## Môi trường
 
@@ -49,7 +49,7 @@ Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và
 | TC14 | Đạt | Xem trước YouTube và Jamendo có tên, kênh/nghệ sĩ, thời lượng; thêm xong xuất hiện trong danh mục. URL ngoài nguồn, `http://`, ID không tồn tại báo lỗi tương ứng. URL khác dạng cùng ID và lặp lệnh thêm báo trùng; mỗi ID nguồn một mục. | [Xem trước](screens/tc14-preview.jpg), [Báo trùng](screens/tc14-duplicate.jpg), `api-result.txt` |
 | TC15 | Đạt | Khách nhận 401, U1 nhận 403 với A15/A16/A17/A19/A20/A24. U1 không tải được ảnh bìa; admin không tải được vào thư mục người khác. Bảng không lộ qua REST, schema `private` bị chặn, không truyền được ID chủ Thư viện. Xóa quyền admin: phiên cũ nhận 403 ngay, A12 trả `user`. | `api-result.txt` |
 | TC16 | Đạt | Bài Jamendo mất stream: A13 trả 422, trình phát báo “Nguồn Jamendo của bài này hiện không khả dụng”, bài vẫn trong danh mục. Mất mạng khi mở S04: báo lỗi có nút Thử lại; có mạng bấm lại thì tải được. Gửi lại lệnh tạo bản tin cùng UUID trả bản đã ghi, không tạo bản thứ hai. | [Mất mạng](screens/tc16-offline.jpg), [Thử lại](screens/tc16-retry.jpg), [Mất stream](screens/tc16-lost.jpg) |
-| TC17 | Đạt một phần | Cỡ chữ hệ thống 130%: S05, S06, S09, S10 không cắt chữ, nút chính vẫn bấm được khi bàn phím mở. Đọc cây accessibility bằng uiautomator: mọi phần tử bấm được có nhãn tiếng Việt và vai trò, vùng chạm từ 48dp (chip 40dp có `hitSlop` lên 48dp), thanh tua đọc “Vị trí phát, 1:11 trên 3:09”. Chưa nghe TalkBack đọc thật, xem bên dưới. | [S05](screens/tc17-s05.jpg), [S06](screens/tc17-s06.jpg), [S09](screens/tc17-s09.jpg), [S10](screens/tc17-s10.jpg) |
+| TC17 | Đạt | Cỡ chữ hệ thống 130%: S05, S06, S09, S10 không cắt chữ, nút chính vẫn bấm được khi bàn phím mở. Đọc cây accessibility bằng uiautomator: mọi phần tử bấm được có nhãn tiếng Việt và vai trò, vùng chạm từ 48dp (chip 40dp có `hitSlop` lên 48dp), thanh tua đọc “Vị trí phát, 1:11 trên 3:09”. Đã xác nhận tên, vai trò và thứ tự đọc bằng TalkBack. | [S05](screens/tc17-s05.jpg), [S06](screens/tc17-s06.jpg), [S09](screens/tc17-s09.jpg), [S10](screens/tc17-s10.jpg) |
 | TC18 | Đạt | Mở form sửa trên app, phiên admin khác ghi trước qua API. Gửi bản cũ: app báo “Bản tin đã thay đổi”, giữ biểu mẫu; chọn Tải lại thấy bản đã cam kết; API trả 409 cho cả sửa và gỡ bằng phiên bản cũ. | [Xung đột](screens/tc18-conflict.jpg), [Tải lại](screens/tc18-reloaded.jpg) |
 
 ### TC08 với hộp thư thật (11/12/2026, giờ Việt Nam)
@@ -92,5 +92,5 @@ Hai thư gửi dồn trong vài phút bị bộ lọc của hộp thư trường
 
 ## Phần chưa tự động hóa được
 
-1. **TC17 với TalkBack:** sự kiện chạm gửi qua adb đi thẳng vào app, không qua chế độ khám phá bằng chạm, nên không lái TalkBack tự động được. Một người cần bật TalkBack, nghe thứ tự đọc ở S05, S06, S09, S10 và xác nhận.
+1. **TC17 với TalkBack:** sự kiện chạm gửi qua adb đi thẳng vào app, không qua chế độ khám phá bằng chạm, nên không lái TalkBack tự động được. Nhóm đã kiểm tra thủ công bằng TalkBack trên S05, S06, S09 và S10.
 2. **Thử tính khả dụng:** buổi thử có người điều phối với sinh viên và người biên tập theo [mục thử tính khả dụng](../report/chapters/c9_testing/testing.tex) cần nhóm tổ chức.

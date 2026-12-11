@@ -1,39 +1,224 @@
-\section{Yêu cầu theo kết quả sử dụng}
+\section{Đặc tả yêu cầu}
 \label{sec:req}
-Mỗi mã \textbf{UC} đi với một kết quả sử dụng. Tiêu chí bên dưới là điều kiện chấp nhận. Mục~\ref{sec:trace} liên kết các mã này với màn hình, hợp đồng API và ca kiểm thử.
+Mục này nêu yêu cầu chức năng, yêu cầu phi chức năng, tác nhân và sơ đồ ca sử dụng, đặc tả từng ca sử dụng và thứ tự ưu tiên khi thực hiện. Mỗi mã \textbf{UC} đi với một kết quả sử dụng, tiêu chí trong bảng là điều kiện chấp nhận. Mục~\ref{sec:trace} liên kết các mã này với màn hình, hợp đồng API và ca kiểm thử.
 
-\subsection{Khám phá và sử dụng nội dung}
-\begin{longtable}{@{}L{1.25cm}L{5.05cm}L{9.05cm}@{}}
+\subsection{Yêu cầu chức năng}
+\label{sec:fr}
+Bảng~\ref{tab:fr} nêu các chức năng ứng dụng phải cung cấp, chia theo bốn nhóm của phạm vi (Mục~\ref{sec:scope}). Mỗi yêu cầu dẫn về ca sử dụng tương ứng (Mục~\ref{sec:actors}). Mục~\ref{sec:uc-spec} đặc tả từng ca bằng câu chuyện người dùng và tiêu chí chấp nhận.
+
+\begin{longtable}{@{}L{1.5cm}L{\dimexpr\linewidth-1.5cm-2.6cm-4\tabcolsep\relax}L{2.6cm}@{}}
+\caption{Yêu cầu chức năng}\label{tab:fr}\\
 \toprule
-\textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ca sử dụng} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ca sử dụng} \\
 \midrule\endhead
-\tagid{UC01} & Là khách, tôi muốn thấy mục mới của cả ba mảng để chọn nội dung nhanh. & Trang chủ xếp riêng Video, Nhạc, Bản tin theo thời điểm công bố mới nhất. Mỗi nhóm có nút Xem tất cả tới danh mục tương ứng. Thanh điều hướng dưới chỉ có Trang chủ, Thư viện, Tài khoản. \\
-\tagid{UC02} & Là khách, tôi muốn tra đúng nội dung để mở mục cần dùng. & Video tìm theo tiêu đề hoặc tên kênh. Nhạc tìm theo tên bài hoặc nghệ sĩ. Bản tin tìm theo tiêu đề, có thể kết hợp với bộ lọc một chuyên mục. Kết quả chỉ gồm mục công khai. Truy vấn rỗng trả về danh mục hiện tại. \\
-\tagid{UC03} & Là khách, tôi muốn xem video ngay trong ứng dụng để giữ ngữ cảnh. & Màn chi tiết phát YouTube IFrame sau thao tác Phát. Rời màn dừng video. Lỗi mạng, lỗi nhà cung cấp và video cấm nhúng có thông báo thích hợp. \\
-\tagid{UC04} & Là khách, tôi muốn nghe trọn bài và tiếp tục nghe khi chuyển màn. & Có màn Đang phát, thanh thu gọn, điều khiển media Android và phát nền qua Home hoặc khóa máy. Hết bài phát tiếp theo thứ tự các hàng nhạc đã tải tại lúc chọn, bỏ qua bài phía sau bị gỡ hoặc không khả dụng rồi dừng ở cuối. Khi video bắt đầu phát, nhạc dừng tạm tại vị trí hiện tại và người dùng chủ động Phát tiếp. \\
-\tagid{UC05} & Là khách, tôi muốn đọc toàn văn bản tin ngay trong app. & Thứ tự là ảnh bìa, thời gian đăng, tiêu đề, toàn văn và liên kết gốc nếu có. Hiển thị tên đơn vị nếu được nhập. Bản tin thuộc đúng một trong năm chuyên mục đã quy định. \\
+\multicolumn{3}{@{}l}{\textbf{Tìm nội dung}} \\
+\tagid{FR01} & Trang chủ hiển thị ba nhóm Video, Nhạc và Bản tin, mỗi nhóm xếp theo thời điểm công bố mới nhất và có nút Xem tất cả. Thanh điều hướng dưới gồm Trang chủ, Thư viện và Tài khoản. & UC01 \\
+\tagid{FR02} & Tìm video theo tiêu đề hoặc tên kênh, tìm nhạc theo tên bài hoặc nghệ sĩ. Tìm bản tin theo tiêu đề, kết hợp lọc theo một trong năm chuyên mục. Kết quả chỉ gồm mục công khai. & UC02 \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{Xem, nghe và đọc}} \\
+\tagid{FR03} & Phát video YouTube nhúng trong màn chi tiết sau thao tác Phát và dừng video khi rời màn. Báo lỗi mạng, lỗi nhà cung cấp và video cấm nhúng. & UC03 \\
+\tagid{FR04} & Phát trọn bài Jamendo trên màn Đang phát và thanh thu gọn. Nhạc tiếp tục khi chuyển màn, bấm Home hoặc khóa máy và điều khiển được từ màn khóa. & UC04 \\
+\tagid{FR05} & Hết bài thì phát bài tiếp theo trong danh sách đã tải, bỏ qua bài bị gỡ hoặc không khả dụng. Khi video bắt đầu phát, nhạc tạm dừng tại vị trí hiện tại. & UC04 \\
+\tagid{FR06} & Hiển thị toàn văn bản tin theo thứ tự ảnh bìa, thời gian đăng, tiêu đề, toàn văn và liên kết gốc nếu có. Hiển thị tên đơn vị nếu được nhập. & UC05 \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{Tài khoản và Thư viện}} \\
+\tagid{FR07} & Đăng ký bằng email và mật khẩu, xác nhận bằng mã OTP gửi qua email và nhập trong ứng dụng. Báo lỗi mã sai hoặc hết hạn và cho gửi lại mã. & UC06 \\
+\tagid{FR08} & Các lần sau đăng nhập bằng email và mật khẩu. Đăng xuất từ màn Tài khoản. & UC06 \\
+\tagid{FR09} & Khi khách bấm Lưu, ghi nhớ mục và màn đang xem qua bước đăng nhập hoặc đăng ký, gửi lệnh lưu rồi trở lại màn đó. Chỉ hiện Đã lưu khi máy chủ xác nhận. & UC07 \\
+\tagid{FR10} & Thư viện hiển thị mục đã lưu của tài khoản, mới nhất trước, lọc theo Video, Nhạc, Bản tin và cho bỏ lưu. Mục bị gỡ hiện dòng giữ chỗ. & UC08 \\
+\tagid{FR11} & Phát lần lượt các bài hát đã lưu như danh sách phát cá nhân, có nút Bài tiếp theo và Bài trước. & UC04, UC08 \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{Quản trị nội dung}} \\
+\tagid{FR12} & Đăng, sửa, gỡ và đăng lại bản tin có ảnh bìa, tiêu đề, chuyên mục và toàn văn. Sửa hoặc đăng lại giữ nguyên ID. & UC09 \\
+\tagid{FR13} & Thêm video YouTube hoặc bài hát Jamendo bằng URL sau khi xem trước. Báo lỗi URL sai, lỗi nguồn hoặc mục trùng. Gỡ và phục hồi mục với cùng ID. & UC10 \\
+\tagid{FR14} & Quản trị viên mở Quản lý nội dung từ màn Tài khoản. Tài khoản tự đăng ký là tài khoản thường. Máy chủ kiểm tra quyền cho mọi lệnh quản trị. & UC11 \\
 \bottomrule
 \end{longtable}
+
+\Needspace{9\baselineskip}
+\subsection{Yêu cầu phi chức năng}
+\label{sec:nfr}
+Bảng~\ref{tab:nfr} nêu các yêu cầu phi chức năng theo từng nhóm.
+
+\begin{longtable}{@{}L{1.5cm}L{2.6cm}L{\dimexpr\linewidth-1.5cm-2.6cm-4\tabcolsep\relax}@{}}
+\caption{Yêu cầu phi chức năng}\label{tab:nfr}\\
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\
+\midrule\endhead
+\tagid{NFR01} & Bảo mật & Mọi bảng nghiệp vụ bật RLS. Ứng dụng chỉ gọi các RPC đã định nghĩa. Máy chủ kiểm tra quyền cho mọi lệnh quản trị. \\
+\tagid{NFR02} & Bảo mật & Khóa YouTube Data API và Jamendo chỉ nằm trong secrets của Edge Functions. Bản Android chỉ chứa URL dự án và publishable key. \\
+\tagid{NFR03} & Quyền riêng tư & Không lưu mật khẩu, OTP hay dữ liệu media trên thiết bị. Mỗi tài khoản chỉ đọc và sửa Thư viện của mình. \\
+\tagid{NFR04} & Độ tin cậy & Nhạc phát nền liên tục hơn 3 phút khi bấm Home hoặc khóa máy và điều khiển được từ màn khóa. \\
+\tagid{NFR05} & Độ tin cậy & Lỗi mạng hoặc lỗi nguồn có thông báo và nút Thử lại. Dữ liệu biểu mẫu đang nhập được giữ nguyên. \\
+\tagid{NFR06} & Toàn vẹn dữ liệu & Lưu lặp không tạo mục trùng. Hai lần sửa cùng một bản tin báo xung đột thay vì ghi đè. \\
+\tagid{NFR07} & Hiệu năng & Danh sách tải theo trang, mặc định 20 mục, tối đa 50 mục. Chi tiết chỉ tải khi mở. \\
+\tagid{NFR08} & Khả năng tiếp cận & Tương phản chữ tối thiểu 4,5:1, vùng chạm tối thiểu 48~dp, TalkBack đọc được các nút, bố cục co giãn khi phóng to chữ. \\
+\tagid{NFR09} & Tuân thủ nhà cung cấp & Video phát bằng trình phát chính thức của YouTube, không lưu bản sao. Màn Đang phát ghi nguồn, liên kết gốc và giấy phép của từng bài Jamendo. \\
+\tagid{NFR10} & Nền tảng & Chạy trên Android và cần kết nối mạng. Nghiệm thu trên Android Studio Emulator. \\
+\bottomrule
+\end{longtable}
+
+\Needspace{9\baselineskip}
+\subsection{Tác nhân và ca sử dụng}
+\label{sec:actors}
+CampusBeat có ba tác nhân chính và ba hệ thống ngoài (Bảng~\ref{tab:tac-nhan}). Hình~\ref{fig:usecase} cho thấy ca sử dụng của từng tác nhân.
 
 \Needspace{6\baselineskip}
-\subsection{Tài khoản và Thư viện}
-\begin{longtable}{@{}L{1.25cm}L{5.05cm}L{9.05cm}@{}}
+\begin{longtable}{@{}L{3.5cm}L{\dimexpr\linewidth-3.5cm-3.9cm-4\tabcolsep\relax}L{3.9cm}@{}}
+\caption{Tác nhân của hệ thống}\label{tab:tac-nhan}\\
 \toprule
-\textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
+\textbf{Tác nhân} & \textbf{Mô tả} & \textbf{Ca sử dụng} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Tác nhân} & \textbf{Mô tả} & \textbf{Ca sử dụng} \\
 \midrule\endhead
-\tagid{UC06} & Là khách, tôi muốn xác nhận email cá nhân để dùng tài khoản. & Đăng ký bằng email, mật khẩu. OTP được gửi qua email và nhập trực tiếp trong app. Có lỗi cho mã sai/hết hạn và chức năng gửi lại. Xác nhận đúng cấp phiên tự động. Các lần sau đăng nhập bằng email/mật khẩu. \\
-\tagid{UC07} & Là người đọc hoặc nghe, tôi muốn lưu đúng mục để tìm lại. & Khi khách bấm Lưu, nhớ mục và màn trước khi đăng nhập hoặc đăng ký OTP. Sau khi có phiên, gửi lệnh lưu và trở lại màn đó. Chỉ hiện Đã lưu khi máy chủ xác nhận. Lỗi ghi giữ phiên và cho Thử lưu lại. Hủy xác thực hoặc đóng hẳn app xóa ý định chờ. \\
-\tagid{UC08} & Là người dùng, tôi muốn quản lý các mục đã lưu của mình. & Mặc định Tất cả, lọc Video/Nhạc/Bản tin, lưu mới nhất trước, thao tác lặp không tạo mục trùng. Từng tài khoản chỉ đọc và bỏ lưu của mình. Mục bị gỡ có dòng giữ chỗ và Bỏ lưu. Chi tiết bị chặn cho đến lúc mục phục hồi với cùng ID. \\
+Khách & Người dùng chưa đăng nhập. & UC01--UC07 \\
+Người dùng đã đăng nhập & Tài khoản đã xác nhận email. Làm được mọi việc của Khách và quản lý Thư viện cá nhân. & Các ca của Khách và UC08 \\
+Quản trị viên & Tài khoản được nhóm cấp quyền trước, ngoài ứng dụng. Làm được mọi việc của Người dùng và quản lý nội dung. & Các ca của Người dùng và UC09--UC11 \\
+YouTube (hệ thống ngoài) & Cung cấp trình phát nhúng và thông tin video. & UC03, UC10 \\
+Jamendo (hệ thống ngoài) & Cung cấp luồng nhạc, thông tin bài hát và giấy phép. & UC04, UC10 \\
+Supabase Auth (hệ thống ngoài) & Gửi mã OTP qua email và cấp phiên đăng nhập. & UC06 \\
 \bottomrule
 \end{longtable}
 
-\subsection{Quản lý nội dung}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small\sffamily,
+  usecase/.style={ellipse,draw=linecolor,fill=paper,align=center,font=\footnotesize\sffamily,minimum width=5.4cm,minimum height=1.1cm,inner xsep=-6mm,inner ysep=-1mm},
+  extsys/.style={flowbox,text width=2.6cm},
+  assoc/.style={draw=muted,semithick},
+  general/.style={draw=muted,semithick,-{Triangle[open,length=2.6mm,width=2.6mm]}},
+  actorname/.style={align=center,inner sep=1pt,anchor=north},
+  actor/.pic={
+    \draw[muted,semithick] (0,.36) circle (.13);
+    \draw[muted,semithick] (0,.23)--(0,-.15) (-.24,.1)--(.24,.1) (0,-.15)--(-.18,-.46) (0,-.15)--(.18,-.46);
+    \coordinate (-hand) at (.3,.06);
+    \coordinate (-head) at (0,.49);
+    \coordinate (-feet) at (0,-.52);
+  },
+]
+% Ca sử dụng: nhóm của Khách, rồi Người dùng, rồi Quản trị viên
+\node[usecase] (uc01) at (7.3,0)     {\textbf{UC01}\\Xem Trang chủ};
+\node[usecase] (uc02) at (7.3,-1.22)  {\textbf{UC02}\\Tìm và lọc nội dung};
+\node[usecase] (uc05) at (7.3,-2.44)  {\textbf{UC05}\\Đọc bản tin};
+\node[usecase] (uc06) at (7.3,-3.66)  {\textbf{UC06}\\Đăng ký, đăng nhập};
+\node[usecase] (uc07) at (7.3,-4.88)  {\textbf{UC07}\\Lưu nội dung};
+\node[usecase] (uc03) at (7.3,-6.1)  {\textbf{UC03}\\Xem video};
+\node[usecase] (uc04) at (7.3,-7.32)  {\textbf{UC04}\\Nghe nhạc};
+\node[usecase] (uc08) at (7.3,-8.54)  {\textbf{UC08}\\Quản lý Thư viện};
+\node[usecase] (uc09) at (7.3,-9.76) {\textbf{UC09}\\Quản lý bản tin};
+\node[usecase] (uc10) at (7.3,-10.98) {\textbf{UC10}\\Quản lý video, bài hát};
+\node[usecase] (uc11) at (7.3,-12.2) {\textbf{UC11}\\Kiểm tra quyền quản trị};
+\node[font=\small\sffamily\bfseries] (sysname) at (7.3,1.05) {CampusBeat};
+\draw[muted,thin,rounded corners=2pt] ($(uc01.west)+(-.35,1.45)$) rectangle ($(uc11.east)+(.35,-.95)$);
+% Tác nhân
+\pic (guest) at (.8,-3.66) {actor};
+\node[actorname] (guestname) at (guest-feet) {Khách};
+\pic (member) at (.8,-8.36) {actor};
+\node[actorname] (membername) at (member-feet) {Người dùng\\đã đăng nhập};
+\pic (admin) at (.8,-11.3) {actor};
+\node[actorname] (adminname) at (admin-feet) {Quản trị viên};
+\draw[general] (member-head)--(guestname.south);
+\draw[general] (admin-head)--(membername.south);
+% Hệ thống ngoài
+\node[extsys] (auth) at (13.0,-3.66)  {\footnotesize«hệ thống»\\Supabase Auth};
+\node[extsys] (yt)   at (13.0,-6.95)  {\footnotesize«hệ thống»\\YouTube};
+\node[extsys] (jam)  at (13.0,-9.76) {\footnotesize«hệ thống»\\Jamendo};
+% Đường nối
+\foreach \u in {uc01,uc02,uc05,uc06,uc07,uc03,uc04} \draw[assoc] (guest-hand)--(\u.west);
+\draw[assoc] (member-hand)--(uc08.west);
+\foreach \u in {uc09,uc10,uc11} \draw[assoc] (admin-hand)--(\u.west);
+\draw[assoc] (auth.west)--(uc06.east);
+\draw[assoc] (yt.west)--(uc03.east);
+\draw[assoc] (yt.west)--(uc10.east);
+\draw[assoc] (jam.west)--(uc04.east);
+\draw[assoc] (jam.west)--(uc10.east);
+\end{tikzpicture}
+\caption{Sơ đồ ca sử dụng của CampusBeat}
+\label{fig:usecase}
+\end{figure}
+
+\Needspace{9\baselineskip}
+\subsection{Đặc tả ca sử dụng}
+\label{sec:uc-spec}
+Bảng~\ref{tab:yeu-cau-noi-dung}, \ref{tab:yeu-cau-tai-khoan} và \ref{tab:yeu-cau-quan-ly} đặc tả các ca sử dụng theo ba nhóm: khám phá và sử dụng nội dung, tài khoản và Thư viện, quản lý nội dung. Mỗi ca gồm tên ngắn, câu chuyện người dùng và tiêu chí chấp nhận.
+
 \begin{longtable}{@{}L{1.25cm}L{5.05cm}L{9.05cm}@{}}
+\caption{Yêu cầu khám phá và sử dụng nội dung}\label{tab:yeu-cau-noi-dung}\\
+\toprule
+\textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
 \toprule
 \textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
 \midrule\endhead
-\tagid{UC09} & Là quản trị viên, tôi muốn đăng, sửa và gỡ bản tin để cập nhật nội dung công khai. & Đăng trực tiếp sau xác thực dữ liệu. Ảnh bìa lấy từ thư viện thiết bị, cùng tiêu đề, chuyên mục và toàn văn là bắt buộc. Sửa hoặc đăng lại giữ nguyên ID. Khách không đọc được nội dung sau khi tải lại mục đã gỡ. \\
-\tagid{UC10} & Là quản trị viên, tôi muốn thêm hoặc gỡ mục nguồn để kiểm soát danh mục phát. & Dán URL YouTube hoặc Jamendo rồi xem trước tên nội dung và kênh/nghệ sĩ. Bấm Thêm mới công bố. Báo lỗi URL/nguồn/mục trùng. Có gỡ và phục hồi cùng ID. Không tìm kiếm trực tiếp trên nguồn ngoài trong màn quản lý. \\
-\tagid{UC11} & Là quản trị viên được cấp quyền, tôi muốn quản lý trong cùng ứng dụng. & Vào Quản lý nội dung qua Tài khoản. Mọi tài khoản tự đăng ký là tài khoản thường. Máy chủ kiểm tra quyền đối với các lệnh quản trị, kể cả yêu cầu gửi trực tiếp. \\
+\tagid{UC01} & \textbf{Xem Trang chủ}\newline Là khách, tôi muốn thấy mục mới của cả ba mảng để chọn nội dung nhanh. & Trang chủ xếp riêng Video, Nhạc, Bản tin theo thời điểm công bố mới nhất. Mỗi nhóm có nút Xem tất cả tới danh mục tương ứng. Thanh điều hướng dưới chỉ có Trang chủ, Thư viện, Tài khoản. \\
+\tagid{UC02} & \textbf{Tìm và lọc nội dung}\newline Là khách, tôi muốn tra đúng nội dung để mở mục cần dùng. & Video tìm theo tiêu đề hoặc tên kênh. Nhạc tìm theo tên bài hoặc nghệ sĩ. Bản tin tìm theo tiêu đề, có thể kết hợp với bộ lọc một chuyên mục. Kết quả chỉ gồm mục công khai. Truy vấn rỗng trả về danh mục hiện tại. \\
+\tagid{UC03} & \textbf{Xem video}\newline Là khách, tôi muốn xem video ngay trong ứng dụng để giữ ngữ cảnh. & Màn chi tiết phát YouTube IFrame sau thao tác Phát. Rời màn dừng video. Lỗi mạng, lỗi nhà cung cấp và video cấm nhúng có thông báo thích hợp. \\
+\tagid{UC04} & \textbf{Nghe nhạc}\newline Là khách, tôi muốn nghe trọn bài và tiếp tục nghe khi chuyển màn. & Có màn Đang phát, thanh thu gọn, điều khiển media Android và phát nền qua Home hoặc khóa máy. Hết bài phát tiếp theo thứ tự các hàng nhạc đã tải tại lúc chọn, bỏ qua bài phía sau bị gỡ hoặc không khả dụng rồi dừng ở cuối. Khi video bắt đầu phát, nhạc dừng tạm tại vị trí hiện tại và người dùng chủ động Phát tiếp. \\
+\tagid{UC05} & \textbf{Đọc bản tin}\newline Là khách, tôi muốn đọc toàn văn bản tin ngay trong app. & Thứ tự là ảnh bìa, thời gian đăng, tiêu đề, toàn văn và liên kết gốc nếu có. Hiển thị tên đơn vị nếu được nhập. Bản tin thuộc đúng một trong năm chuyên mục đã quy định. \\
 \bottomrule
 \end{longtable}
+\medskip
+
+\Needspace{6\baselineskip}
+\begin{longtable}{@{}L{1.25cm}L{5.05cm}L{9.05cm}@{}}
+\caption{Yêu cầu về tài khoản và Thư viện}\label{tab:yeu-cau-tai-khoan}\\
+\toprule
+\textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
+\midrule\endhead
+\tagid{UC06} & \textbf{Đăng ký, đăng nhập}\newline Là khách, tôi muốn xác nhận email cá nhân để dùng tài khoản. & Đăng ký bằng email, mật khẩu. OTP được gửi qua email và nhập trực tiếp trong app. Có lỗi cho mã sai/hết hạn và chức năng gửi lại. Xác nhận đúng cấp phiên tự động. Các lần sau đăng nhập bằng email/mật khẩu. \\
+\tagid{UC07} & \textbf{Lưu nội dung}\newline Là người đọc hoặc nghe, tôi muốn lưu đúng mục để tìm lại. & Khi khách bấm Lưu, nhớ mục và màn trước khi đăng nhập hoặc đăng ký OTP. Sau khi có phiên, gửi lệnh lưu và trở lại màn đó. Chỉ hiện Đã lưu khi máy chủ xác nhận. Lỗi ghi giữ phiên và cho Thử lưu lại. Hủy xác thực hoặc đóng hẳn app xóa ý định chờ. \\
+\tagid{UC08} & \textbf{Quản lý Thư viện}\newline Là người dùng, tôi muốn quản lý các mục đã lưu của mình. & Mặc định Tất cả, lọc Video/Nhạc/Bản tin, lưu mới nhất trước, thao tác lặp không tạo mục trùng. Từng tài khoản chỉ đọc và bỏ lưu của mình. Mục bị gỡ có dòng giữ chỗ và Bỏ lưu. Chi tiết bị chặn cho đến lúc mục phục hồi với cùng ID. \\
+\bottomrule
+\end{longtable}
+\medskip
+
+\Needspace{6\baselineskip}
+\begin{longtable}{@{}L{1.25cm}L{5.05cm}L{9.05cm}@{}}
+\caption{Yêu cầu quản lý nội dung}\label{tab:yeu-cau-quan-ly}\\
+\toprule
+\textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Mã} & \textbf{Câu chuyện người dùng} & \textbf{Tiêu chí chấp nhận} \\
+\midrule\endhead
+\tagid{UC09} & \textbf{Quản lý bản tin}\newline Là quản trị viên, tôi muốn đăng, sửa và gỡ bản tin để cập nhật nội dung công khai. & Đăng trực tiếp sau xác thực dữ liệu. Ảnh bìa lấy từ thư viện thiết bị, cùng tiêu đề, chuyên mục và toàn văn là bắt buộc. Sửa hoặc đăng lại giữ nguyên ID. Khách không đọc được nội dung sau khi tải lại mục đã gỡ. \\
+\tagid{UC10} & \textbf{Quản lý video, bài hát}\newline Là quản trị viên, tôi muốn thêm hoặc gỡ mục nguồn để kiểm soát danh mục phát. & Dán URL YouTube hoặc Jamendo rồi xem trước tên nội dung và kênh/nghệ sĩ. Bấm Thêm mới công bố. Báo lỗi URL/nguồn/mục trùng. Có gỡ và phục hồi cùng ID. Không tìm kiếm trực tiếp trên nguồn ngoài trong màn quản lý. \\
+\tagid{UC11} & \textbf{Kiểm tra quyền quản trị}\newline Là quản trị viên được cấp quyền, tôi muốn quản lý trong cùng ứng dụng. & Vào Quản lý nội dung qua Tài khoản. Mọi tài khoản tự đăng ký là tài khoản thường. Máy chủ kiểm tra quyền đối với các lệnh quản trị, kể cả yêu cầu gửi trực tiếp. \\
+\bottomrule
+\end{longtable}
+
+\Needspace{14\baselineskip}
+\subsection{Thứ tự ưu tiên}
+Bảng~\ref{tab:uu-tien} cho biết nhóm làm phần nào trước. Cả 11 ca sử dụng đều quan trọng với người dùng. Vì vậy nhóm làm trước phần tìm và đọc nội dung, do phần này tốn ít công hơn.
+
+\begin{table}[H]
+\centering
+\caption{Thứ tự ưu tiên khi thực hiện}
+\label{tab:uu-tien}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}YY@{}}
+\toprule
+\textbf{Mức ưu tiên} & \textbf{Chức năng} & \textbf{Cách làm} \\
+\midrule
+Quan trọng, công sức vừa phải & Trang chủ, tìm kiếm trong từng danh mục, đọc bản tin, các trạng thái đang tải, không có kết quả và lỗi (UC01, UC02, UC05). & Làm trước, từ khâu lấy dữ liệu đến giao diện, để sớm thử được việc tìm nội dung. \\
+Quan trọng, tốn nhiều công & Đăng ký bằng OTP, phân quyền dữ liệu bằng RLS, Thư viện, đăng/gỡ/phục hồi nội dung, phát video YouTube và nghe nhạc nền (UC03, UC04, UC06--UC11). & Chạy thử OTP và hai trình phát trên máy ảo từ sớm, sau đó mới ghép thành các luồng hoàn chỉnh. \\
+Chưa cần cho bản MVP & Cá nhân hóa, đăng nhập một lần (SSO), hỗ trợ thêm nền tảng. & Để dành cho các phiên bản sau. \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,22 @@
+\Needspace{10\baselineskip}
+\subsection{Quyết định thiết kế}
+\label{sec:decisions}
+Bảng~\ref{tab:decisions} tóm tắt các quyết định thiết kế chính và phương án nhóm không chọn.
+
+\begin{longtable}{@{}L{2.6cm}L{3.0cm}L{2.9cm}L{\dimexpr\linewidth-2.6cm-3.0cm-2.9cm-6\tabcolsep\relax}@{}}
+\caption{Quyết định thiết kế}\label{tab:decisions}\\
+\toprule
+\textbf{Vấn đề} & \textbf{Chọn} & \textbf{Không chọn} & \textbf{Lý do} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Vấn đề} & \textbf{Chọn} & \textbf{Không chọn} & \textbf{Lý do} \\
+\midrule\endhead
+Nền tảng ứng dụng & React Native và TypeScript & Tiếp tục mã khởi đầu Flutter & Ứng dụng và Edge Functions dùng chung TypeScript. Thư viện Expo có sẵn phát nhạc nền và điều khiển màn khóa (Mục~\ref{sec:platform}). \\
+Cách build ứng dụng & Expo development build & Expo Go & Cấu hình phát nền là cấu hình gốc, Expo Go không cho thay đổi (Mục~\ref{sec:platform}). \\
+Xác nhận email & Mã OTP nhập trong ứng dụng & Liên kết xác nhận & Người dùng nhập mã ngay trên S09, ứng dụng không phải xử lý deep link (Mục~\ref{sec:auth-flow}; TC08). \\
+Truy cập dữ liệu & Schema \code{private} và RPC & Cho ứng dụng truy cập bảng trực tiếp & Chỉ công bố các thao tác đã định nghĩa. Quyền được kiểm tra trong hàm. Quyền truy cập bảng của \code{anon} và \code{authenticated} bị thu hồi (Mục~\ref{sec:data-security}). \\
+Gỡ nội dung & Gỡ mềm bằng trạng thái \code{withdrawn} & Xóa bản ghi & Giữ nguyên ID và các dòng đã lưu trong Thư viện. Mục được phục hồi với cùng ID (Mục~\ref{sec:publish-flow}). \\
+Phân trang & Cursor theo (thời điểm, ID) & Offset & Không lặp mục giữa hai trang (Mục~\ref{sec:apiconventions}). \\
+\bottomrule
+\end{longtable}

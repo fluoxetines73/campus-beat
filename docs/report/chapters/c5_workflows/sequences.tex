@@ -1,0 +1,359 @@
+% Sơ đồ tuần tự của 11 ca sử dụng (Mục Đặc tả thao tác).
+% Tọa độ y được tính sẵn; khi thêm hoặc bớt thông điệp, dời các dòng bên dưới cho đều.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (u) at (0.00,0) {Người dùng};
+\node[seqhead] (a) at (4.60,0) {Ứng dụng (S01)};
+\node[seqhead] (d) at (9.20,0) {Supabase Data API};
+\draw[seqlife] (u.south) -- (u |- 0,-7.17);
+\draw[seqlife] (a.south) -- (a |- 0,-7.17);
+\draw[seqlife] (d.south) -- (d |- 0,-7.17);
+\seqframe{alt}{[tải được]}{-1.30}{-1.58}{10.50}{-3.84}
+\seqelse{-1.30}{10.50}{-2.92}{[lỗi tải]}
+\seqframe{alt}{[chọn thẻ]}{-1.30}{-3.96}{5.90}{-6.97}
+\seqelse{-1.30}{5.90}{-5.30}{[Xem tất cả]}
+\seqmsg{u}{a}{-1.04}{mở S01}
+\seqmsg{a}{d}{-1.46}{A01 \code{get_home}}
+\seqreply{d}{a}{-2.40}{ba nhóm \code{Card}}
+\seqreply{a}{u}{-2.82}{Video, Nhạc, Bản tin}
+\seqreply{a}{u}{-3.70}{báo lỗi, nút Thử lại}
+\seqmsg{u}{a}{-4.78}{chọn thẻ}
+\seqreply{a}{u}{-5.20}{màn chi tiết của mục}
+\seqmsg{u}{a}{-6.08}{Xem tất cả}
+\seqreply{a}{u}{-6.83}{S02, S04 hoặc S05\\(kể cả nhóm rỗng)}
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC01: Xem Trang chủ]{Sơ đồ tuần tự UC01: Xem Trang chủ. Điểm vào: khách hoặc người dùng có phiên mở S01.}
+\label{fig:seq-uc01}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (u) at (0.00,0) {Người dùng};
+\node[seqhead] (a) at (4.60,0) {Ứng dụng (S02/S04/S05)};
+\node[seqhead] (d) at (9.20,0) {Supabase Data API};
+\draw[seqlife] (u.south) -- (u |- 0,-9.23);
+\draw[seqlife] (a.south) -- (a |- 0,-9.23);
+\draw[seqlife] (d.south) -- (d |- 0,-9.23);
+\seqframe{alt}{[có kết quả]}{-1.30}{-2.89}{5.90}{-4.73}
+\seqelse{-1.30}{5.90}{-3.81}{[trang rỗng]}
+\seqframe{alt}{[thành công]}{-1.15}{-6.21}{10.35}{-8.05}
+\seqelse{-1.15}{10.35}{-7.13}{[lỗi lấy thêm]}
+\seqframe{loop}{[cuộn tới cuối, còn trang]}{-1.30}{-4.85}{10.50}{-8.19}
+\seqmsg{u}{a}{-1.37}{nhập từ khóa, chọn\\chuyên mục (S05)}
+\seqself{a}{-1.61}{bỏ cursor cũ}
+\seqmsg{a}{d}{-2.35}{A02 \code{list_catalog}}
+\seqreply{d}{a}{-2.77}{trang đầu, \code{next_cursor}}
+\seqreply{a}{u}{-3.71}{danh sách kết quả}
+\seqreply{a}{u}{-4.59}{báo rỗng, giữ bộ lọc}
+\seqmsg{u}{a}{-5.67}{cuộn}
+\seqmsg{a}{d}{-6.09}{A02 với \code{next_cursor}}
+\seqreply{d}{a}{-7.03}{trang kế}
+\seqreply{a}{u}{-7.91}{giữ hàng đã tải, báo lỗi}
+\seqmsg{u}{a}{-8.61}{chọn kết quả}
+\seqreply{a}{u}{-9.03}{màn chi tiết}
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC02: Tìm và lọc nội dung]{Sơ đồ tuần tự UC02: Tìm và lọc nội dung. Điểm vào: từ S01 tới S02, S04 hoặc S05.}
+\label{fig:seq-uc02}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (u) at (0.00,0) {Người dùng};
+\node[seqhead] (a) at (4.00,0) {Ứng dụng (S03)};
+\node[seqhead] (d) at (8.00,0) {Supabase Data API};
+\node[seqhead] (y) at (12.00,0) {YouTube IFrame};
+\draw[seqlife] (u.south) -- (u |- 0,-8.66);
+\draw[seqlife] (a.south) -- (a |- 0,-8.66);
+\draw[seqlife] (d.south) -- (d |- 0,-8.66);
+\draw[seqlife] (y.south) -- (y |- 0,-8.66);
+\seqframe{alt}{[phát được]}{-1.15}{-4.24}{13.15}{-7.48}
+\seqelse{-1.15}{13.15}{-6.14}{[lỗi nhúng]}
+\seqframe{alt}{[404]}{-1.30}{-1.58}{13.30}{-7.62}
+\seqelse{-1.30}{13.30}{-2.92}{[công khai]}
+\seqmsg{u}{a}{-1.04}{mở video}
+\seqmsg{a}{d}{-1.46}{A03 \code{get_item}}
+\seqreply{d}{a}{-2.40}{404}
+\seqreply{a}{u}{-2.82}{báo không khả dụng, không nạp IFrame}
+\seqreply{d}{a}{-3.70}{\code{Detail}, ID YouTube}
+\seqmsg{a}{y}{-4.12}{nạp IFrame}
+\seqmsg{u}{y}{-5.06}{bấm Phát}
+\seqreply{y}{a}{-5.48}{sự kiện \code{PLAYING}}
+\seqself{a}{-5.72}{tạm dừng nhạc, khóa điều khiển nhạc}
+\seqreply{y}{a}{-6.92}{mã lỗi}
+\seqreply{a}{u}{-7.34}{báo lỗi theo mã đã phân loại}
+\seqmsg{u}{a}{-8.04}{rời màn}
+\seqmsg{a}{y}{-8.46}{hủy IFrame}
+\node[seqnote,text width=14.39cm] at (-1.30,-8.76) {Kết thúc: không còn tiếng video.};
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC03: Xem video]{Sơ đồ tuần tự UC03: Xem video. Điểm vào: khách hoặc người dùng có phiên mở video công khai.}
+\label{fig:seq-uc03}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (u) at (0.00,0) {Người dùng};
+\node[seqhead] (a) at (3.30,0) {Ứng dụng (S04/S06)};
+\node[seqhead] (d) at (6.60,0) {Supabase Data API};
+\node[seqhead] (e) at (9.90,0) {Edge Functions};
+\node[seqhead] (j) at (13.20,0) {Jamendo};
+\draw[seqlife] (u.south) -- (u |- 0,-10.44);
+\draw[seqlife] (a.south) -- (a |- 0,-10.44);
+\draw[seqlife] (d.south) -- (d |- 0,-10.44);
+\draw[seqlife] (e.south) -- (e |- 0,-10.44);
+\draw[seqlife] (j.south) -- (j |- 0,-10.44);
+\seqframe{alt}{[404 hoặc nguồn không khả dụng]}{-1.15}{-6.82}{14.35}{-9.68}
+\seqelse{-1.15}{14.35}{-7.88}{[mất mạng]}
+\seqelse{-1.15}{14.35}{-8.76}{[có URL]}
+\seqframe{loop}{[hết bài, còn ID kế tiếp]}{-1.30}{-5.88}{14.50}{-9.82}
+\seqmsg{u}{a}{-1.04}{chọn bài}
+\seqself{a}{-1.44}{ghi thứ tự\\bài đã tải}
+\seqmsg{a}{d}{-2.35}{A03 \code{get_item}}
+\seqreply{d}{a}{-2.77}{metadata}
+\seqmsg{a}{e}{-3.19}{A13 \code{track-stream}}
+\seqmsg{e}{j}{-3.61}{tra lại bài}
+\seqreply{j}{e}{-4.03}{URL audio}
+\seqreply{e}{a}{-4.45}{\code{audio_url}}
+\seqself{a}{-4.85}{mở S06, bật\\điều khiển media}
+\seqmsg{a}{j}{-5.76}{stream trọn bài}
+\seqmsg{a}{e}{-6.70}{A13 bài kế tiếp}
+\seqself{a}{-7.46}{bỏ qua, xét ID kế tiếp}
+\seqreply{a}{u}{-8.66}{báo lỗi, nút Thử lại}
+\seqreply{e}{a}{-9.54}{\code{audio_url}, phát bài kế tiếp}
+\seqreply{a}{u}{-10.24}{hết ID thì dừng}
+\node[seqnote,text width=15.59cm] at (-1.30,-10.54) {Đổi màn trong ứng dụng vẫn giữ phiên nhạc nếu chưa phát video.};
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC04: Nghe nhạc]{Sơ đồ tuần tự UC04: Nghe nhạc. Điểm vào: khách hoặc người dùng có phiên chọn bài công khai.}
+\label{fig:seq-uc04}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (u) at (0.00,0) {Người dùng};
+\node[seqhead] (a) at (4.00,0) {Ứng dụng (S11)};
+\node[seqhead] (d) at (8.00,0) {Supabase Data API};
+\node[seqhead] (e) at (12.00,0) {Edge Functions};
+\draw[seqlife] (u.south) -- (u |- 0,-9.14);
+\draw[seqlife] (a.south) -- (a |- 0,-9.14);
+\draw[seqlife] (d.south) -- (d |- 0,-9.14);
+\draw[seqlife] (e.south) -- (e |- 0,-9.14);
+\seqframe{alt}{[có ảnh]}{-1.15}{-4.57}{13.15}{-6.55}
+\seqelse{-1.15}{13.15}{-5.49}{[lỗi ảnh]}
+\seqframe{opt}{[có URL gốc]}{-1.15}{-7.84}{5.15}{-8.80}
+\seqframe{alt}{[404]}{-1.30}{-1.58}{13.30}{-8.94}
+\seqelse{-1.30}{13.30}{-2.92}{[công khai]}
+\seqmsg{u}{a}{-1.04}{mở bản tin}
+\seqmsg{a}{d}{-1.46}{A03 \code{get_item}}
+\seqreply{d}{a}{-2.40}{404}
+\seqreply{a}{u}{-2.82}{báo không khả dụng}
+\seqreply{d}{a}{-4.03}{toàn văn,\\thông tin công bố}
+\seqmsg{a}{e}{-4.45}{A14 \code{article-cover}}
+\seqreply{e}{a}{-5.39}{bytes ảnh}
+\seqself{a}{-6.09}{dùng bìa giữ chỗ}
+\seqreply{a}{u}{-7.30}{ảnh bìa, thời gian,\\tiêu đề, toàn văn}
+\seqmsg{u}{a}{-7.72}{cuộn đọc nội dung}
+\seqmsg{u}{a}{-8.66}{mở URL gốc}
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC05: Đọc bản tin]{Sơ đồ tuần tự UC05: Đọc bản tin. Điểm vào: khách hoặc người dùng có phiên mở một bản tin.}
+\label{fig:seq-uc05}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (k) at (0.00,0) {Khách};
+\node[seqhead] (a) at (4.60,0) {Ứng dụng (S08/S09)};
+\node[seqhead] (h) at (9.20,0) {Supabase Auth};
+\draw[seqlife] (k.south) -- (k |- 0,-9.51);
+\draw[seqlife] (a.south) -- (a |- 0,-9.51);
+\draw[seqlife] (h.south) -- (h |- 0,-9.51);
+\seqframe{opt}{[gửi lại mã]}{-1.00}{-6.90}{10.20}{-8.28}
+\seqframe{alt}{[mã đúng]}{-1.15}{-5.08}{10.35}{-8.42}
+\seqelse{-1.15}{10.35}{-6.00}{[sai hoặc hết hạn]}
+\seqframe{alt}{[đăng nhập]}{-1.30}{-1.16}{10.50}{-8.56}
+\seqelse{-1.30}{10.50}{-2.50}{[đăng ký]}
+\seqmsg{k}{a}{-1.04}{nhập email, mật khẩu}
+\seqmsg{a}{h}{-1.98}{A08 \code{signInWithPassword}}
+\seqreply{h}{a}{-2.40}{phiên}
+\seqmsg{a}{h}{-3.28}{A07 \code{signUp}}
+\seqreply{h}{k}{-3.70}{email chứa mã OTP}
+\seqreply{a}{k}{-4.12}{mở S09}
+\seqmsg{k}{a}{-4.54}{nhập OTP}
+\seqmsg{a}{h}{-4.96}{A09 \code{verifyOtp}}
+\seqreply{h}{a}{-5.90}{phiên}
+\seqreply{a}{k}{-6.78}{giữ ở S09}
+\seqmsg{k}{a}{-7.72}{gửi lại mã}
+\seqmsg{a}{h}{-8.14}{A10 \code{resend}}
+\seqreply{a}{k}{-9.31}{mở màn đích; vào từ\\S07 thì về Tài khoản}
+\node[seqnote,text width=11.59cm] at (-1.30,-9.61) {Hủy không tạo phiên trong ứng dụng.};
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC06: Đăng ký, đăng nhập]{Sơ đồ tuần tự UC06: Đăng ký, đăng nhập. Điểm vào: tác nhân chưa có phiên mở S08 từ S07 hoặc từ luồng lưu.}
+\label{fig:seq-uc06}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (u) at (0.00,0) {Người dùng};
+\node[seqhead] (a) at (4.00,0) {Ứng dụng (S03/S06/S11)};
+\node[seqhead] (h) at (8.00,0) {Supabase Auth};
+\node[seqhead] (d) at (12.00,0) {Supabase Data API};
+\draw[seqlife] (u.south) -- (u |- 0,-8.52);
+\draw[seqlife] (a.south) -- (a |- 0,-8.52);
+\draw[seqlife] (h.south) -- (h |- 0,-8.52);
+\draw[seqlife] (d.south) -- (d |- 0,-8.52);
+\seqframe{break}{[hủy S09 hoặc đóng hẳn app]}{-1.15}{-2.98}{9.15}{-4.08}
+\seqframe{opt}{[chưa có phiên]}{-1.30}{-1.16}{9.30}{-4.22}
+\seqframe{alt}{[200]}{-1.30}{-4.76}{13.30}{-8.32}
+\seqelse{-1.30}{13.30}{-6.10}{[404]}
+\seqelse{-1.30}{13.30}{-7.40}{[lỗi mạng]}
+\seqmsg{u}{a}{-1.04}{bấm Lưu}
+\seqself{a}{-1.80}{giữ ID và màn đích}
+\seqref{-1.15}{-2.24}{9.15}{-2.86}{UC06 Đăng ký, đăng nhập}{}
+\seqself{a}{-3.62}{bỏ ý định lưu}
+\seqmsg{a}{d}{-4.64}{A05 \code{save_item}}
+\seqreply{d}{a}{-5.58}{\code{saved: true}}
+\seqreply{a}{u}{-6.00}{về màn đích, hiện Đã lưu}
+\seqreply{d}{a}{-6.88}{404}
+\seqreply{a}{u}{-7.30}{báo mục đã gỡ, không lưu}
+\seqreply{a}{u}{-8.18}{giữ phiên, nút Thử lưu lại}
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC07: Lưu nội dung]{Sơ đồ tuần tự UC07: Lưu nội dung. Điểm vào: khách hoặc người dùng có phiên bấm Lưu ở màn chi tiết, mục đang công khai.}
+\label{fig:seq-uc07}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (u) at (0.00,0) {Người dùng};
+\node[seqhead] (a) at (4.60,0) {Ứng dụng (S10)};
+\node[seqhead] (d) at (9.20,0) {Supabase Data API};
+\draw[seqlife] (u.south) -- (u |- 0,-8.01);
+\draw[seqlife] (a.south) -- (a |- 0,-8.01);
+\draw[seqlife] (d.south) -- (d |- 0,-8.01);
+\seqframe{alt}{[thành công]}{-1.15}{-5.41}{10.35}{-7.67}
+\seqelse{-1.15}{10.35}{-6.75}{[lỗi]}
+\seqframe{alt}{[mở mục công khai]}{-1.30}{-2.75}{10.50}{-7.81}
+\seqelse{-1.30}{10.50}{-4.09}{[Bỏ lưu]}
+\seqmsg{u}{a}{-1.04}{mở S10, chọn bộ lọc}
+\seqmsg{a}{d}{-1.46}{A04 \code{list_saved}}
+\seqreply{d}{a}{-1.88}{\code{Saved[]}}
+\seqreply{a}{u}{-2.63}{danh sách; mục đã gỡ\\chỉ có Bỏ lưu}
+\seqmsg{u}{a}{-3.57}{chọn mục}
+\seqreply{a}{u}{-3.99}{màn chi tiết}
+\seqmsg{u}{a}{-4.87}{Bỏ lưu}
+\seqmsg{a}{d}{-5.29}{A06 \code{unsave_item}}
+\seqreply{d}{a}{-6.23}{\code{saved: false}}
+\seqreply{a}{u}{-6.65}{bỏ dòng}
+\seqreply{a}{u}{-7.53}{giữ dòng}
+\node[seqnote,text width=11.59cm] at (-1.30,-8.11) {Mục được đăng lại hiện đúng mục cũ nếu người dùng còn lưu.};
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC08: Quản lý Thư viện]{Sơ đồ tuần tự UC08: Quản lý Thư viện. Điểm vào: người dùng có phiên mở S10 hoặc chọn Bỏ lưu ở màn chi tiết.}
+\label{fig:seq-uc08}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (q) at (0.00,0) {Quản trị viên};
+\node[seqhead] (a) at (4.00,0) {Ứng dụng (S12/S13)};
+\node[seqhead] (d) at (8.00,0) {Supabase Data API};
+\node[seqhead] (s) at (12.00,0) {Storage};
+\draw[seqlife] (q.south) -- (q |- 0,-9.60);
+\draw[seqlife] (a.south) -- (a |- 0,-9.60);
+\draw[seqlife] (d.south) -- (d |- 0,-9.60);
+\draw[seqlife] (s.south) -- (s |- 0,-9.60);
+\seqframe{opt}{[sửa bản tin đã có]}{-1.30}{-1.16}{9.30}{-2.54}
+\seqframe{opt}{[bản tin mới hoặc đổi ảnh]}{-1.30}{-3.08}{13.30}{-4.88}
+\seqframe{alt}{[hợp lệ]}{-1.30}{-5.42}{9.30}{-8.14}
+\seqelse{-1.30}{9.30}{-6.34}{[sai trường]}
+\seqelse{-1.30}{9.30}{-7.22}{[409 xung đột]}
+\seqmsg{q}{a}{-1.04}{mở S13}
+\seqmsg{a}{d}{-1.98}{A24 \code{admin_get_item}}
+\seqreply{d}{a}{-2.40}{\code{AdminDetail}}
+\seqmsg{q}{a}{-2.96}{soạn hoặc sửa nội dung}
+\seqmsg{q}{a}{-3.90}{chọn ảnh bìa}
+\seqmsg{a}{s}{-4.32}{A21 tải ảnh}
+\seqreply{s}{a}{-4.74}{đường dẫn ảnh}
+\seqmsg{a}{d}{-5.30}{A16 \code{admin_write_article}}
+\seqreply{d}{a}{-6.24}{\code{AdminDetail}}
+\seqreply{a}{q}{-7.12}{giữ biểu mẫu}
+\seqreply{a}{q}{-8.00}{yêu cầu tải lại}
+\seqmsg{q}{a}{-8.56}{tại S12: Gỡ hoặc Đăng lại}
+\seqmsg{a}{d}{-8.98}{A17 \code{admin_set_status}}
+\seqreply{d}{a}{-9.40}{\code{AdminDetail}}
+\node[seqnote,text width=14.39cm] at (-1.30,-9.70) {Gỡ thành công chặn đọc công khai ở lần tải lại, giữ ID và liên kết lưu.};
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC09: Quản lý bản tin]{Sơ đồ tuần tự UC09: Quản lý bản tin. Điểm vào: quản trị viên có quyền ghi mở S13 từ S12.}
+\label{fig:seq-uc09}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (q) at (0.00,0) {Quản trị viên};
+\node[seqhead] (a) at (3.30,0) {Ứng dụng (S14/S12)};
+\node[seqhead] (d) at (6.60,0) {Supabase Data API};
+\node[seqhead] (e) at (9.90,0) {Edge Functions};
+\node[seqhead] (n) at (13.20,0) {YouTube/Jamendo};
+\draw[seqlife] (q.south) -- (q |- 0,-8.90);
+\draw[seqlife] (a.south) -- (a |- 0,-8.90);
+\draw[seqlife] (d.south) -- (d |- 0,-8.90);
+\draw[seqlife] (e.south) -- (e |- 0,-8.90);
+\draw[seqlife] (n.south) -- (n |- 0,-8.90);
+\seqframe{alt}{[nguồn hợp lệ]}{-1.30}{-2.42}{11.20}{-5.76}
+\seqelse{-1.30}{11.20}{-4.09}{[sai nguồn, không phát được\\hoặc trùng]}
+\seqmsg{q}{a}{-1.04}{dán URL}
+\seqmsg{a}{e}{-1.46}{A19 \code{admin-preview-media}}
+\seqmsg{e}{n}{-1.88}{tra metadata}
+\seqreply{n}{e}{-2.30}{metadata}
+\seqreply{e}{a}{-3.24}{\code{Preview}}
+\seqreply{a}{q}{-3.99}{tiêu đề, kênh\\hoặc nghệ sĩ}
+\seqreply{e}{a}{-5.20}{lỗi 400, 422 hoặc 409}
+\seqreply{a}{q}{-5.62}{báo lỗi, không tạo mục}
+\seqmsg{q}{a}{-6.18}{bấm Thêm}
+\seqmsg{a}{e}{-6.60}{A20 \code{admin-add-media}}
+\seqmsg{e}{n}{-7.02}{tra lại nguồn}
+\seqmsg{e}{d}{-7.44}{ghi mục trong giao dịch}
+\seqreply{e}{a}{-7.86}{201 \code{AdminDetail}}
+\seqmsg{q}{a}{-8.28}{tại S12: gỡ hoặc phục hồi}
+\seqmsg{a}{d}{-8.70}{A17 \code{admin_set_status}}
+\node[seqnote,text width=15.59cm] at (-1.30,-9.00) {Mục trùng đã gỡ có thể phục hồi cùng ID. Trạng thái nguồn được kiểm tra khi phát.};
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC10: Quản lý video, bài hát]{Sơ đồ tuần tự UC10: Quản lý video, bài hát. Điểm vào: quản trị viên có liên kết nguồn mở S14 từ S12.}
+\label{fig:seq-uc10}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (u) at (0.00,0) {Người dùng};
+\node[seqhead] (a) at (4.60,0) {Ứng dụng (S07/S12)};
+\node[seqhead] (d) at (9.20,0) {Supabase Data API};
+\draw[seqlife] (u.south) -- (u |- 0,-7.82);
+\draw[seqlife] (a.south) -- (a |- 0,-7.82);
+\draw[seqlife] (d.south) -- (d |- 0,-7.82);
+\seqframe{alt}{[còn quyền]}{-1.15}{-4.34}{10.35}{-6.60}
+\seqelse{-1.15}{10.35}{-5.26}{[đã bị thu hồi quyền]}
+\seqframe{alt}{[admin]}{-1.30}{-2.00}{10.50}{-7.62}
+\seqelse{-1.30}{10.50}{-6.70}{[tài khoản thường]}
+\seqmsg{u}{a}{-1.04}{mở S07}
+\seqmsg{a}{d}{-1.46}{A12 \code{get_account_role}}
+\seqreply{d}{a}{-1.88}{\code{role}}
+\seqreply{a}{u}{-2.82}{hiện Quản lý nội dung}
+\seqmsg{u}{a}{-3.24}{mở Quản lý nội dung}
+\seqmsg{a}{d}{-3.66}{lệnh đọc/ghi quản trị}
+\seqselfleft{d}{-3.90}{kiểm tra lại quyền admin}
+\seqreply{d}{a}{-5.16}{kết quả}
+\seqreply{d}{a}{-6.04}{từ chối (403)}
+\seqreply{a}{u}{-6.46}{hiển thị S07}
+\seqreply{a}{u}{-7.48}{không hiện Quản lý nội dung}
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC11: Kiểm tra quyền quản trị]{Sơ đồ tuần tự UC11: Kiểm tra quyền quản trị. Điểm vào: người dùng có phiên mở S07.}
+\label{fig:seq-uc11}
+\end{figure}

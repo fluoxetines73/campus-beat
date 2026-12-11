@@ -14,27 +14,49 @@
 \setlength{\parskip}{.26em}
 \setlength{\LTpre}{.3em}
 \setlength{\LTpost}{.45em}
+\captionsetup[table]{position=top,font=small,skip=3pt}
 \setlength{\emergencystretch}{2em}
 \setlist{nosep,leftmargin=*}
-\setcounter{tocdepth}{1}
-\setcounter{secnumdepth}{2}
+\addto\captionsvietnamese{%
+  \renewcommand{\listfigurename}{Danh sách hình vẽ}%
+  \renewcommand{\listtablename}{Danh sách bảng}%
+}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
 \renewcommand{\arraystretch}{1.175}
 \setlength{\tabcolsep}{4pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\route}[1]{\nolinkurl{#1}}
+% Đường dẫn API dài: chỉ ngắt dòng sau dấu / ? & = , để không tách chữ giữa từ.
+\DeclareUrlCommand\endpoint{\def\UrlBreaks{\do\/\do\?\do\&\do\=\do\,}}
 \newcommand{\tagid}[1]{\textcolor{accent}{\textbf{#1}}}
+\newcommand{\DIEN}[1]{\textcolor{red}{\textbf{[ĐIỀN: #1]}}}
 \newcommand{\docnote}[1]{\par\smallskip\noindent\textcolor{ocean}{\textbf{#1}}\quad}
 \newcommand{\screens}[1]{\textsf{#1}}
-\newcommand{\newreportsection}{\clearpage}
+% Ảnh chụp màn hình trong Chương Giao diện: cùng chiều cao, nhãn bên dưới.
+\newcommand{\appshot}[3][8.6cm]{\begin{minipage}[t]{0.31\linewidth}\centering\includegraphics[height=#1]{#2}\par\smallskip\footnotesize\textbf{#3}\end{minipage}}
+\newcommand{\reportsection}[1]{\clearpage\input{chapters/#1}}
 \newenvironment{contract}{\VerbatimEnvironment\begin{Verbatim}[fontsize=\small,breaklines,frame=single,framerule=.3pt,rulecolor=\color{linecolor}]}{\end{Verbatim}}
+% Đoạn mã có chú thích (Chương Triển khai): float riêng của gói float, đánh số theo chương.
+\floatstyle{plain}\newfloat{codelisting}{H}{lol}[section]\floatname{codelisting}{Đoạn mã}
+\captionsetup[codelisting]{position=top,font=small,skip=3pt}
 \tikzset{flowbox/.style={draw=linecolor,fill=paper,rounded corners=2pt,align=center,font=\small\sffamily,inner xsep=6pt,inner ysep=5pt},flowedge/.style={-{Stealth[length=2mm]},draw=muted,semithick},flowlabel/.style={font=\scriptsize\sffamily,fill=white,inner sep=1pt}}
-\hypersetup{pdftitle={CampusBeat -- Đặc tả yêu cầu và thiết kế MVP Android},pdfauthor={Nguyễn Tấn Đạt, Trần Nguyên Anh, Võ Quốc Phong},pdfsubject={CO3043 -- Phát triển ứng dụng trên thiết bị di động},citecolor=accent,urlcolor=ocean}
-\coursename{\parbox[c]{0.82\linewidth}{\centering PHÁT TRIỂN ỨNG DỤNG TRÊN THIẾT BỊ DI ĐỘNG\\(CO3043)}}
-\reporttype{Đặc tả yêu cầu và thiết kế}
-\title{\LARGE CampusBeat\\[.35em]\Large MVP Android dành cho sinh viên Bách khoa}
-\advisor{Phan Trần Minh Khuê}
+% Sơ đồ tuần tự (Mục Đặc tả thao tác). Mỗi lệnh ghi rõ tọa độ y; x lấy theo tên đường đời.
+\tikzset{seqhead/.style={flowbox,anchor=north,minimum width=2.3cm,inner xsep=3pt,font=\footnotesize\sffamily},seqlife/.style={draw=muted,dashed,thin},seqreply/.style={flowedge,dashed},seqlbl/.style={font=\scriptsize\sffamily,fill=white,inner sep=1.2pt,align=center},seqfrag/.style={draw=muted,thin},seqtag/.style={font=\scriptsize\sffamily\bfseries,fill=linecolor,inner sep=2pt,anchor=north west},seqguard/.style={font=\scriptsize\sffamily,fill=white,inner sep=1.5pt,anchor=north west,align=left},seqnote/.style={draw=linecolor,fill=paper,font=\scriptsize\sffamily,align=left,inner sep=3pt,anchor=north west}}
+\newcommand{\seqmsg}[4]{\draw[flowedge] (#1 |- 0,#3) -- node[seqlbl,above=1pt]{#4} (#2 |- 0,#3);}
+\newcommand{\seqreply}[4]{\draw[seqreply] (#1 |- 0,#3) -- node[seqlbl,above=1pt]{#4} (#2 |- 0,#3);}
+\newcommand{\seqself}[3]{\draw[flowedge] (#1 |- 0,#2) -- ++(.4,0) -- ++(0,-.28) node[seqlbl,anchor=west,pos=.5,xshift=1pt]{#3} -- ++(-.4,0);}
+\newcommand{\seqselfleft}[3]{\draw[flowedge] (#1 |- 0,#2) -- ++(-.4,0) -- ++(0,-.28) node[seqlbl,anchor=east,pos=.5,xshift=-1pt]{#3} -- ++(.4,0);}
+\newcommand{\seqframe}[6]{\draw[seqfrag] (#3,#4) rectangle (#5,#6); \node[seqtag] (seqtag) at (#3,#4) {#1}; \node[seqguard] at (seqtag.north east) {#2};}
+\newcommand{\seqelse}[4]{\draw[seqfrag,dashed] (#1,#3) -- (#2,#3); \node[seqguard] at (#1,#3) {#4};}
+\newcommand{\seqref}[6]{\draw[seqfrag,fill=white] (#1,#2) rectangle (#3,#4); \node[seqtag] at (#1,#2) {ref}; \node[seqlbl,fill=none,font=\footnotesize\sffamily] at ($(#1,#2)!.5!(#3,#4)$) {#5 #6};}
+\hypersetup{pdftitle={CampusBeat -- Ứng dụng dành cho sinh viên Bách khoa},pdfauthor={Nguyễn Tấn Đạt, Trần Nguyên Anh, Võ Quốc Phong},pdfsubject={CO3043 -- Phát triển ứng dụng trên thiết bị di động},citecolor=accent,urlcolor=ocean}
+\coursename{\parbox[c]{0.82\linewidth}{\centering PHÁT TRIỂN ỨNG DỤNG\\TRÊN THIẾT~BỊ DI ĐỘNG\\(CO3043)}}
+\reporttype{Báo cáo bài tập lớn}
+\title{\LARGE CampusBeat\\[.35em]\Large Ứng dụng dành cho sinh viên Bách~khoa}
+\advisor{TS. Phan Trần Minh Khuê}
 \stuname{%
   & Nguyễn Tấn Đạt & 2352234 \\
   & Trần Nguyên Anh & 2352069 \\
@@ -42,34 +64,78 @@
 }
 \begin{document}
 \coverpage
+\section*{Danh sách thành viên và mức đóng góp – Nhóm~9}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}clcYc@{}}
+\toprule
+\textbf{STT} & \textbf{Họ và tên} & \textbf{Mã số sinh viên} & \textbf{Nhiệm vụ chính} & \textbf{Mức đóng góp} \\
+\midrule
+1 & Nguyễn Tấn Đạt  & 2352234 & Nền tảng ứng dụng, tài khoản và Thư viện & 100\% \\
+2 & Trần Nguyên Anh & 2352069 & Trải nghiệm nội dung và tích hợp media & 100\% \\
+3 & Võ Quốc Phong   & 2352913 & Backend nội dung và quản trị & 100\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\clearpage
+\section*{Lời cảm ơn}
+\addcontentsline{toc}{section}{Lời cảm ơn}
+Nhóm chúng em xin gửi lời cảm ơn chân thành đến TS. Phan Trần Minh Khuê, giảng viên hướng dẫn học phần Phát triển ứng dụng trên thiết bị di động (CO3043). Những bài giảng và góp ý của thầy trong suốt học kỳ đã giúp nhóm xác định phạm vi sản phẩm, ưu tiên tác vụ của người dùng và trình bày đặc tả theo hướng có thể kiểm chứng khi nghiệm thu.
+
+Nhóm cũng xin cảm ơn Khoa Khoa học và Kỹ thuật Máy tính, Trường Đại học Bách khoa, Đại học Quốc gia Thành phố Hồ Chí Minh đã tạo môi trường học tập và nền tảng kiến thức để nhóm thực hiện đề tài CampusBeat.
+
+Báo cáo là kết quả tìm hiểu và làm việc của nhóm trong thời gian học phần. Do kiến thức và thời gian còn hạn chế, báo cáo khó tránh khỏi thiếu sót. Nhóm rất mong nhận được nhận xét và góp ý của thầy để hoàn thiện sản phẩm cũng như nâng cao kỹ năng phát triển ứng dụng di động.
+
+\vspace{2em}
+\begin{flushright}
+\begin{tabular}{c}
+\textit{Thành phố Hồ Chí Minh, tháng~\the\month{} năm~\the\year}\\[.4em]
+\textbf{Nhóm sinh viên thực hiện}
+\end{tabular}
+\end{flushright}
+
+\clearpage
 \section*{Tóm tắt}
-CampusBeat là ứng dụng dành cho sinh viên Trường Đại học Bách khoa, Đại học Quốc gia Thành phố Hồ Chí Minh. Khách có thể xem video YouTube nhúng, nghe trọn bài hát từ Jamendo và đọc toàn văn bản tin do nhóm biên soạn. Tài khoản cá nhân bổ sung Thư viện lưu từng mục. Quản trị viên quản lý danh mục và xuất bản ngay trong ứng dụng.
- 
-Bản đặc tả quy định phạm vi MVP Android, yêu cầu, luồng xác thực email bằng mã OTP, hành vi phát nội dung, thiết kế giao diện, mô hình PostgreSQL, hợp đồng Supabase và kế hoạch nghiệm thu trên Android Studio Emulator. Các mô hình, giao diện và ca kiểm thử trong báo cáo là đầu vào cho triển khai và nghiệm thu.
-\bigskip
+\addcontentsline{toc}{section}{Tóm tắt}
+CampusBeat giúp sinh viên Trường Đại học Bách khoa tìm lại nội dung học tập và sinh hoạt khi video, nhạc và thông báo của trường nằm ở các nguồn khác nhau. Ứng dụng tập hợp ba mảng Video, Nhạc và Bản tin trên Trang chủ. Khách có thể xem video YouTube nhúng, nghe trọn bài hát từ Jamendo và đọc toàn văn bản tin. Người dùng đăng nhập có thể lưu từng mục vào Thư viện cá nhân và nghe lần lượt các bài hát đã lưu. Quản trị viên đăng và gỡ nội dung ngay trong ứng dụng.
 
+Nhóm xây dựng ứng dụng bằng React Native và TypeScript trên Expo development build. Supabase Auth xác thực email bằng OTP khi đăng ký. PostgreSQL dùng RLS để giới hạn quyền truy cập theo từng hàng và RPC để thực hiện các thao tác đọc, ghi. Edge Functions giữ khóa nhà cung cấp ở phía máy chủ. YouTube IFrame Player phát video trong WebView, còn \code{expo-audio} phát nhạc Jamendo khi ứng dụng chạy nền. Đặc tả gồm 11 ca sử dụng, 24 API và 18 ca kiểm thử.
+
+Nhóm nghiệm thu bản debug trên AVD \code{Medium_Phone_API_37.0} chạy Android 17 (API 37). Cả 18 ca kiểm thử đều đạt và ứng dụng đáp ứng đủ 11 ca sử dụng. Nhạc phát nền hơn ba phút và tự chuyển bài khi khóa máy. Nhóm chưa thực hiện buổi thử tính khả dụng với người dùng.
+
+Ứng dụng hiện chỉ hỗ trợ Android và cần kết nối mạng để tra cứu, xem và nghe nội dung. Khả năng phát còn phụ thuộc vào quyền nhúng video và luồng nhạc do nhà cung cấp duy trì. Nhóm đề xuất mở rộng sang iOS, bổ sung đăng nhập một lần (SSO), khôi phục mật khẩu và tải nội dung ngoại tuyến.
+
+\clearpage
 \tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
 
-\newreportsection
-\input{chapters/c1_introduce/introduction}
-\input{chapters/c2_relative_work/relative_work}
-\newreportsection
-\input{chapters/c3_requirement_analysis/requirement_analys}
-\input{chapters/c4_architecture/architecture}
-\newreportsection
+\clearpage
+\input{frontmatter/abbreviations}
+
+\reportsection{c1_introduce/introduction}
+\reportsection{c2_relative_work/relative_work}
+\reportsection{c3_requirement_analysis/requirement_analys}
+% Chương 4 gồm kiến trúc, luồng nghiệp vụ, dữ liệu, API và quyết định thiết kế.
+\reportsection{c4_architecture/architecture}
 \input{chapters/c5_workflows/workflows}
-\newreportsection
 \input{chapters/c6_data_api/data_api}
-\input{chapters/c7_uiux/uiux}
-\newreportsection
-\input{chapters/c9_testing/testing}
-\input{chapters/c8_traceability/traceability}
-\input{chapters/c10_constraints/constraints}
-\input{chapters/c11_conclusion/conclusion}
+\input{chapters/c4_architecture/decisions}
+\reportsection{c7_uiux/uiux}
+\reportsection{c12_deployment/deployment}
+\reportsection{c9_testing/testing}
+\reportsection{c8_traceability/traceability}
+\reportsection{c11_conclusion/conclusion}
 
 \phantomsection
 \addcontentsline{toc}{section}{Tài liệu tham khảo}
 \renewcommand{\refname}{Tài liệu tham khảo}
 \bibliographystyle{unsrt}
 \bibliography{refs/campusbeat}
+
+\clearpage
+\appendix
+\input{chapters/appendix/payload}
 \end{document}

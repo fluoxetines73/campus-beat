@@ -1,23 +1,60 @@
-\section{Tham chiếu và ưu tiên}
-\noindent\begin{tabularx}{\linewidth}{@{}L{3.1cm}YY@{}}
+\section{Khảo sát và công nghệ}
+\label{sec:related}
+
+\subsection{Các kênh sinh viên đang dùng}
+\label{sec:channels}
+Nhóm xem xét các kênh sinh viên đang dùng để xem video, nghe nhạc và theo dõi thông báo (Bảng~\ref{tab:kenh-hien-co}). Bảng dựa trên quan sát của nhóm, chưa qua khảo sát người dùng.
+
+\begin{table}[H]
+\centering
+\caption{Các kênh sinh viên đang dùng}
+\label{tab:kenh-hien-co}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}YY@{}}
 \toprule
-\textbf{Tham chiếu} & \textbf{Áp dụng trong CampusBeat} & \textbf{Giới hạn} \\
+\textbf{Kênh} & \textbf{Đáp ứng được} & \textbf{Còn thiếu} \\
 \midrule
+Ứng dụng YouTube & Kho video lớn, trình phát đầy đủ, lưu video vào danh sách riêng & Thiếu danh mục chọn riêng cho sinh viên Bách~khoa và nơi lưu chung video, nhạc và bản tin \\
+Ứng dụng nghe nhạc phổ biến & Nghe nhạc nền, danh sách phát cá nhân & Tách riêng khỏi video và thông báo. Sinh viên phải chuyển ứng dụng khi xem video \\
+Trang thông báo của trường và khoa & Nguồn chính thức, nêu đối tượng, hồ sơ và thời hạn & Chỉ có thông báo, thiếu nơi lưu chung với video và nhạc \\
+Fanpage và nhóm trên mạng xã hội & Cập nhật nhanh, dễ chia sẻ & Bài trôi theo dòng thời gian, lẫn nội dung không liên quan và khó tìm lại theo chuyên mục \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Kết luận:} Mỗi kênh phục vụ tốt một loại nội dung, nhưng sinh viên phải mở nhiều ứng dụng và không có nơi lưu chung cho cả ba loại. CampusBeat không thay thế các kênh này. Video và nhạc vẫn phát từ YouTube và Jamendo, còn bản tin dẫn về liên kết gốc. Ứng dụng tập trung vào danh mục chọn lọc và một Thư viện chung (Mục~\ref{sec:solution}).
+
+\subsection{Tham khảo thiết kế}
+Ngoài các kênh trên, nhóm tham khảo cách trình bày của một số dịch vụ khi thiết kế giao diện và nội dung (Bảng~\ref{tab:tham-chieu-thiet-ke}).
+
+\begin{longtable}{@{}L{3.1cm}L{\dimexpr(\linewidth-3.1cm-4\tabcolsep)/2\relax}L{\dimexpr(\linewidth-3.1cm-4\tabcolsep)/2\relax}@{}}
+\caption{Tham khảo thiết kế và giới hạn áp dụng}\label{tab:tham-chieu-thiet-ke}\\
+\toprule
+\textbf{Tham khảo} & \textbf{Áp dụng trong CampusBeat} & \textbf{Giới hạn} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Tham khảo} & \textbf{Áp dụng trong CampusBeat} & \textbf{Giới hạn} \\
+\midrule\endhead
 YouTube & Nhận diện thumbnail, tiêu đề, tên kênh và trình phát chính thức.\citep{youtubeiframe} & Danh mục do nhóm chọn, chỉ phát video cho phép nhúng. \\
-SoundCloud và Jamendo & Tham chiếu thanh phát thu gọn từ SoundCloud. Jamendo cấp metadata, luồng nghe và thông tin giấy phép.\citep{soundcloud,jamtracks} & Chỉ phát các bài trong danh mục CampusBeat theo thứ tự đang xem. \\
-Thông báo HCMUT & Tham chiếu cách trình bày đối tượng, hồ sơ, thời hạn và nguồn chính thức khi biên soạn tin.\citep{hcmutnotice} & Chỉ có bản tin do nhóm biên soạn và quản lý. \\
+SoundCloud và Jamendo & Tham khảo thanh phát thu gọn của SoundCloud. Jamendo cấp metadata, luồng nghe và thông tin giấy phép.\citep{soundcloud,jamtracks} & Chỉ phát các bài trong danh mục CampusBeat theo thứ tự đang xem. \\
+Thông báo HCMUT & Tham khảo cách trình bày đối tượng, hồ sơ, thời hạn và nguồn chính thức khi biên soạn tin.\citep{hcmutnotice} & Chỉ có bản tin do nhóm biên soạn và quản lý. \\
 \bottomrule
-\end{tabularx}
+\end{longtable}
 
-\noindent Điểm thuận lợi của danh mục biên tập là sinh viên có thể xem cả nội dung phát và nội dung đọc qua cùng một điều hướng. Danh mục phụ thuộc khâu biên tập, mạng và điều kiện của nhà cung cấp. Vì vậy, lưu mục và gỡ mục cần có trạng thái riêng, còn lỗi phát có phản hồi theo nguồn.
+\noindent Danh mục biên tập phụ thuộc khâu biên tập và nhà cung cấp, nên ứng dụng tách trạng thái mục đã gỡ khỏi lỗi phát của nguồn.
 
-\subsection{Ưu tiên theo tác động và công sức}
-\noindent\begin{tabularx}{\linewidth}{@{}L{3.1cm}YY@{}}
-\toprule
-\textbf{Tác động / công sức} & \textbf{Hạng mục} & \textbf{Thứ tự thực hiện dự kiến} \\
-\midrule
-Cao / vừa & Trang chủ, tra từng danh mục, đọc toàn văn, hiển thị tải/rỗng/lỗi. & Hoàn thiện luồng từ truy vấn dữ liệu đến hiển thị để thử tác vụ tra cứu sớm. \\
-Cao / cao & OTP, RLS, Thư viện, đăng/gỡ/phục hồi, nhúng YouTube và phát nhạc nền. & Thử sớm tích hợp OTP và hai trình phát trên emulator, sau đó hoàn thiện các luồng xuyên suốt. \\
-Thấp đối với MVP & Cá nhân hóa, playlist người dùng, hỗ trợ thêm nền tảng. & Để ngoài phạm vi đã chốt. \\
-\bottomrule
-\end{tabularx}
+\subsection{Nền tảng và công nghệ}
+\label{sec:platform}
+Phần này nêu các công nghệ chính và lý do chọn. Cách tích hợp chi tiết ở Mục~\ref{sec:arch}.
+
+\textbf{React Native, TypeScript và Expo development build:} Nhóm viết ứng dụng Android bằng React Native và TypeScript, dùng \code{expo-router} để điều hướng giữa các màn hình. Nhóm chuyển từ mã mẫu Flutter sang React Native để ứng dụng và Edge Functions của Supabase dùng chung một ngôn ngữ là TypeScript, đồng thời tận dụng các thư viện Expo như \texttt{expo-audio} có sẵn phát nhạc nền và điều khiển trên màn khóa. Expo development build cần thiết vì cấu hình phát nền là cấu hình gốc, Expo Go không cho thay đổi.\citep{expo-dev,expoaudio}
+
+\textbf{Supabase Auth:} Supabase Auth quản lý đăng ký, xác nhận email bằng mã OTP, đăng nhập bằng mật khẩu và làm mới phiên. Ứng dụng gọi dịch vụ qua thư viện \code{@supabase/supabase-js} nên nhóm không phải tự viết máy chủ xác thực.\citep{supaauth,supaotp}
+
+\textbf{PostgreSQL, RLS và RPC:} Dữ liệu nằm trong PostgreSQL của Supabase. RLS kiểm soát quyền đọc và ghi theo từng hàng. Ứng dụng truy cập dữ liệu qua các hàm RPC đã định nghĩa, không truy cập bảng trực tiếp (Mục~\ref{sec:data-security}).\citep{supa-api,supa-rls}
+
+\textbf{Edge Functions và Storage:} Edge Functions giữ khóa YouTube Data API và Jamendo trên máy chủ, kiểm tra nguồn khi quản trị viên thêm mục. Storage riêng tư lưu ảnh bìa bản tin và chỉ trả ảnh qua hàm có kiểm tra quyền.\citep{supafunctionauth,supa-storage}
+
+\textbf{YouTube IFrame Player API:} Trình phát chính thức của YouTube phát video trong WebView qua thư viện \code{react-native-webview}. Cách này đáp ứng yêu cầu nhúng của YouTube và ứng dụng không lưu bản sao video (Mục~\ref{sec:youtube}, \ref{sec:provider-terms}).\citep{youtubeiframe,youtubereq}
+
+\textbf{Jamendo API và expo-audio:} Jamendo cho phép nghe trọn bài và cung cấp thông tin giấy phép của từng bài. Thư viện \code{expo-audio} phát nhạc nền và hiển thị điều khiển trên màn khóa Android (Mục~\ref{sec:jamendo}, \ref{sec:background-storage}).\citep{jamtracks,expoaudio}

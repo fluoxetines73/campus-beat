@@ -38,9 +38,9 @@
 }
 
 \newcommand{\@upperuniname}{Đại học Quốc gia Thành Phố Hồ Chí Minh}
-\newcommand{\@uniname}{Trường đại học Bách Khoa}
+\newcommand{\@uniname}{Trường Đại học Bách khoa}
 
-\newcommand{\@deptname}{Khoa Khoa Học và Kỹ Thuật Máy tính}
+\newcommand{\@deptname}{Khoa Khoa học và Kỹ thuật Máy tính}
 \newcommand{\deptname}[1]{\renewcommand{\@deptname}{#1}}
 
 \newcommand{\@coursename}{Course name}
@@ -53,6 +53,9 @@
 
 \newcommand{\@advisor}{Advisor}
 \newcommand{\advisor}[1]{\renewcommand{\@advisor}{#1}}
+
+\newcommand*{\@groupname}{}
+\newcommand{\groupname}[1]{\renewcommand*{\@groupname}{#1}}
 
 \newcommand{\@stuname}{STUDENT:\ H (xxxxxxx)}
 \newcommand{\stuname}[1]{\renewcommand{\@stuname}{#1}}
@@ -179,9 +182,14 @@
     \end{tabular}
     \vfill
     \mdseries
+    \def\@grouprow{}%
+    \ifx\@groupname\@empty\else
+      \def\@grouprow{Nhóm: & \@groupname & \\}%
+    \fi
     \begin{tabular}{rll}
-      Giáo viên hướng dẫn: \@advisor \\
-      Sinh viên: \@stuname \\
+      Giảng viên hướng dẫn: & \@advisor & \\
+      \@grouprow
+      Sinh viên thực hiện: \@stuname
     \end{tabular}
     \vfill
     \MakeUppercase{\@reportplace, \@reporttime}

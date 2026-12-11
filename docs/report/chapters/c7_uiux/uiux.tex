@@ -1,6 +1,12 @@
-\section{Giao diện và bàn giao thiết kế}
+\section{Giao diện}
 \label{sec:ui}
-Các hình dưới trình bày giao diện Android mới được tạo từ bản preview CampusBeat. Thiết kế sử dụng nền sáng, chữ tối, sắc cam đất, ảnh bìa và thanh phát nhạc thu gọn. Nội dung và ảnh trong hình có tính minh họa. Các màn hình được đánh mã S01--S14 để đối chiếu với luồng nghiệp vụ và bảng trạng thái bên dưới.\citep{campusfigma,soundcloud}
+Chương này trình bày quá trình thiết kế, hệ thống thiết kế, sơ đồ điều hướng, giao diện thực tế của ứng dụng, trạng thái của từng màn hình và các yêu cầu về khả năng tiếp cận.
+
+\subsection{Quá trình thiết kế}
+\label{sec:ui-process}
+Nhóm dựng mockup các màn hình trên Figma trước khi lập trình\citep{campusfigma}. Thanh phát thu gọn tham khảo cách trình bày của SoundCloud\citep{soundcloud}.
+
+\DIEN{phương án thiết kế đã so trên Figma và lý do chọn}
 
 \begin{figure}[H]
 \centering
@@ -8,26 +14,6 @@ Các hình dưới trình bày giao diện Android mới được tạo từ b�
 \centering
 \includegraphics[width=\linewidth]{graphics/ui/s01.png}\par
 \smallskip\footnotesize\textbf{S01 · Trang chủ}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s02.png}\par
-\smallskip\footnotesize\textbf{S02 · Video}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s03.png}\par
-\smallskip\footnotesize\textbf{S03 · Chi tiết video}
-\end{minipage}
-\caption{Màn hình Trang chủ và xem video}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s04.png}\par
-\smallskip\footnotesize\textbf{S04 · Nhạc}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.25\linewidth}
 \centering
@@ -39,67 +25,157 @@ Các hình dưới trình bày giao diện Android mới được tạo từ b�
 \includegraphics[width=\linewidth]{graphics/ui/s10.png}\par
 \smallskip\footnotesize\textbf{S10 · Thư viện}
 \end{minipage}
-\caption{Màn hình nghe nhạc và Thư viện}
+\caption[Mockup trên Figma trước khi lập trình]{Mockup trên Figma trước khi lập trình. Nguồn: tệp Figma của nhóm\citep{campusfigma}.}
+\label{fig:mockup}
+\end{figure}
+
+\subsection{Hệ thống thiết kế}
+\label{sec:design-system}
+Bảng~\ref{tab:colors} và Bảng~\ref{tab:type} nêu màu và cỡ chữ dùng trong ứng dụng. Màu lấy từ tệp theme \route{mobile/src/components/screen.tsx}, cỡ chữ lấy từ các khai báo \code{StyleSheet} trong mã giao diện.
+
+\Needspace{8\baselineskip}
+\begin{longtable}{@{}L{3.2cm}L{1.75cm}L{\dimexpr\linewidth-3.2cm-1.75cm-2.0cm-2.0cm-8\tabcolsep\relax}L{2.0cm}L{2.0cm}@{}}
+\caption{Bảng màu và tỉ lệ tương phản}\label{tab:colors}\\
+\toprule
+\textbf{Vai trò} & \textbf{Mã màu} & \textbf{Dùng cho} & \textbf{Trên nền \texttt{\#FAF9F6}} & \textbf{Trên nền \texttt{\#FFFFFF}} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Vai trò} & \textbf{Mã màu} & \textbf{Dùng cho} & \textbf{Trên nền \texttt{\#FAF9F6}} & \textbf{Trên nền \texttt{\#FFFFFF}} \\
+\midrule\endhead
+Nền & \texttt{\#FAF9F6} & Nền màn hình. & -- & -- \\
+Bề mặt & \texttt{\#FFFFFF} & Thẻ, ô nhập, thanh tab. & -- & -- \\
+Chữ chính & \texttt{\#211D1A} & Tiêu đề, nội dung, nhãn trường. & 15,9:1 & 16,7:1 \\
+Chữ phụ & \texttt{\#615851} & Kênh, nghệ sĩ, ngày đăng, chữ gợi ý trong ô nhập, tab chưa chọn. & 6,6:1 & 6,9:1 \\
+Màu hành động & \texttt{\#B73812} & Nút chính, liên kết, nhãn chuyên mục, tab đang chọn. & 5,6:1 & 5,9:1 \\
+Chữ trắng trên nút hành động & \texttt{\#FFFFFF} & Nhãn nút chính trên nền \texttt{\#B73812}. & 5,9:1 & -- \\
+Chữ lỗi & \texttt{\#A4260B} & Lỗi biểu mẫu và viền ô nhập lỗi. & 7,0:1 & 7,3:1 \\
+Chữ thông báo thành công & \texttt{\#2E6B3F} & Thông báo đã gửi mã mới trên S09. & 6,1:1 & 6,4:1 \\
+Chữ phụ trên thanh phát thu gọn & \texttt{\#D9CCC5} & Nghệ sĩ và trạng thái phát, trên nền tối \texttt{\#2B2320} (9,8:1). & -- & -- \\
+Chữ phụ trên thẻ bài nổi bật & \texttt{\#E8DCD6} & Nhãn và nghệ sĩ của thẻ nổi bật trên S04, trên nền tối \texttt{\#2B2320} (11,5:1). & -- & -- \\
+\bottomrule
+\end{longtable}
+
+Mọi cặp chữ và nền trong bảng đều đạt tối thiểu 4,5:1, mức khuyến nghị cho chữ cỡ thường\citep{androida11y}.
+
+\Needspace{8\baselineskip}
+\begin{longtable}{@{}L{3.6cm}L{1.5cm}L{1.6cm}L{\dimexpr\linewidth-3.6cm-1.5cm-1.6cm-6\tabcolsep\relax}@{}}
+\caption{Cỡ chữ}\label{tab:type}\\
+\toprule
+\textbf{Cấp} & \textbf{Cỡ (sp)} & \textbf{Độ đậm} & \textbf{Dùng cho} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Cấp} & \textbf{Cỡ (sp)} & \textbf{Độ đậm} & \textbf{Dùng cho} \\
+\midrule\endhead
+Tiêu đề màn cấp tab & 28 & 700--800 & Trang chủ, Thư viện, Tài khoản. \\
+Tiêu đề nội dung & 24--30 & 800 & Tên video, bản tin và bài hát ở màn chi tiết và S06. \\
+Tiêu đề màn con & 22 & 700 & Thanh tiêu đề của màn chi tiết, xác thực và quản trị. \\
+Tiêu đề nhóm & 20--21 & 700 & Nhóm Video, Nhạc, Bản tin trên Trang chủ; danh sách bài hát trên S04. \\
+Tiêu đề thẻ & 17 & 700 & Tên mục trong danh sách. \\
+Nội dung & 16 & 400 & Toàn văn bản tin, ô nhập, thông báo trạng thái. \\
+Nhãn nút & 16 & 700 & Nút chính và nút viền. \\
+Chú thích & 14--15 & 400 & Kênh, nghệ sĩ, ngày đăng, mô tả phụ. \\
+Nhãn nhỏ & 13 & 400--700 & Nhãn chuyên mục, nhãn trạng thái, thời gian phát. \\
+Nhãn tab & 12 & 600 & Nhãn dưới biểu tượng trên thanh tab. \\
+\bottomrule
+\end{longtable}
+
+Mã không khai báo \code{fontFamily} và không nạp font riêng qua \code{expo-font}, nên chữ hiển thị bằng font hệ thống của Android (Roboto). Biểu tượng dùng bộ MaterialIcons của \code{@expo/vector-icons}. Khoảng cách theo các bậc 4, 8, 16 và 24~dp, khai báo trong \code{spacing} của tệp theme. Lề màn hình là 16~dp. Nút, ô nhập và ảnh video bo góc 12~dp (\code{radius}). Ảnh video và vùng phát YouTube dùng tỉ lệ 16:9. Ảnh bài hát trên S06 và ảnh thu nhỏ trong danh sách dùng tỉ lệ vuông.
+
+\subsection{Sơ đồ điều hướng}
+\label{sec:ui-nav}
+Hình~\ref{fig:navigation} cho thấy ba tab chính và đường vào từng màn hình theo vai trò.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[flowbox,text width=3.1cm] (root) {CampusBeat};
+\node[flowbox,text width=4cm,below=of root,xshift=-5.1cm] (home) {S01 · Trang chủ};
+\node[flowbox,text width=4cm,below=of root] (lib) {S10 · Thư viện};
+\node[flowbox,text width=4cm,below=of root,xshift=5.1cm] (acc) {S07 · Tài khoản};
+\node[flowbox,text width=4cm,below=of home] (areas) {S02/S04/S05\\Video / Nhạc / Bản tin};
+\node[flowbox,text width=4cm,below=of areas] (detail) {S03/S11\\Chi tiết video / Đọc bản tin};
+\node[flowbox,text width=4cm,below=of lib] (gate) {Khách được mời đăng nhập\\Có phiên thì mở mục đã lưu};
+\node[flowbox,text width=4cm,below=of gate] (mini) {Thanh phát thu gọn\\nằm trên thanh tab};
+\node[flowbox,text width=4cm,below=of mini] (player) {S06 · Đang phát\\mở dạng modal};
+\node[flowbox,text width=4cm,below=of acc] (auth) {S08/S09\\Đăng nhập, đăng ký, OTP};
+\node[flowbox,text width=4cm,below=of auth] (admin) {S12/S13/S14\\Quản lý, soạn tin, thêm URL};
+\draw[flowedge] (root)--(home);
+\draw[flowedge] (root)--(lib);
+\draw[flowedge] (root)--(acc);
+\draw[flowedge] (home)--(areas);
+\draw[flowedge] (areas)--(detail);
+\draw[flowedge] (gate)--(detail);
+\draw[flowedge] (lib)--(gate);
+\draw[flowedge] (acc)--(auth);
+\draw[flowedge] (acc.east)--++(3mm,0)|- node[pos=.66,flowlabel]{Admin} (admin.east);
+\draw[flowedge] (mini)--(player);
+\end{tikzpicture}
+\caption{Kiến trúc thông tin và đường vào màn hình theo vai trò}
+\label{fig:navigation}
+\end{figure}
+
+\subsection{Các màn hình}
+\label{sec:ui-screens}
+Các hình dưới là ảnh chụp ứng dụng chạy trên AVD \code{Medium_Phone_API_37.0}, dùng bộ dữ liệu thử ở Mục~\ref{sec:test-env}. Mã S01--S14 dùng để đối chiếu với luồng nghiệp vụ và Bảng~\ref{tab:trang-thai-man-hinh}.
+
+\begin{figure}[H]
+\centering
+\appshot[8.6cm]{figures/app/s01-home.jpg}{S01 · Trang chủ}\hfill\appshot[8.6cm]{figures/app/s02-videos.jpg}{S02 · Video}\hfill\appshot[8.6cm]{figures/app/s03-video.jpg}{S03 · Chi tiết video}
+\caption[Màn hình Trang chủ và xem video]{Màn hình Trang chủ và xem video. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\label{fig:ui-home}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s05.png}\par
-\smallskip\footnotesize\textbf{S05 · Bản tin}
-\end{minipage}\hspace{0.08\linewidth}
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s11.png}\par
-\smallskip\footnotesize\textbf{S11 · Đọc bản tin}
-\end{minipage}
-\caption{Màn hình danh sách và đọc bản tin}
+\appshot[8.6cm]{figures/app/s04-music.jpg}{S04 · Nhạc}\hfill\appshot[8.6cm]{figures/app/s06-now-playing.jpg}{S06 · Đang phát}\hfill\appshot[8.6cm]{figures/app/s06-notification-controls.jpg}{Điều khiển trên thanh thông báo}
+\caption[Màn hình nghe nhạc và điều khiển trên thanh thông báo]{Màn hình nghe nhạc và điều khiển trên thanh thông báo. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\label{fig:ui-music}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s07.png}\par
-\smallskip\footnotesize\textbf{S07 · Tài khoản}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s08.png}\par
-\smallskip\footnotesize\textbf{S08 · Đăng nhập}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s09.png}\par
-\smallskip\footnotesize\textbf{S09 · Xác nhận email}
-\end{minipage}
-\caption{Màn hình tài khoản và xác thực}
+\appshot[8.6cm]{figures/app/s05-articles.jpg}{S05 · Bản tin}\hspace{0.08\linewidth}\appshot[8.6cm]{figures/app/s11-article.jpg}{S11 · Đọc bản tin}
+\caption[Màn hình danh sách và đọc bản tin]{Màn hình danh sách và đọc bản tin. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\label{fig:ui-articles}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s12.png}\par
-\smallskip\footnotesize\textbf{S12 · Quản lý nội dung}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s13.png}\par
-\smallskip\footnotesize\textbf{S13 · Soạn bản tin}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.25\linewidth}
-\centering
-\includegraphics[width=\linewidth]{graphics/ui/s14.png}\par
-\smallskip\footnotesize\textbf{S14 · Thêm liên kết}
-\end{minipage}
-\caption{Màn hình quản lý dành cho quản trị viên}
+\appshot[8.6cm]{figures/app/s07-account.jpg}{S07 · Tài khoản}\hfill\appshot[8.6cm]{figures/app/s08-sign-in.jpg}{S08 · Đăng nhập}\hfill\appshot[8.6cm]{figures/app/s09-verify.jpg}{S09 · Xác nhận email}
+\caption[Màn hình tài khoản và xác thực]{Màn hình tài khoản và xác thực. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\label{fig:ui-account}
 \end{figure}
 
-\subsection{Chức năng và trạng thái cần bàn giao}
+\begin{figure}[H]
+\centering
+\appshot[8.6cm]{figures/app/s10-library.jpg}{S10 · Thư viện}\hspace{0.08\linewidth}\appshot[8.6cm]{figures/app/s12-admin.jpg}{S12 · Quản lý nội dung}
+\par\medskip
+\appshot[8.6cm]{figures/app/s13-compose.jpg}{S13 · Soạn bản tin}\hspace{0.08\linewidth}\appshot[8.6cm]{figures/app/s14-add-link.jpg}{S14 · Thêm liên kết}
+\caption[Màn hình Thư viện và quản lý nội dung]{Màn hình Thư viện và quản lý nội dung. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\label{fig:ui-admin}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\appshot[8.6cm]{figures/app/state-s03-embed-error.jpg}{S03 · Lỗi nhúng video}\hfill\appshot[8.6cm]{figures/app/state-s04-offline.jpg}{S04 · Mất mạng khi tải}\hfill\appshot[8.6cm]{figures/app/state-s06-source-unavailable.jpg}{S06 · Nguồn nhạc lỗi}
+\par\medskip
+\appshot[8.6cm]{figures/app/state-s09-wrong-otp.jpg}{S09 · Mã OTP sai}\hfill\appshot[8.6cm]{figures/app/state-s10-withdrawn.jpg}{S10 · Mục đã gỡ}\hfill\appshot[8.6cm]{figures/app/state-s13-conflict.jpg}{S13 · Xung đột khi sửa}
+\caption[Một số trạng thái lỗi và ngoại lệ]{Một số trạng thái lỗi và ngoại lệ. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\label{fig:ui-states}
+\end{figure}
+
+\Needspace{7\baselineskip}
+\subsection{Trạng thái của từng màn hình}
+\label{sec:ui-states}
 \footnotesize
 \begin{longtable}{@{}L{2.0cm}L{5.25cm}L{8.1cm}@{}}
+\caption{Chức năng và trạng thái của từng màn hình}\label{tab:trang-thai-man-hinh}\\
+\toprule
+\textbf{Màn} & \textbf{Thành phần và điều hướng} & \textbf{Trạng thái đặc thù} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
 \toprule
 \textbf{Màn} & \textbf{Thành phần và điều hướng} & \textbf{Trạng thái đặc thù} \\
 \midrule\endhead
@@ -119,7 +195,6 @@ S14 & Dán URL, Xem trước, Thêm. & Đổi URL xóa bản xem trước cũ. M
 \end{longtable}
 \normalsize
 
-\subsection{Quy cách Android và khả năng tiếp cận}
-Chọn nền sáng \texttt{\#FAF9F6}, bề mặt trắng \texttt{\#FFFFFF}, chữ \texttt{\#211D1A}, màu hành động \texttt{\#B73812} và chữ phụ \texttt{\#615851}. Đây là mã màu đề xuất. Dùng Roboto hệ thống, cỡ gợi ý 24~sp cho tiêu đề màn, 18~sp cho tiêu đề nhóm, 16~sp cho nội dung chính và 14~sp cho chú thích. Khung 8~dp, lề màn 16~dp, góc thẻ 12~dp. Ảnh media dùng tỉ lệ 16:9 hoặc vuông tùy loại và bố cục. Icon hệ thống/vector và ảnh bìa dùng bản phù hợp mật độ màn hình. Hình ảnh co theo chiều rộng. Chừa khoảng cho thanh hệ thống, bàn phím và thanh phát thu gọn.
-
+\subsection{Khả năng tiếp cận}
+\label{sec:a11y}
 Mục tiêu tương phản chữ thường là tối thiểu 4,5:1 và vùng chạm nhỏ nhất 48~dp mỗi cạnh. Phóng to chữ theo hệ thống bằng bố cục co giãn và xuống dòng. Các nút chỉ có biểu tượng được đặt nhãn và vai trò để TalkBack đọc rõ. Trạng thái lưu, lỗi và mục bị gỡ cần thể hiện bằng chữ hoặc nhãn cùng màu. Mã OTP dùng một trường có nhãn, cho dán đủ mã và giữ số 0 đầu. Tải, lưu và lỗi có phản hồi tại vị trí thao tác. Khi lỗi xảy ra, giữ nội dung đã điền và chuyển tiêu điểm đến thông báo liên quan. Giữ điều khiển phụ đề của YouTube nếu nguồn có phụ đề.\citep{androida11y,co3043ch2}

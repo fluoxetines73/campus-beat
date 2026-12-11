@@ -1,7 +1,10 @@
-\section{Kiến trúc và tích hợp}
+\section{Thiết kế hệ thống}
 \label{sec:arch}
-\subsection{Phân lớp và trách nhiệm}
-Thiết kế áp dụng ba tầng theo Chương~1 của CO3043. Lớp giao diện hiển thị điều hướng, danh mục, trình phát và biểu mẫu. Lớp nghiệp vụ điều phối phiên Auth, thao tác chờ lưu và quyền phát giữa hai trình phát. Lớp dữ liệu truy cập Supabase và chuyển lỗi API thành trạng thái có thể xử lý trên màn hình. Trách nhiệm cấp vai trò, công bố nội dung và kiểm soát từng hàng nằm ở máy chủ.\citep{co3043ch1,expo-dev,supa-api,supa-rls}
+Chương này trình bày kiến trúc, cách tích hợp nguồn nội dung, luồng nghiệp vụ, dữ liệu, API và các quyết định thiết kế chính của CampusBeat.
+
+\subsection{Kiến trúc tổng thể}
+\label{sec:arch-overview}
+Thiết kế áp dụng ba tầng. Lớp giao diện hiển thị điều hướng, danh mục, trình phát và biểu mẫu. Lớp nghiệp vụ điều phối phiên Auth, thao tác chờ lưu và quyền phát giữa hai trình phát. Lớp dữ liệu truy cập Supabase và chuyển lỗi API thành trạng thái có thể xử lý trên màn hình. Trách nhiệm cấp vai trò, công bố nội dung và kiểm soát từng hàng nằm ở máy chủ.\citep{expo-dev,supa-api,supa-rls}
 
 \begin{figure}[H]
 \centering
@@ -27,15 +30,24 @@ Thiết kế áp dụng ba tầng theo Chương~1 của CO3043. Lớp giao diệ
 \caption{Ba tầng trong ứng dụng và các dịch vụ mạng}
 \end{figure}
 
-\subsection{Video YouTube}
-Nhóm chuẩn bị một danh mục seed từ các liên kết đã được kiểm tra. Quản trị viên có thể bổ sung bằng URL. Máy chủ chấp nhận các dạng YouTube \code{watch?v=}, \code{youtu.be/} và \code{shorts/}, xác thực tên miền và trích ID trước khi gọi \route{GET /youtube/v3/videos?part=snippet,status&id=...}. Dùng \code{snippet.title}, \code{snippet.channelTitle}, ảnh thu nhỏ và \code{status.embeddable}. Mục thiếu metadata, bị giới hạn quyền truy cập hoặc cấm nhúng bị từ chối khi thêm. Kiểm tra thực tế trên emulator vì nguồn có thể áp dụng giới hạn khi mở player.\citep{youtubedata,youtubevideo}
+\textbf{Phía ứng dụng.} Mã ứng dụng nằm trong \route{mobile/src/}. Nhóm dùng \code{expo-router} để điều hướng, mỗi tệp trong \route{app/} là một màn hình. Tệp \route{app/(tabs)/_layout.tsx} tạo ba tab Trang chủ, Thư viện và Tài khoản. Hai tab Trang chủ và Thư viện dùng chung các màn danh mục và chi tiết trong nhóm \route{app/(tabs)/(home,library)/}. Màn quản trị nằm trong \route{app/admin/}. Layout của nhóm này chỉ cho tài khoản có vai trò admin vào, các tài khoản khác được đưa về màn Tài khoản.
 
-Phát bằng YouTube IFrame Player API trong Android WebView. Trang HTML chứa player nạp với \code{baseUrl} HTTPS đại diện cho Android application ID theo yêu cầu nhận diện của YouTube. Giữ Referer hợp lệ và khai báo \code{origin} nhất quán với trang nhúng. Nhóm kiểm tra request và xử lý lỗi \code{153} như lỗi cấu hình nhận diện ứng dụng. Mã \code{101}/\code{150} báo video cấm nhúng, mã \code{100} báo video không tồn tại hoặc không truy cập được, còn lỗi mạng cho phép thử lại. Giữ điều khiển, nhận diện YouTube và vùng nhúng đủ kích thước theo tài liệu. Luồng video truyền trực tiếp từ YouTube. CampusBeat lưu tham chiếu, tuyệt đối không tải lên bản sao.\citep{youtubeiframe,youtubereq}
+Trạng thái dùng chung được giữ bằng React Context. \code{AuthProvider} (\route{providers/auth.tsx}) giữ phiên, vai trò và yêu cầu lưu đang chờ. \code{PlayerProvider} (\route{providers/player.tsx}) giữ hàng đợi nhạc, bài đang phát và trạng thái phát. Dữ liệu đọc từ máy chủ được lưu đệm bằng TanStack Query (\code{@tanstack/react-query}). Layout gốc \route{app/_layout.tsx} đặt hai provider này bên ngoài bộ điều hướng, nên chuyển màn không làm mất phiên nghe. Thanh phát thu gọn (\route{components/mini-player.tsx}) nằm ngay trên thanh tab. Màn Đang phát (\route{app/player.tsx}) mở dạng modal. Thư viện \code{@supabase/supabase-js} lưu phiên đăng nhập bằng \code{expo-secure-store} (\route{lib/supabase.ts}) và chỉ tự làm mới token khi ứng dụng đang mở.
 
-\subsection{Nhạc Jamendo}
-Nhóm đăng ký tài khoản nhà phát triển và ứng dụng trên Jamendo Developer Portal rồi nhận \code{client_id}. Máy chủ lấy theo ID bằng \route{GET https://api.jamendo.com/v3.0/tracks/?client_id=...&id=...&format=json&include=licenses}, thêm tham số \code{type} bằng \code{single albumtrack} (mã hóa URL) để lấy cả bài phát hành riêng. Kiểm tra \code{headers.status}, \code{headers.code} và \code{results}. Mỗi bài cần có \code{name}, \code{artist_name}, \code{duration}, \code{audio}, liên kết trang bài gốc và thông tin giấy phép. Dùng trường \code{image} nếu nguồn có ảnh bài. Đọc giấy phép được trả trong dữ liệu bổ sung \code{licenses} và đối chiếu trên trang bài khi duyệt seed. Nếu thiếu thông tin giấy phép hoặc URL stream hợp lệ, từ chối đưa bài lên danh mục. Khi phát, xin URL \code{audio} mới từ máy chủ và stream trọn bài từ nguồn. Trên màn Đang phát ghi tên bài, nghệ sĩ, nguồn Jamendo, liên kết bài gốc và giấy phép của từng bài. Phạm vi sử dụng là phi thương mại và theo giấy phép của từng bài cùng điều khoản API. Danh mục chỉ gồm những bài do quản trị viên đưa vào.\citep{jamauth,jamtracks,jamdocs}
+\subsection{Tích hợp nguồn nội dung và phát nền}
+\label{sec:integration}
+\subsubsection{Video YouTube}
+\label{sec:youtube}
+Nhóm chuẩn bị một danh mục seed từ các liên kết đã được kiểm tra. Quản trị viên có thể bổ sung bằng URL. Máy chủ chấp nhận các dạng YouTube \code{watch?v=}, \code{youtu.be/} và \code{shorts/}, xác thực tên miền và trích ID trước khi gọi GET~\endpoint{/youtube/v3/videos?part=snippet,status&id=...}. Dùng \code{snippet.title}, \code{snippet.channelTitle}, ảnh thu nhỏ và \code{status.embeddable}. Mục thiếu metadata, bị giới hạn quyền truy cập hoặc cấm nhúng bị từ chối khi thêm. Kiểm tra thực tế trên emulator vì nguồn có thể áp dụng giới hạn khi mở player.\citep{youtubedata,youtubevideo}
 
-\subsection{Phát nền và lưu trữ}
+Phát bằng YouTube IFrame Player API trong Android WebView. Trang HTML chứa player nạp với \code{baseUrl} HTTPS đại diện cho Android application ID theo yêu cầu nhận diện của YouTube. Giữ Referer hợp lệ và khai báo \code{origin} nhất quán với trang nhúng. Nhóm kiểm tra request và xử lý lỗi \code{153} như lỗi cấu hình nhận diện ứng dụng. Mã \code{101}/\code{150} báo video cấm nhúng, mã \code{100} báo video không tồn tại hoặc không truy cập được, còn lỗi mạng cho phép thử lại.\citep{youtubeiframe} Điều khoản sử dụng của YouTube nêu ở Mục~\ref{sec:provider-terms}.
+
+\subsubsection{Nhạc Jamendo}
+\label{sec:jamendo}
+Nhóm đăng ký tài khoản nhà phát triển và ứng dụng trên Jamendo Developer Portal rồi nhận \code{client_id}. Máy chủ lấy theo ID bằng GET~\endpoint{https://api.jamendo.com/v3.0/tracks/?client_id=...&id=...&format=json&include=licenses}, thêm tham số \code{type} bằng \code{single albumtrack} (mã hóa URL) để lấy cả bài phát hành riêng. Kiểm tra \code{headers.status}, \code{headers.code} và \code{results}. Mỗi bài cần có \code{name}, \code{artist_name}, \code{duration}, \code{audio}, liên kết trang bài gốc và thông tin giấy phép. Dùng trường \code{image} nếu nguồn có ảnh bài. Đọc giấy phép được trả trong dữ liệu bổ sung \code{licenses} và đối chiếu trên trang bài khi duyệt seed. Nếu thiếu thông tin giấy phép hoặc URL stream hợp lệ, từ chối đưa bài lên danh mục. Khi phát, xin URL \code{audio} mới từ máy chủ và stream trọn bài từ nguồn. Danh mục chỉ gồm những bài do quản trị viên đưa vào.\citep{jamauth,jamtracks} Điều khoản sử dụng của Jamendo nêu ở Mục~\ref{sec:provider-terms}.
+
+\subsubsection{Phát nền và lưu trữ}
+\label{sec:background-storage}
 Chọn \code{expo-audio} trong Expo development build và bật \code{enableBackgroundPlayback}. Gọi \code{setAudioModeAsync} với \code{shouldPlayInBackground} bằng \code{true} và \code{interruptionMode} bằng \code{doNotMix}. Khi có bài, gọi \code{setActiveForLockScreen} với \code{true} và metadata. Android cần tích hợp điều khiển màn khóa để phát nền liên tục. Tắt quyền ghi âm trong cấu hình Android vì app chỉ phát. Trình phát đặt ở gốc ứng dụng để chuyển màn mà giữ phiên phát. Không cam kết phát sau khi Android buộc dừng ứng dụng.\citep{expoaudio}
 
 PostgreSQL lưu danh mục, bản tin và mục đã lưu. Bucket riêng tư lưu ảnh bìa do admin chọn. Media YouTube và Jamendo truyền từ nguồn trực tiếp và được kiểm tra khả dụng khi dùng. \code{client_id} Jamendo và API key YouTube nằm trong secrets của Edge Functions. Bản Android chỉ chứa URL dự án Supabase và publishable key. Secret key Supabase chỉ được dùng phía máy chủ cho tác vụ nội bộ có kiểm tra quyền.\citep{supa-keys,supa-storage}

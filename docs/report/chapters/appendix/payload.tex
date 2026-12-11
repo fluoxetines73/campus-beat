@@ -1,0 +1,42 @@
+% Phụ lục A: ví dụ request và response chuyển từ Mục Kiểu dữ liệu (Chương 4).
+\refstepcounter{section}
+\section*{Phụ lục A. Ví dụ request và response}
+\addcontentsline{toc}{section}{Phụ lục A. Ví dụ request và response}
+\label{app:payload}
+\begin{contract}
+A02 request  {"p_kind":"article","p_q":"hoc bong","p_category":"scholarship"}
+A02 response {"rows":[],"next_cursor":null}
+
+A05 request  {"p_item_id":"934f375c-1dea-4e95-b1ce-946c7b49a9d1"}
+A05 response {"item_id":"934f375c-1dea-4e95-b1ce-946c7b49a9d1",
+              "saved":true,"saved_at":"2026-11-15T08:00:00Z"}
+
+A09 request  {"email":"sinhvien@example.org","token":"012345","type":"email"}
+A09 response HTTP 200, phiên và người dùng Supabase Auth
+             {"access_token":"<jwt>","refresh_token":"<token>",
+              "expires_in":3600,"token_type":"bearer","user":{...}}
+\end{contract}
+Ví dụ tiếp theo dùng biến \code{I} là UUID bản tin và \code{P} là đường dẫn ảnh đã tải hợp lệ. Các giá trị ngày và dữ liệu bên dưới dùng để diễn giải hợp đồng.
+\begin{contract}
+A16 request
+{"p_mode":"create","p_item_id":"I","p_article":{
+ "title":"Ngày hội câu lạc bộ","category":"event",
+ "body":"Đăng ký tại khu vực đón tiếp.","cover_path":"P"}}
+A16 response HTTP 200
+{"id":"I","kind":"article","title":"Ngày hội câu lạc bộ","creator":null,
+ "published_at":"2026-11-15T08:00:00Z","artwork_url":"<URL A18>",
+ "category":"event","media":null,"article":{
+ "body":"Đăng ký tại khu vực đón tiếp.","organization":null,"source_url":null},
+ "status":"published","updated_at":"2026-11-15T08:00:00Z",
+ "withdrawn_at":null,"cover_path":"P"}
+
+A19 request  {"url":"https://www.jamendo.com/track/<id>/<ten-bai>"}
+A19 response HTTP 200
+{"kind":"track","title":"Nhịp chiều","creator":"Nghệ sĩ mẫu",
+ "artwork_url":null,"media":{"provider":"jamendo","external_id":"<id>",
+ "source_url":"https://www.jamendo.com/track/<id>/<ten-bai>",
+ "duration_s":150,"license_url":"<URL giấy phép của bài>"}}
+A20 response HTTP 409 khi mục trùng
+{"error":{"code":"duplicate_media","message":"Mục đã có trong danh mục",
+          "item_id":"<UUID>","status":"withdrawn"}}
+\end{contract}

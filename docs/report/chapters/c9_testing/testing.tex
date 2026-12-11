@@ -1,12 +1,18 @@
 \section{Kế hoạch kiểm thử và nghiệm thu}
 \label{sec:test}
 \subsection{Môi trường và dữ liệu}
+\label{sec:test-env}
 Chọn ảnh hệ thống Google Play cho Android Studio Emulator. Kiểm tra mạng, âm thanh và WebView trước khi chạy. Cài Expo development build, đăng nhập hộp thư nghiệm thu trong ứng dụng email hoặc trình duyệt của máy ảo. Kiểm tra Home, nút nguồn/màn khóa và bảng điều khiển media trên máy ảo. Chốt AVD, phiên bản Android, WebView, Expo SDK, bản build và URL môi trường Supabase trong biên bản trước khi chạy. Thiết kế chỉ yêu cầu một cấu hình Android nghiệm thu chính, có thể lặp lại trên máy phát triển Windows, Linux hoặc macOS đủ điều kiện chạy AVD. Các ca API trực tiếp chạy qua trình gọi HTTP chạy trên AVD với token thử nghiệm.\citep{expo-dev,androidavd}
 
 Chuẩn bị hai tài khoản thường U1/U2 và một tài khoản admin xác nhận trước. Giữ thêm một hộp thư mới dùng cho OTP. Seed tối thiểu bốn bản ghi mỗi mảng, nhiều ngày công bố và một số tiêu đề hoặc tên tác giả gần nhau. Tạo một bản tin mẫu mỗi chuyên mục, trong đó một bản tin có hạn nộp và URL gốc. Chọn video mở được và bài Jamendo đủ dài để thử nghe nền hơn ba phút. Dùng một cấu hình kiểm thử tái tạo phản hồi nguồn không có kết quả, không nhúng được hoặc quá giới hạn nếu link lỗi thật không ổn định. Ca phát chuẩn và gửi OTP dùng nhà cung cấp thật. Các mẫu và ca dưới đây là dữ liệu, thao tác và kết quả dự kiến.
 
 \small
 \begin{longtable}{@{}L{1.2cm}L{6.6cm}L{7.75cm}@{}}
+\caption{Ca kiểm thử chức năng}\label{tab:ca-kiem-thu}\\
+\toprule
+\textbf{Ca} & \textbf{Dữ liệu và thao tác} & \textbf{Kết quả mong đợi} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
 \toprule
 \textbf{Ca} & \textbf{Dữ liệu và thao tác} & \textbf{Kết quả mong đợi} \\
 \midrule\endhead

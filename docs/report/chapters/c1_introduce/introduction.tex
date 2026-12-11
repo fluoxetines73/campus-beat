@@ -1,9 +1,69 @@
-\section{Bối cảnh và phạm vi}
+\section{Giới thiệu}
 \label{sec:context}
-\subsection{Vấn đề và đối tượng}
-Giữa các tiết học hoặc khi di chuyển, sinh viên có thể muốn mở một video đã chọn lọc, nghe nhạc trong lúc dùng ứng dụng khác, hoặc tra một bản tin của trường. Giả định sản phẩm là việc tổ chức ba nhóm trên một Trang chủ và cho phép lưu từng mục sẽ giảm thao tác chuyển ứng dụng khi muốn tìm lại. Nhu cầu và mức độ hữu ích của thiết kế cần được kiểm chứng qua các tác vụ ở Mục~\ref{sec:ux-test}. Cách xác định tác vụ ngắn, phản hồi khi chờ và quản lý tài nguyên dựa trên Chương 1. Cách ưu tiên, dựng luồng, làm mẫu và thử tính khả dụng dựa trên Chương 2 của CO3043.\citep{co3043ch1,co3043ch2}
 
-\noindent\begin{tabularx}{\linewidth}{@{}L{3.1cm}YY@{}}
+\subsection{Bối cảnh và vấn đề}
+Giữa các tiết học hoặc khi di chuyển, sinh viên có thể muốn mở một video đã chọn lọc, nghe nhạc trong lúc dùng ứng dụng khác, hoặc tra một bản tin của trường. Giả định sản phẩm là việc tổ chức ba nhóm trên một Trang chủ và cho phép lưu từng mục sẽ giảm thao tác chuyển ứng dụng khi muốn tìm lại. Bảng~\ref{tab:hien-trang} tóm tắt hiện trạng và hệ quả theo giả định của nhóm.
+
+\begin{table}[H]
+\centering
+\caption{Hiện trạng và hệ quả}
+\label{tab:hien-trang}
+\begin{tabularx}{\linewidth}{@{}YY@{}}
+\toprule
+\textbf{Hiện trạng} & \textbf{Hệ quả} \\
+\midrule
+Video, nhạc và thông báo của trường nằm ở các ứng dụng và trang khác nhau & Sinh viên phải chuyển qua lại nhiều ứng dụng để mở hoặc tìm lại một mục \\
+Ứng dụng video và nhạc phổ biến không có danh mục chọn lọc cho sinh viên Bách khoa & Mất thời gian lọc nội dung phù hợp giữa các tiết học \\
+Thông báo được nhắc qua nhiều kênh, mỗi kênh trình bày một kiểu & Khó tìm lại đơn vị, nội dung và liên kết gốc sau khi được nhắc \\
+Không có một nơi lưu chung cho video, bài hát và bản tin & Khó mở lại đúng mục đã quan tâm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các nhận định trong Bảng~\ref{tab:hien-trang} là giả định của nhóm, chưa được khảo sát bằng số liệu. Nhóm dự kiến kiểm chứng qua các tác vụ ở Mục~\ref{sec:ux-test}.
+
+\subsection{Giải pháp và điểm khác biệt}
+\label{sec:solution}
+Trang chủ của CampusBeat tập hợp video YouTube, nhạc Jamendo và bản tin cho sinh viên Bách~khoa. Sinh viên có thể xem video ngay trong ứng dụng, nghe trọn bài kể cả khi chuyển màn hình hoặc khóa máy và đọc toàn văn bản tin kèm ảnh bìa, tên đơn vị và liên kết gốc.
+
+Khi khách chọn Lưu, ứng dụng đưa họ trở lại đúng nội dung sau khi đăng nhập hoặc hoàn tất đăng ký. Quản trị viên có thể đăng, sửa, gỡ và đăng lại bản tin. Với video và bài hát, họ có thể thêm, gỡ và phục hồi ngay trong ứng dụng.
+
+\textbf{Điểm khác biệt} so với các kênh ở Mục~\ref{sec:channels}
+\begin{itemize}
+  \item Nhóm biên tập chọn nội dung cho sinh viên Bách~khoa. Video được chọn phải cho phép nhúng, bài hát phải có giấy phép sử dụng rõ ràng.
+  \item Sau khi đăng nhập, sinh viên có thể tìm lại video, bài hát và bản tin đã lưu trong cùng một Thư viện cá nhân.
+  \item Khi sinh viên phát video, ứng dụng tự tạm dừng nhạc nền để tiếng nhạc không lẫn với tiếng video.
+\end{itemize}
+
+\subsection{Mục tiêu}
+Bảng~\ref{tab:muc-tieu} nêu năm mục tiêu của bản MVP và cách kiểm chứng. Kết quả theo từng mục tiêu được đối chiếu ở Mục~\ref{sec:conclusion}.
+
+\begin{table}[H]
+\centering
+\caption{Mục tiêu của bản MVP}
+\label{tab:muc-tieu}
+\small
+\begin{tabularx}{\linewidth}{@{}lYL{4.0cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Mục tiêu} & \textbf{Kiểm chứng bằng} \\
+\midrule
+M1 & Khách tìm, mở và dùng nội dung ba mảng: xem video nhúng, nghe trọn bài có phát nền, đọc toàn văn bản tin & UC01--UC05; TC01--TC07 \\
+M2 & Người dùng đăng ký bằng email xác thực OTP và quản lý Thư viện cá nhân, không trùng mục, không thấy dữ liệu của tài khoản khác & UC06--UC08; TC08--TC11 \\
+M3 & Quản trị viên đăng, sửa, gỡ và đăng lại bản tin. Họ có thể thêm, gỡ và phục hồi video, bài hát. Máy chủ kiểm tra quyền cho mọi lệnh quản trị & UC09--UC11; TC12--TC15, TC18 \\
+M4 & Bảo vệ dữ liệu: RLS trên dữ liệu nghiệp vụ, khóa nhà cung cấp chỉ nằm ở máy chủ, tuân thủ điều khoản YouTube và Jamendo & NFR01--NFR03, NFR09; TC15 \\
+M5 & Ứng dụng chạy ổn định trên Android Studio Emulator, hỗ trợ trình đọc màn hình và phóng to chữ & NFR05, NFR08, NFR10; TC16, TC17 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Người dùng}
+Ứng dụng phục vụ ba nhóm người dùng (Bảng~\ref{tab:nhom-nguoi-dung}).
+
+\begin{table}[H]
+\centering
+\caption{Nhóm người dùng và kết quả cần đạt}
+\label{tab:nhom-nguoi-dung}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}YY@{}}
 \toprule
 \textbf{Nhóm người dùng} & \textbf{Tình huống giả định} & \textbf{Kết quả cần đạt} \\
 \midrule
@@ -12,12 +72,52 @@ Người dùng đã đăng nhập & Sinh viên muốn giữ một bài hát hay 
 Quản trị viên & Thành viên nhóm biên tập bản tin hoặc cập nhật danh mục nguồn. & Đăng, gỡ và phục hồi đúng mục bằng tài khoản được cấp quyền trước. \\
 \bottomrule
 \end{tabularx}
+\end{table}
 
-\subsection{Ranh giới MVP}
-Bản đầu chạy trên Android bằng React Native, TypeScript và Expo development build. Máy phát triển có thể dùng Windows, Linux hoặc macOS. Toàn bộ trình diễn và nghiệm thu thao tác ứng dụng diễn ra trên Android Studio Emulator. Mã khởi đầu Flutter và Supabase được lưu trong \route{docs/archive/CampusBeat_Starter.zip}. Báo cáo này xác định triển khai React Native mới.
+\subsection{Phạm vi}
+\label{sec:scope}
+Nhóm khởi đầu từ mã mẫu Flutter và Supabase, lưu tại \route{docs/archive/CampusBeat_Starter.zip}. Bản hiện tại được viết lại bằng React Native, TypeScript và Expo development build; lý do chọn nền tảng nêu ở Mục~\ref{sec:platform}.
 
-\textbf{Trong phạm vi.} Trang chủ và danh mục công khai gồm Video, Nhạc, Bản tin. Mỗi danh mục có tìm kiếm riêng, Bản tin có lọc chuyên mục. Phạm vi còn có phát nhúng video, nghe trọn bài và phát nhạc nền, đăng ký/xác thực OTP, đăng nhập bằng mật khẩu, Thư viện cá nhân và quản trị nội dung trong app. Đối tượng phục vụ là sinh viên Bách khoa. Email cá nhân là thông tin đăng ký và xác thực hộp thư.
+Có thể phát triển ứng dụng trên Windows, Linux hoặc macOS. Nhóm kiểm thử ứng dụng trên máy ảo Android trong Android Studio.
 
-\textbf{Ngoài phạm vi.} iOS, đếm giờ tập trung, lịch sử học, cá nhân hóa theo sở thích, tạo playlist hoặc lưu cả playlist, tải nội dung ngoại tuyến, đăng nhập Google và khôi phục mật khẩu.
+\textbf{Trong phạm vi}
+\begin{itemize}
+  \item \textbf{Tìm nội dung.} Khách mở Video, Nhạc và Bản tin từ Trang chủ, mỗi nhóm có nút Xem tất cả. Video tìm theo tiêu đề hoặc tên kênh, Nhạc tìm theo tên bài hoặc nghệ sĩ. Bản tin tìm theo tiêu đề và lọc theo một trong năm chuyên mục (UC01--UC02).
+  \item \textbf{Xem, nghe và đọc.} Khách xem video YouTube nhúng ngay trong ứng dụng và đọc toàn văn bản tin. Họ nghe trọn bài hát Jamendo, nhạc tiếp tục phát khi chuyển màn hoặc khóa máy và có điều khiển trên màn khóa. Hết bài, ứng dụng phát tiếp các bài trong danh sách đang xem. Khi video bắt đầu phát, nhạc tạm dừng (UC03--UC05).
+  \item \textbf{Tài khoản và Thư viện.} Sinh viên đăng ký bằng email cá nhân, xác nhận bằng mã OTP gửi qua email và đăng nhập bằng mật khẩu. Họ có thể đăng xuất từ màn hình Tài khoản (UC06).
+  Khi khách bấm Lưu, ứng dụng lưu mục và đưa họ về đúng màn hình sau khi xác thực (UC07). Trong Thư viện, sinh viên có thể lọc theo Video, Nhạc, Bản tin và bỏ lưu từng mục (UC08).
+  Các bài hát đã lưu trong Thư viện được phát lần lượt như một danh sách phát cá nhân, có nút Bài tiếp theo và Bài trước (UC04, UC08).
+  \item \textbf{Quản trị nội dung.} Quản trị viên mở Quản lý nội dung từ màn Tài khoản. Họ đăng, sửa, gỡ và đăng lại bản tin có ảnh bìa. Họ thêm video YouTube hoặc bài hát Jamendo bằng URL, gỡ và phục hồi từng mục. Máy chủ kiểm tra quyền cho mọi lệnh quản trị (UC09--UC11).
+\end{itemize}
+
+\textbf{Ngoài phạm vi.} Trong các phiên bản sau, nhóm dự kiến hỗ trợ iOS, tải nội dung để dùng ngoại tuyến, đăng nhập một lần (SSO) qua các dịch vụ như Google và khôi phục mật khẩu. Đếm giờ tập trung, ghi lịch sử học và cá nhân hóa theo sở thích chỉ có lược đồ dữ liệu trong mã Flutter ban đầu. Nhóm không triển khai ba chức năng này trong ứng dụng Android.
 
 Các quy ước về phân trang, biểu mẫu, thời hạn OTP, bố cục mockup và bộ dữ liệu thử trong các phần sau là lựa chọn thiết kế phục vụ triển khai MVP.
+
+\subsection{Yếu tố đánh giá}
+Bảng~\ref{tab:chi-so} nêu mục tiêu cho từng yếu tố đánh giá. Để đánh giá hai yếu tố cuối, nhóm dự kiến thử các tác vụ ở Mục~\ref{sec:ux-test} với ít nhất 5 sinh viên và 1 người đóng vai biên tập.
+
+\begin{table}[H]
+\centering
+\caption{Yếu tố đánh giá}
+\label{tab:chi-so}
+\small
+\begin{tabularx}{\linewidth}{@{}L{5.4cm}Y@{}}
+\toprule
+\textbf{Yếu tố đánh giá} & \textbf{Mục tiêu} \\
+\midrule
+Số ca kiểm thử chức năng đạt & 18/18 ca trên máy ảo Android \\
+Thời gian phát nhạc nền liên tục & Hơn 3 phút khi bấm Home hoặc khóa máy \\
+Sinh viên hoàn thành ba tác vụ ở Mục~\ref{sec:ux-test} & Ít nhất 80\% người tham gia hoàn thành từng tác vụ, cần nhắc tối đa một lần \\
+Thời gian người biên tập đăng một bản tin & Dưới 3 phút, không cần nhắc \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cấu trúc báo cáo}
+\begin{enumerate}
+  \item Khảo sát và công nghệ (Mục~\ref{sec:related}) và đặc tả yêu cầu (Mục~\ref{sec:req}).
+  \item Thiết kế hệ thống (Mục~\ref{sec:arch}), giao diện (Mục~\ref{sec:ui}) và triển khai (Mục~\ref{sec:deploy}).
+  \item Kiểm thử, nghiệm thu (Mục~\ref{sec:test}) và truy vết yêu cầu (Mục~\ref{sec:trace}).
+  \item Kết luận (Mục~\ref{sec:conclusion}). Phụ lục~\ref{app:payload} chứa ví dụ request và response.
+\end{enumerate}

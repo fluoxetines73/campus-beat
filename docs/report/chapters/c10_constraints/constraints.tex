@@ -1,4 +1,5 @@
 \section{Điều kiện triển khai}
+\label{sec:constraints}
 \begin{itemize}
 \item Mạng hoạt động là điều kiện để tra cứu nội dung, lấy ảnh và phát media. Giao diện báo trạng thái ngay khi gửi yêu cầu, tải từng trang và đọc chi tiết khi mở để giảm dữ liệu truyền. Tải lại danh mục hoặc chi tiết kiểm tra tình trạng công bố hiện tại.
 \item Dùng kho lưu trữ phiên an toàn theo cơ chế Android Keystore, không lưu mật khẩu, OTP hoặc dữ liệu media trên thiết bị. Giữ ý định lưu và hàng đợi nghe trong bộ nhớ ứng dụng. Đăng xuất xóa bộ nhớ giao diện riêng và hàng đợi xuất phát từ Thư viện của phiên đó.
