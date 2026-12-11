@@ -68,7 +68,7 @@ npx --yes supabase@3.4.0 start
 npx --yes supabase@3.4.0 status
 ```
 
-Sao chép **Publishable key** từ kết quả `status`. Supabase Studio mở tại `http://127.0.0.1:54323`. Hộp thư OTP local mở tại `http://127.0.0.1:54324`. [Hướng dẫn Supabase local](https://supabase.com/docs/guides/local-development/cli/getting-started)
+Sao chép **Publishable key** từ kết quả `status`. Supabase Studio mở tại `http://127.0.0.1:54323`. Hộp thư OTP local mở tại `http://127.0.0.1:54324`. Muốn gửi OTP tới hộp thư thật (TC08), sao chép `.env.example` thành `.env` ở thư mục gốc, điền `SMTP_USER` và `SMTP_PASS` (Gmail App Password), rồi chạy lại `supabase stop` và `supabase start`. [Hướng dẫn Supabase local](https://supabase.com/docs/guides/local-development/cli/getting-started)
 
 #### Tài khoản và dữ liệu mẫu
 
