@@ -216,6 +216,20 @@ campus-beat/
 | `supabase/functions/.env` | Trong thư mục `supabase/functions`, cạnh các thư mục hàm | `YOUTUBE_API_KEY`, `JAMENDO_CLIENT_ID` | Lệnh chạy Edge Functions báo `not found`. Thiếu khóa Jamendo thì không phát được nhạc; thiếu khóa YouTube thì quản trị viên không thêm được video |
 | `.env` | Thư mục gốc `campus-beat`, cạnh `README.md` | `SMTP_USER`, `SMTP_PASS`, `SUPABASE_AUTH_EMAIL_SMTP_ENABLED` | Không sao. Mã OTP vào hộp thư giả lập Mailpit tại `http://127.0.0.1:54324` |
 
+**Nếu nhận file zip** (ví dụ `campusbeat-env.zip`) có sẵn thư mục `mobile/` và `supabase/` bên trong: giải nén **thẳng vào thư mục gốc `campus-beat`**. Các file tự vào đúng chỗ, không cần đổi tên.
+
+```sh
+# macOS (Terminal, đang ở thư mục campus-beat)
+unzip ~/Downloads/campusbeat-env.zip -d .
+```
+
+```powershell
+# Windows (PowerShell, đang ở thư mục campus-beat)
+Expand-Archive "$HOME\Downloads\campusbeat-env.zip" -DestinationPath . -Force
+```
+
+Không giải nén bằng cách nhấp đúp trong Finder hay File Explorer: cách này tạo thêm một thư mục `campusbeat-env` và file sẽ nằm sai chỗ.
+
 **Nếu nhận file qua Zalo, Messenger, email...**, ứng dụng chat hay đổi tên file. Ví dụ `.env.local` thành `env.local`, `.env.txt` hoặc `env (1)`. Sau khi chép vào đúng thư mục, đổi lại tên **chính xác** như bảng trên, có dấu chấm ở đầu và không có đuôi `.txt`.
 
 - **macOS:** Finder ẩn file bắt đầu bằng dấu chấm. Nhấn `Cmd + Shift + .` để hiện. Đổi tên trong Terminal cho chắc, ví dụ `mv ~/Downloads/env.local mobile/.env.local`.
