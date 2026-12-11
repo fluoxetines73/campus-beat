@@ -81,6 +81,7 @@ export default function VideoScreen() {
               <YouTubePlayer
                 key={attempt}
                 videoId={media.external_id}
+                title={detail?.title ?? ''}
                 onReady={() => setVideoState('unstarted')}
                 onStateChange={onState}
                 onError={(kind, code) => {

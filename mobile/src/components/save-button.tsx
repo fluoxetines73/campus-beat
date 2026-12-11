@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { errorMessage, isApiError } from '../lib/api';
 import type { Kind } from '../lib/database.types';
@@ -28,7 +28,19 @@ export function SaveButton({ itemId, kind, title = '', compact }: { itemId: stri
       router.push('/auth/sign-in');
       return;
     }
-    mutation.mutate({ itemId, save: !saved });
+    mutation.mutate(
+      { itemId, save: !saved },
+      {
+        // Nút thu gọn trên thanh tiêu đề không có chỗ hiện lỗi, nên báo bằng hộp thoại.
+        onError: (error) => {
+          if (!compact) return;
+          Alert.alert(
+            saved ? 'Chưa bỏ lưu được' : 'Chưa lưu được',
+            isApiError(error, 'not_found') ? 'Mục này không còn khả dụng nên không thể lưu.' : errorMessage(error),
+          );
+        },
+      },
+    );
   };
 
   const failed = mutation.isError;
