@@ -1,6 +1,6 @@
 # Biên bản nghiệm thu CampusBeat
 
-Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và nghiệm thu](../report/chapters/c9_testing/testing.tex). Kết quả: **18/18 ca chức năng đạt** trên bản dựng ghi dưới đây. Có ba phần cần người thật bổ sung trước khi nộp, xem [Phần chưa tự động hóa được](#phần-chưa-tự-động-hóa-được).
+Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và nghiệm thu](../report/chapters/c9_testing/testing.tex). Kết quả: **18/18 ca chức năng đạt** trên bản dựng ghi dưới đây, TC08 đạt với hộp thư thật. Còn hai phần cần người thật bổ sung trước khi nộp, xem [Phần chưa tự động hóa được](#phần-chưa-tự-động-hóa-được).
 
 ## Môi trường
 
@@ -13,7 +13,7 @@ Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và
 | Mã nguồn | Nhánh `feat/acceptance`, tách từ `main` sau PR #1 |
 | Backend | Supabase CLI 3.4.0 chạy local, app gọi `http://10.0.2.2:54321`; Edge Runtime 1.79.5 |
 | Nguồn ngoài | YouTube Data API v3 và Jamendo API v3 với khóa thật |
-| Email OTP | Mailpit local `http://127.0.0.1:54324` (chưa nối SMTP thật) |
+| Email OTP | Mailpit local `http://127.0.0.1:54324` khi phát triển; TC08 chạy lại qua SMTP Gmail (`smtp.gmail.com:587`, App Password) tới hộp thư trường thật |
 
 ## Dữ liệu thử
 
@@ -40,7 +40,7 @@ Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và
 | TC05 | Đạt | Phát A từ Trang chủ (hàng đợi A/B/C), admin gỡ B, tua A tới cuối: app bỏ qua B, phát C và báo “Đã bỏ qua bài không còn khả dụng”. Hết C thì dừng (STOPPED). | [Bỏ qua B](screens/tc05.jpg), [Hết danh sách](screens/tc05-end.jpg) |
 | TC06 | Đạt | Bấm Home và khóa máy: nhạc phát nền hơn 3 phút, tự sang bài kế khi đang khóa. Bảng media của Android hiển thị đúng bài; tạm dừng và phát lại từ bảng này và từ `media_session dispatch` đều có tác dụng; mở lại app thấy cùng bài và trạng thái. | [Bảng media](screens/tc06-controls.jpg) |
 | TC07 | Đạt | Đang nghe, mở S03 và chờ 6 giây: nhạc vẫn phát. Bấm phát video: nhạc tạm dừng, chỉ còn 1 luồng âm thanh. Rời S03: video dừng, nhạc không tự phát. Bấm Phát tiếp: nhạc chạy lại đúng vị trí 7,9 giây. | [Video phát](screens/tc07-video.jpg), [Sau khi rời](screens/tc07-after.jpg) |
-| TC08 | Đạt (Mailpit) | Đăng ký tài khoản mới, nhận thư “Mã xác nhận CampusBeat” có mã 6 số, nhập trực tiếp trong app. Mã sai và mã cũ sau khi gửi lại đều bị từ chối có thông báo; mã mới cấp phiên; đăng xuất rồi đăng nhập lại bằng mật khẩu. | [S09](screens/tc08-s09.jpg), [Mã sai](screens/tc08-wrong.jpg), [Mã cũ](screens/tc08-old.jpg), [Có phiên](screens/tc08-ok.jpg), [Đăng nhập lại](screens/tc08-relogin.jpg) |
+| TC08 | Đạt (hộp thư thật) | Lượt Mailpit: đăng ký, nhận thư “Mã xác nhận CampusBeat” có mã 6 số, mã sai và mã cũ bị từ chối, mã mới cấp phiên, đăng nhập lại bằng mật khẩu. Lượt SMTP thật do thành viên nhóm chạy trên máy ảo với email trường (`…+tc08b@hcmut.edu.vn`): xem bảng thời gian bên dưới. | [S09](screens/tc08-s09.jpg), [Mã sai](screens/tc08-wrong.jpg), [Mã cũ](screens/tc08-old.jpg), [Có phiên](screens/tc08-ok.jpg), [Đăng nhập lại](screens/tc08-relogin.jpg) |
 | TC09 | Đạt | Nhánh S03: khách bấm Lưu, đăng nhập, quay về đúng video với “Đã lưu”. Nhánh S11: tài khoản mới đi qua S09, chuyển sang trình duyệt rồi quay lại nhập mã, về đúng bản tin với “Đã lưu”. Mỗi nhánh đúng một dòng lưu. | [S09](screens/tc09-s09.jpg), [Về đúng bài](screens/tc09-back.jpg) |
 | TC10 | Đạt | Bấm Lưu rồi “Quay lại trang trước” ở S08; lần khác buộc dừng app ở S08. Đăng nhập sau đó: không có dòng lưu. Admin gỡ bài giữa lúc khách đăng nhập: app báo mục không còn khả dụng, A05 trả 404, không tạo dòng lưu. | [S08](screens/tc10-s08.jpg), [Sau khi hủy](screens/tc10-cancel.jpg), [Mục bị gỡ](screens/tc10-withdrawn.jpg) |
 | TC11 | Đạt | API: lưu lặp giữ ngày lưu ban đầu và một dòng; bỏ lưu lặp thành công; U2 không thấy mục của U1. Giao diện: lưu lúc mất mạng hiện lỗi và nút “Thử lưu lại”, phiên vẫn giữ; có mạng bấm lại hai lần, chỉ một dòng lưu. | [Lỗi](screens/tc11-fail.jpg), [Thử lại](screens/tc11-retry.jpg), [Nút thu gọn](screens/tc11-compact.jpg) |
@@ -51,6 +51,27 @@ Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và
 | TC16 | Đạt | Bài Jamendo mất stream: A13 trả 422, trình phát báo “Nguồn Jamendo của bài này hiện không khả dụng”, bài vẫn trong danh mục. Mất mạng khi mở S04: báo lỗi có nút Thử lại; có mạng bấm lại thì tải được. Gửi lại lệnh tạo bản tin cùng UUID trả bản đã ghi, không tạo bản thứ hai. | [Mất mạng](screens/tc16-offline.jpg), [Thử lại](screens/tc16-retry.jpg), [Mất stream](screens/tc16-lost.jpg) |
 | TC17 | Đạt một phần | Cỡ chữ hệ thống 130%: S05, S06, S09, S10 không cắt chữ, nút chính vẫn bấm được khi bàn phím mở. Đọc cây accessibility bằng uiautomator: mọi phần tử bấm được có nhãn tiếng Việt và vai trò, vùng chạm từ 48dp (chip 40dp có `hitSlop` lên 48dp), thanh tua đọc “Vị trí phát, 1:11 trên 3:09”. Chưa nghe TalkBack đọc thật, xem bên dưới. | [S05](screens/tc17-s05.jpg), [S06](screens/tc17-s06.jpg), [S09](screens/tc17-s09.jpg), [S10](screens/tc17-s10.jpg) |
 | TC18 | Đạt | Mở form sửa trên app, phiên admin khác ghi trước qua API. Gửi bản cũ: app báo “Bản tin đã thay đổi”, giữ biểu mẫu; chọn Tải lại thấy bản đã cam kết; API trả 409 cho cả sửa và gỡ bằng phiên bản cũ. | [Xung đột](screens/tc18-conflict.jpg), [Tải lại](screens/tc18-reloaded.jpg) |
+
+### TC08 với hộp thư thật (11/12/2026, giờ Việt Nam)
+
+Đối chiếu log Supabase Auth với hộp thư nhận. Mọi lệnh gửi đều trả 200 sau khoảng 3–4 giây (thời gian Gmail nhận thư); không lệnh nào bị giới hạn tốc độ (429).
+
+| Giờ | Thao tác | Kết quả máy chủ | Hộp thư nhận |
+| --- | --- | --- | --- |
+| 17:19 | Đăng ký bằng email trường | Gửi thư | Hộp thư đến; nhập đúng mã, tạo tài khoản lúc 17:20 |
+| 17:22 | Đăng ký `+tc08b` | Gửi thư | Thư rác |
+| 17:23 | Gửi lại mã | Gửi thư | Hộp thư đến |
+| 17:26 | Gửi lại mã | Gửi thư | Hộp thư đến |
+| 17:26 | Nhập mã cũ | 403 `otp_expired`, app báo lỗi | |
+| 17:27 | Gửi lại mã | Gửi thư | Thư rác |
+| 17:27 | Nhập mã cũ | 403 `otp_expired`, app báo lỗi | |
+| 17:29 | Gửi lại mã | Gửi thư | Hộp thư đến |
+| 17:29 | Nhập mã mới nhất | 200, cấp phiên | |
+| 17:33 | Đăng xuất | 204 | |
+| 17:33 | Đăng nhập sai mật khẩu hai lần | 400 `invalid_credentials` | |
+| 17:33 | Đăng nhập đúng mật khẩu | 200, cấp phiên | |
+
+Hai thư gửi dồn trong vài phút bị bộ lọc của hộp thư trường xếp vào Thư rác (“tương tự các thư đã bị xác định là thư rác”), vì gửi từ Gmail cá nhân ra tên miền khác với nội dung gần giống nhau. Đây là hành vi của hộp thư nhận, không phải lỗi ứng dụng. Khi triển khai thật nên dùng dịch vụ gửi thư giao dịch có tên miền riêng đã cấu hình SPF/DKIM.
 
 ## Lỗi phát hiện và đã sửa trong lúc nghiệm thu
 
@@ -71,6 +92,5 @@ Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và
 
 ## Phần chưa tự động hóa được
 
-1. **TC08 với hộp thư thật:** cần SMTP thật (Gmail App Password trong `supabase/functions/.env`, nối vào `auth.email.smtp`). Lần này dùng Mailpit; luồng trong app giống hệt.
-2. **TC17 với TalkBack:** sự kiện chạm gửi qua adb đi thẳng vào app, không qua chế độ khám phá bằng chạm, nên không lái TalkBack tự động được. Một người cần bật TalkBack, nghe thứ tự đọc ở S05, S06, S09, S10 và xác nhận.
-3. **Thử tính khả dụng:** buổi thử có người điều phối với sinh viên và người biên tập theo [mục thử tính khả dụng](../report/chapters/c9_testing/testing.tex) cần nhóm tổ chức.
+1. **TC17 với TalkBack:** sự kiện chạm gửi qua adb đi thẳng vào app, không qua chế độ khám phá bằng chạm, nên không lái TalkBack tự động được. Một người cần bật TalkBack, nghe thứ tự đọc ở S05, S06, S09, S10 và xác nhận.
+2. **Thử tính khả dụng:** buổi thử có người điều phối với sinh viên và người biên tập theo [mục thử tính khả dụng](../report/chapters/c9_testing/testing.tex) cần nhóm tổ chức.
