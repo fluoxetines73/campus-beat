@@ -1,0 +1,101 @@
+Supabase: http://127.0.0.1:54321
+
+TC01 · Trang chủ
+  ✔ A01 trả đúng ba mục mỗi nhóm
+  ✔ Mỗi nhóm xếp mới nhất trước
+  ✔ Mục đầu mỗi nhóm là mục seed mới nhất
+
+TC02 · Tìm kiếm, lọc và phân trang
+  ✔ Tìm video theo tiêu đề
+  ✔ Tìm video theo tên kênh
+  ✔ Tìm nhạc theo tên bài
+  ✔ Tìm nhạc theo nghệ sĩ
+  ✔ Từ khóa không dấu + chuyên mục
+  ✔ Từ khóa có dấu với chuyên mục khác trả rỗng
+  ✔ Từ khóa vô nghĩa trả danh sách rỗng
+  ✔ Xóa truy vấn khôi phục danh mục
+  ✔ Trang nhỏ (2 mục) đi hết 6 bản tin trong 3 trang, không lặp
+  ✔ Con trỏ sai bị từ chối (400)
+  ✔ Loại nội dung sai bị từ chối (400)
+
+TC03 · Chi tiết bản tin
+  ✔ A03 trả toàn văn, chuyên mục, đơn vị và liên kết gốc
+  ✔ Nội dung giữ đủ dấu tiếng Việt và hạn nộp
+  ✔ A14 trả ảnh bìa cho khách
+
+TC09, TC11 · Lưu lặp, bỏ lưu lặp và tách dữ liệu theo tài khoản
+  ✔ A05 lưu thành công
+  ✔ Lưu lặp giữ nguyên ngày lưu ban đầu
+  ✔ Chỉ có một dòng lưu sau lưu lặp
+  ✔ A22 trả trạng thái Đã lưu
+  ✔ Lọc Thư viện theo loại
+  ✔ A06 bỏ lưu
+  ✔ Bỏ lưu lặp vẫn thành công
+  ✔ U2 không thấy mục U1 đã lưu
+  ✔ U2 đọc trạng thái mục U1 đã lưu vẫn là Chưa lưu
+  ✔ Khách gọi Thư viện nhận 401
+
+TC10 · Mục bị gỡ giữa luồng đăng nhập
+  ✔ A05 với mục đã gỡ trả 404
+  ✔ Không tạo dòng lưu
+
+TC12 · Soạn, đăng và sửa bản tin
+  ✔ Thiếu ảnh bìa bị chặn (400)
+  ✔ Thiếu chuyên mục bị chặn (400)
+  ✔ Ảnh bìa chưa tải lên bị chặn (400)
+  ✔ A21 admin tải ảnh vào thư mục của mình
+  ✔ A16 đăng bản tin hợp lệ
+  ✔ Gửi lại lệnh tạo giống hệt trả bản đã ghi, không tạo bản thứ hai
+  ✔ Sửa giữ nguyên ID và thời điểm công bố, đổi thời điểm cập nhật
+  ✔ Khách đọc được bản đã sửa
+
+TC18 · Hai phiên admin sửa cùng bản tin
+  ✔ Phiên thứ nhất ghi thành công
+  ✔ Phiên thứ hai gửi bản cũ nhận 409
+  ✔ Đọc lại thấy phiên bản đã cam kết, không bị ghi đè
+  ✔ Gỡ bài với phiên bản cũ cũng nhận 409
+
+TC13 · Gỡ và phục hồi mục đã lưu
+  ✔ Danh mục công khai mất mục đã gỡ
+  ✔ A03 với mục đã gỡ trả 404
+  ✔ A14 với bản tin đã gỡ trả 404
+  ✔ A13 với bài đã gỡ trả 404
+  ✔ Thư viện giữ ba dòng, chỉ còn trạng thái gỡ, không lộ nội dung
+  ✔ Bỏ lưu mục đã gỡ
+  ✔ Phục hồi giữ nguyên ID
+  ✔ Dòng còn lưu hiển thị lại, dòng đã bỏ lưu không quay lại
+
+TC15 · Quyền đọc và ghi
+  ✔ Khách gọi A15/A16/A17/A19/A20/A24 đều nhận 401
+  ✔ U1 gọi A15/A16/A17/A19/A20/A24 đều nhận 403
+  ✔ U1 không tải được ảnh bìa (A21)
+  ✔ Admin không tải được vào thư mục của tài khoản khác
+  ✔ Bảng không lộ qua schema public
+  ✔ Schema private không truy cập trực tiếp được
+  ✔ Không truyền được ID chủ Thư viện khác
+  ✔ U1 chỉ thấy mục của mình
+  ✔ Thu hồi quyền: phiên admin cũ nhận 403 ngay
+  ✔ A12 với phiên cũ trả vai trò user
+  ✔ Cấp lại quyền: phiên cũ dùng lại được
+
+TC14 · Thêm liên kết YouTube và Jamendo (gọi nguồn thật)
+  ✔ A19 xem trước YouTube có tên và kênh
+  ✔ A19 xem trước Jamendo có tên, nghệ sĩ, thời lượng
+  ✔ URL ngoài YouTube/Jamendo nhận 400
+  ✔ URL không phải https nhận 400
+  ✔ Video không tồn tại nhận 422 source_unavailable
+  ✔ Bài Jamendo không tồn tại nhận 422 source_unavailable
+  ✔ A20 thêm video
+  ✔ A20 thêm bài hát
+  ✔ URL khác dạng cùng ID báo trùng (409) kèm mục hiện có
+  ✔ Xem trước URL trùng cũng báo trùng
+  ✔ Lặp lệnh thêm bài hát báo trùng
+  ✔ Mỗi ID nguồn chỉ có một mục
+  ✔ Video mới xuất hiện đầu danh mục công khai
+
+TC16 · Nguồn nhạc mất stream
+  ✔ A13 trả URL stream cho bài còn nguồn
+  ✔ A13 báo 422 source_unavailable khi nguồn mất stream
+  ✔ Mục mất nguồn vẫn nằm trong danh mục
+
+Kết quả: 76 đạt, 0 không đạt

@@ -93,6 +93,12 @@ cp supabase/functions/.env.example supabase/functions/.env
 - `YOUTUBE_API_KEY`: tạo trong Google Cloud Console, bật **YouTube Data API v3** và giới hạn khóa chỉ dùng API này.
 - `JAMENDO_CLIENT_ID`: lấy **Client ID** của ứng dụng trên [Jamendo Developer Portal](https://devportal.jamendo.com).
 
+Mở một terminal riêng và giữ lệnh sau chạy trong lúc dùng app. Lệnh phục vụ các hàm phát nhạc, ảnh bìa và thêm liên kết tại `http://127.0.0.1:54321/functions/v1/`. Thiếu bước này, ảnh bìa bản tin không hiện, nhạc không phát và màn quản trị báo lỗi kết nối.
+
+```sh
+npx --yes supabase@3.4.0 functions serve --env-file supabase/functions/.env
+```
+
 ### 2. Cấu hình và chạy ứng dụng
 
 Từ thư mục gốc, dùng lệnh tương ứng với terminal của bạn.
@@ -121,7 +127,7 @@ Expo tạo dự án Android, biên dịch và cài development build lên máy �
 
 ### Kiểm tra khi phát triển
 
-Chạy `npm run typecheck` và `npm run lint` trong `mobile/`. Khi Supabase đang chạy, dùng `npx --yes supabase@3.4.0 test db` từ thư mục gốc để kiểm tra quyền đọc và dữ liệu danh mục. Dừng backend bằng `npx --yes supabase@3.4.0 stop`.
+Chạy `npm run typecheck` và `npm run lint` trong `mobile/`. Khi Supabase đang chạy, dùng `npx --yes supabase@3.4.0 test db` từ thư mục gốc để kiểm tra quyền đọc và dữ liệu danh mục. Khi Edge Functions cũng đang chạy, `bash supabase/tests/acceptance/api.sh` kiểm tra phần API của các ca nghiệm thu, gồm cả gọi YouTube và Jamendo thật. Script ghi dữ liệu thử nên chạy `db reset` sau đó. Kết quả nghiệm thu nằm trong [`docs/acceptance/`](docs/acceptance/README.md). Dừng backend bằng `npx --yes supabase@3.4.0 stop`.
 
 Mỗi thành viên tạo nhánh từ `main` cho phần việc của mình và mở pull request để nhóm review. Trong pull request, ghi phần đã làm, các bước kiểm tra và kết quả trên máy ảo Android nếu thay đổi liên quan đến giao diện hoặc luồng ứng dụng.
 
