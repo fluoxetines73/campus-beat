@@ -1,0 +1,53 @@
+% Phụ lục A: truy vết yêu cầu, chuyển từ chương Truy vết yêu cầu và bổ sung phần NFR.
+\appsection{Truy vết yêu cầu}
+\label{sec:trace}
+\label{app:trace}
+Phụ lục này nối mỗi yêu cầu với nơi hiện thực và ca kiểm thử tương ứng. Bảng~\ref{tab:truy-vet} truy vết ca sử dụng, Bảng~\ref{tab:truy-vet-nfr} truy vết yêu cầu phi chức năng.
+
+\subsection{Ca sử dụng}
+\begin{table}[H]
+\centering
+\caption{Truy vết ca sử dụng}
+\label{tab:truy-vet}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1.25cm}L{4.0cm}YL{3.8cm}@{}}
+\toprule
+\textbf{UC} & \textbf{Màn hình} & \textbf{API hoặc trình phát} & \textbf{Ca kiểm thử} \\
+\midrule
+UC01 & S01, S02, S04, S05 & A01, A02 & TC01 \\
+UC02 & S02, S04, S05 & A02 & TC02, TC16, TC17 \\
+UC03 & S03 & A03, YouTube IFrame & TC04, TC07, TC13 \\
+UC04 & S04, S06, thanh thu gọn & A03, A13, Android media & TC05, TC06, TC07, TC16 \\
+UC05 & S05, S11 & A03, A14 & TC03, TC13, TC17 \\
+UC06 & S07, S08, S09 & A07--A11, A23 & TC08, TC09, TC10, TC17 \\
+UC07 & S03, S06, S08, S09, S11 & A05, A07--A10, A22 & TC09, TC10, TC11 \\
+UC08 & S10, S03, S06, S11 & A04--A06, A22 & TC05, TC11, TC13, TC15 \\
+UC09 & S12, S13, S11 & A14--A18, A21, A24 & TC12, TC13, TC16, TC18 \\
+UC10 & S12, S14 & A15, A17, A19, A20, A24 & TC13, TC14, TC16 \\
+UC11 & S07, S12--S14 & A12, A15--A21, A24 & TC15 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Yêu cầu phi chức năng}
+\begin{longtable}{@{}L{1.4cm}L{\dimexpr\linewidth-1.4cm-4.6cm-4\tabcolsep\relax}L{4.6cm}@{}}
+\caption{Truy vết yêu cầu phi chức năng}\label{tab:truy-vet-nfr}\\
+\toprule
+\textbf{NFR} & \textbf{Hiện thực} & \textbf{Kiểm chứng} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{NFR} & \textbf{Hiện thực} & \textbf{Kiểm chứng} \\
+\midrule\endhead
+NFR01 & Năm bảng trong schema \code{private} bật RLS. Quyền truy cập bảng của \code{anon} và \code{authenticated} bị thu hồi. Ứng dụng chỉ gọi RPC. RPC quản trị kiểm tra \code{private.is_admin()} (\route{supabase/migrations/}). & pgTAP (\route{account.test.sql}, \route{catalog.test.sql}, \route{content.test.sql}); TC15 \\
+NFR02 & Khóa YouTube và Jamendo là secrets của Edge Functions. Ứng dụng chỉ có \code{EXPO_PUBLIC_SUPABASE_URL} và publishable key (Bảng~\ref{tab:env}). & Rà soát \route{mobile/.env.example} và mã nguồn; TC14, TC15 \\
+NFR03 & Phiên lưu bằng \code{expo-secure-store}. Không lưu mật khẩu, OTP hay media. RPC Thư viện lấy chủ sở hữu từ phiên, không nhận ID chủ từ ứng dụng. & TC11, TC15; pgTAP \\
+NFR04 & \code{expo-audio} phát nền với foreground service. Điều khiển màn khóa bật một lần, sau đó cập nhật thông tin bài (\route{providers/player.tsx}). & TC06 \\
+NFR05 & Lỗi được chuyển thành \code{ApiError} có loại (\route{lib/api.ts}). Màn hình hiện thông báo kèm nút Thử lại. Biểu mẫu giữ dữ liệu khi gửi thất bại. & TC11, TC16, TC18 \\
+NFR06 & A05 dùng \code{on conflict do nothing} nên lưu lặp không tạo dòng mới. Sửa và gỡ bản tin so sánh \code{updated_at}, lệch thì trả 409. & TC11, TC18; pgTAP \\
+NFR07 & \code{private.page_limit} chấp nhận 1--50, mặc định 20. A01, A02 chỉ trả thẻ tóm tắt, A03 trả chi tiết. & pgTAP (\route{search.test.sql}); Mục~\ref{sec:test-metrics} \\
+NFR08 & Bảng màu đạt tương phản 4,5:1 (Bảng~\ref{tab:colors}). Nút chỉ có biểu tượng có nhãn. Vùng chạm 48~dp, chip dùng \code{hitSlop}. & TC17 \\
+NFR09 & Video phát bằng YouTube IFrame Player, không lưu bản sao. S06 hiện nguồn Jamendo, liên kết bài gốc và nút Giấy phép. & TC04, TC06 \\
+NFR10 & Ứng dụng Android, cần mạng. Nghiệm thu trên AVD Android 17. & TC01--TC18 (Bảng~\ref{tab:test-config}) \\
+\bottomrule
+\end{longtable}

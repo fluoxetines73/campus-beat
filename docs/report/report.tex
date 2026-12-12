@@ -38,6 +38,8 @@
 % Ảnh chụp màn hình trong Chương Giao diện: cùng chiều cao, nhãn bên dưới.
 \newcommand{\appshot}[3][8.6cm]{\begin{minipage}[t]{0.31\linewidth}\centering\includegraphics[height=#1]{#2}\par\smallskip\footnotesize\textbf{#3}\end{minipage}}
 \newcommand{\reportsection}[1]{\clearpage\input{chapters/#1}}
+% Phụ lục: trang mới, đánh số A, B, C (sau \appendix), tên dạng “Phụ lục A. …” trong mục lục.
+\newcommand{\appsection}[1]{\clearpage\refstepcounter{section}\section*{Phụ lục~\thesection. #1}\addcontentsline{toc}{section}{Phụ lục~\thesection. #1}}
 \newenvironment{contract}{\VerbatimEnvironment\begin{Verbatim}[fontsize=\small,breaklines,frame=single,framerule=.3pt,rulecolor=\color{linecolor}]}{\end{Verbatim}}
 % Đoạn mã có chú thích (Chương Triển khai): float riêng của gói float, đánh số theo chương.
 \floatstyle{plain}\newfloat{codelisting}{H}{lol}[section]\floatname{codelisting}{Đoạn mã}
@@ -126,7 +128,7 @@ Nhóm nghiệm thu bản debug trên AVD \code{Medium_Phone_API_37.0} chạy And
 \reportsection{c7_uiux/uiux}
 \reportsection{c12_deployment/deployment}
 \reportsection{c9_testing/testing}
-\reportsection{c8_traceability/traceability}
+\reportsection{c13_management/management}
 \reportsection{c11_conclusion/conclusion}
 
 \phantomsection
@@ -137,5 +139,7 @@ Nhóm nghiệm thu bản debug trên AVD \code{Medium_Phone_API_37.0} chạy And
 
 \clearpage
 \appendix
+\input{chapters/appendix/traceability}
 \input{chapters/appendix/payload}
+\input{chapters/appendix/setup}
 \end{document}

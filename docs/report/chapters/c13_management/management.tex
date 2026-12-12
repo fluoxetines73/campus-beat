@@ -1,0 +1,100 @@
+\section{Quản lý dự án}
+\label{sec:pm}
+Chương này trình bày cách nhóm chia việc, tiến độ theo tuần, những thay đổi so với kế hoạch ban đầu, các rủi ro chính và bài học rút ra.
+
+\subsection{Phân công}
+\label{sec:pm-roles}
+Nhóm chia việc theo ba mảng của ứng dụng (Bảng~\ref{tab:pm-roles}). Mỗi người chịu trách nhiệm trọn một mảng, từ API đến màn hình và ca kiểm thử. Ở giai đoạn nghiệm thu, mỗi người kiểm thử chéo ít nhất một luồng do người khác làm. Kế hoạch chi tiết nằm tại \route{docs/IMPLEMENTATION_PLAN.md}.
+
+\begin{table}[H]
+\centering
+\caption{Phân công công việc}
+\label{tab:pm-roles}
+\small
+\begin{tabularx}{\linewidth}{@{}L{2.9cm}YL{3.6cm}@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Đầu việc chính} & \textbf{Màn hình, API, ca kiểm thử} \\
+\midrule
+Nguyễn Tấn Đạt & Khởi tạo dự án Expo, điều hướng ba tab và thành phần giao diện dùng chung. Đăng ký, xác thực OTP, đăng nhập và lưu phiên. Thư viện và luồng lưu sau khi đăng nhập. Tạo bản Android và tổng hợp kết quả nghiệm thu. & S07--S10; A04--A11, A22, A23; TC08--TC11 \\
+Trần Nguyên Anh & Trang chủ, danh mục, tìm kiếm và màn đọc bản tin. Trình phát YouTube nhúng, trình phát Jamendo, hàng đợi và điều phối hai trình phát. Xác minh liên kết YouTube và Jamendo cho màn quản trị. & S01--S06, S11; A13, A19, A20; TC01--TC07, TC14 \\
+Võ Quốc Phong & Lược đồ PostgreSQL, RLS, RPC và dữ liệu seed. API danh mục, bản tin và ảnh bìa. Ba màn quản trị. Chuẩn bị SMTP và tài khoản thử. Kiểm tra TC17 bằng TalkBack. & S12--S14; A01--A03, A12, A14--A18, A21, A24; TC12, TC13, TC15, TC18 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nhóm quản lý mã nguồn bằng Git trên GitHub. Mỗi đầu việc có một nhánh riêng (\route{feat/backend-foundation}, \route{feat/content-api}, \route{feat/mobile-content}, \route{feat/acceptance}) và được gộp vào \code{main} qua pull request. Khi một thay đổi chạm cả ứng dụng lẫn Supabase, hai người phụ trách thống nhất cách gọi API và dữ liệu thử trước khi gộp. Nhóm có dùng trợ lý lập trình AI để soạn mã và tài liệu. Kết quả được kiểm chứng bằng các tầng kiểm thử ở Mục~\ref{sec:test-strategy}.
+
+\subsection{Tiến độ theo tuần}
+\label{sec:pm-schedule}
+Bảng~\ref{tab:pm-schedule} tóm tắt tiến độ. Dự án chia hai giai đoạn: bốn tuần đầu phân tích và thiết kế, hai tuần cuối hiện thực và nghiệm thu theo ba mốc trong kế hoạch triển khai.
+
+\begin{longtable}{@{}L{1.1cm}L{2.2cm}L{\dimexpr\linewidth-1.1cm-2.2cm-4.2cm-6\tabcolsep\relax}L{4.2cm}@{}}
+\caption{Tiến độ theo tuần}\label{tab:pm-schedule}\\
+\toprule
+\textbf{Tuần} & \textbf{Thời gian} & \textbf{Công việc chính} & \textbf{Kết quả} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Tuần} & \textbf{Thời gian} & \textbf{Công việc chính} & \textbf{Kết quả} \\
+\midrule\endhead
+1 & 03/11--09/11 & Tìm hiểu mã mẫu Flutter và Supabase, xác định vấn đề, người dùng và yêu cầu ban đầu. & Bản đặc tả đầu tiên (39 trang). \\
+2 & 10/11--16/11 & Chuyển nền tảng sang React Native và TypeScript. Đối chiếu đặc tả với Chương 1--2 của học phần, rà soát quyền Auth, RPC, Storage. & Đặc tả 49 trang, có bìa và bảng thành viên. \\
+3 & 17/11--23/11 & Rút gọn phạm vi MVP còn ba mảng nội dung và Thư viện. Viết ca sử dụng, yêu cầu phi chức năng và hợp đồng API A01--A24. & 11 ca sử dụng, 24 API, 18 ca kiểm thử. \\
+4 & 24/11--30/11 & Chuyển thiết bị mục tiêu sang Android. Thiết kế 14 màn trên Figma. Khởi tạo kho mã, dự án Expo và Supabase cục bộ. & Mẫu giao diện S01--S14. Kho mã trên GitHub (29/11). \\
+5 & 01/12--07/12 & Mốc 1: dựng môi trường và thử phần rủi ro. Thử YouTube nhúng trong WebView, phát Jamendo khi chạy nền và gửi OTP trên AVD. & Cả nhóm chạy được ứng dụng trên AVD. Các tích hợp rủi ro chạy được ở mức thử nghiệm. \\
+6 & 08/12--14/12 & Mốc 2: hiện thực RPC, năm Edge Functions và 14 màn hình (10/12). Mốc 3: nghiệm thu TC01--TC18, sửa lỗi, viết README (11/12). Bổ sung unit test và hoàn thiện báo cáo (12/12). & Pull request \#1 và \#2 được gộp. 18/18 ca kiểm thử đạt. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Thay đổi so với kế hoạch}
+\label{sec:pm-changes}
+Bảng~\ref{tab:pm-changes} ghi các thay đổi so với kế hoạch ban đầu. Thay đổi rõ nhất là chuyển từ mã mẫu Flutter sang React Native.
+
+\begin{longtable}{@{}L{2.4cm}L{3.2cm}L{3.2cm}L{\dimexpr\linewidth-2.4cm-3.2cm-3.2cm-6\tabcolsep\relax}@{}}
+\caption{Thay đổi so với kế hoạch}\label{tab:pm-changes}\\
+\toprule
+\textbf{Nội dung} & \textbf{Kế hoạch ban đầu} & \textbf{Thực tế} & \textbf{Lý do} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Nội dung} & \textbf{Kế hoạch ban đầu} & \textbf{Thực tế} & \textbf{Lý do} \\
+\midrule\endhead
+Nền tảng & Tiếp tục mã mẫu Flutter và Dart & React Native, TypeScript và Expo development build & Ứng dụng và Edge Functions dùng chung TypeScript. \code{expo-audio} có sẵn phát nền và điều khiển màn khóa (Mục~\ref{sec:platform}). \\
+Thiết bị mục tiêu & iPhone, phát hành thử qua TestFlight & Android, nghiệm thu trên Android Studio Emulator & AVD chạy được trên Windows, Linux và macOS. Bản iPhone cần máy Mac và tài khoản Apple Developer để build và phát hành thử. \\
+Phạm vi & Có đếm giờ tập trung, lịch sử học, danh sách phát tự tạo và cá nhân hóa & Ba mảng Video, Nhạc, Bản tin và Thư viện cá nhân & Dồn thời gian cho các tác vụ cốt lõi. Các chức năng còn lại chuyển sang hướng phát triển (Mục~\ref{sec:future}). \\
+Tài khoản & Chỉ email trường trong danh sách được duyệt & Email bất kỳ, xác nhận bằng OTP & Không phụ thuộc hệ thống tài khoản của trường. SSO là hướng phát triển. \\
+Gửi email OTP & SMTP hoạt động cho mọi lần gửi & Mailpit khi phát triển, Gmail SMTP cho TC08 & Chưa có tên miền riêng để cấu hình dịch vụ thư giao dịch. \\
+Thử tính khả dụng & Thử với người dùng trước khi bàn giao & Chưa thực hiện & Không đủ thời gian sau nghiệm thu chức năng (Mục~\ref{sec:ux-test}). \\
+\bottomrule
+\end{longtable}
+
+\subsection{Rủi ro}
+\label{sec:pm-risks}
+Bảng~\ref{tab:pm-risks} tổng hợp các rủi ro đã nêu ở các chương trước. Nhóm đánh giá khả năng xảy ra và mức tác động theo ba mức: thấp, trung bình và cao. Cột Thực tế ghi điều đã xảy ra khi nghiệm thu.
+
+\begin{longtable}{@{}L{2.5cm}L{1.6cm}L{\dimexpr\linewidth-2.5cm-1.6cm-4.3cm-6\tabcolsep\relax}L{4.3cm}@{}}
+\caption{Rủi ro và cách giảm thiểu}\label{tab:pm-risks}\\
+\toprule
+\textbf{Rủi ro} & \textbf{Khả năng / tác động} & \textbf{Cách giảm thiểu} & \textbf{Thực tế} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Rủi ro} & \textbf{Khả năng / tác động} & \textbf{Cách giảm thiểu} & \textbf{Thực tế} \\
+\midrule\endhead
+YouTube từ chối nhúng (lỗi 153, 101, 150) & Trung bình / cao & Thử nhúng từ mốc 1. Trang nhúng dùng \code{baseUrl} \route{https://dev.campusbeat.mobile} để Referer và origin khớp nhau. Ánh xạ từng mã lỗi sang thông báo riêng (Mục~\ref{sec:impl-153}). & Không gặp lỗi 153 ở TC04. Video có ID không tồn tại trả mã 150, ứng dụng báo đúng loại lỗi. \\
+Giới hạn SMTP, thư vào Thư rác & Cao / trung bình & Mailpit khi phát triển. Auth giới hạn 30 thư mỗi giờ. Gmail SMTP với App Password khi cần hộp thư thật. & TC08 đạt. Hai trong sáu thư bị xếp vào Thư rác. Bản phát hành cần dịch vụ thư giao dịch có SPF và DKIM. \\
+Jamendo mất stream & Trung bình / trung bình & A13 xin URL mới ngay trước khi phát. Nguồn lỗi trả 422 \code{source_unavailable}. Trình phát bỏ qua bài lỗi khi tự chuyển bài, mục vẫn nằm trong danh mục. & TC16 đạt. Trình phát báo nguồn không khả dụng. \\
+Android dừng phát nền & Cao / cao & Thử phát nền trên AVD từ mốc 1. Dùng \code{expo-audio} với foreground service và điều khiển màn khóa. & TC06 phát hiện Android 12+ từ chối khởi động lại service khi chuyển bài ở nền. Đã sửa (Mục~\ref{sec:test-bugs}), nhạc phát nền hơn 3 phút. \\
+Lộ khóa nhà cung cấp & Trung bình / cao & Khóa chỉ nằm trong secrets của Edge Functions. Tệp \route{.env} bị \route{.gitignore} chặn, \route{.env.example} chỉ chứa giá trị mẫu. & Một commit từng đưa khóa thật vào \route{.env.example}. Nhóm đã đưa tệp về giá trị mẫu. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Bài học}
+\label{sec:pm-lessons}
+\begin{enumerate}
+\item \textbf{Thử phần tích hợp rủi ro trên máy ảo từ sớm.} YouTube nhúng, phát nền và OTP là ba phần phụ thuộc nền tảng và nhà cung cấp. Lỗi khó nhất khi nghiệm thu (TC06) nằm đúng ở phần phát nền. Thử từ mốc 1 giúp nhóm còn thời gian sửa.
+\item \textbf{Phát nền trên Android phụ thuộc vòng đời foreground service.} Từ Android 12, ứng dụng ở nền không được khởi động foreground service. Điều khiển màn khóa chỉ nên bật một lần khi người dùng bấm phát, các lần chuyển bài sau chỉ cập nhật thông tin bài.
+\item \textbf{Kiểm tra quyền ở backend và kiểm thử ngay tại đó.} Vì quyền nằm trong RLS và RPC, test pgTAP và script API kiểm được quyền mà không cần giao diện. Mọi thao tác quản trị gửi trực tiếp bằng tài khoản thường đều bị từ chối (TC15).
+\item \textbf{Ghi bằng chứng ngay khi nghiệm thu.} Ảnh chụp, log và kết quả API lưu cùng mã nguồn giúp báo cáo đối chiếu được với mã. Lần đối chiếu cuối phát hiện mô tả TC04 và TC15 lệch với cách chạy thực tế, và nhóm đã sửa đặc tả.
+\item \textbf{Chỉ để giá trị mẫu trong tệp mẫu.} Tệp \route{.env.example} được commit nên không được chứa khóa thật. Khóa đã lọt vào lịch sử Git phải được thu hồi và cấp lại, vì xóa commit không đủ.
+\end{enumerate}

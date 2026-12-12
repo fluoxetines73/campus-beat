@@ -1,0 +1,64 @@
+% Phụ lục C: cài đặt, chạy, kiểm thử và triển khai. Hướng dẫn từng bước cho từng hệ điều hành nằm trong README.md.
+\appsection{Cài đặt và chạy}
+\label{app:setup}
+Phụ lục này tóm tắt các lệnh dựng lại môi trường, chạy kiểm thử và triển khai. Hướng dẫn chi tiết cho Windows, macOS và Linux nằm trong \route{README.md} ở thư mục gốc. Lệnh \code{supabase} chạy qua \code{npx --yes supabase@3.4.0}, nên không cần cài Supabase CLI riêng.
+
+\subsection{Yêu cầu}
+\begin{itemize}
+\item Node.js 22.13 trở lên, Git, Docker (Docker Desktop trên Windows và macOS).
+\item Android Studio với Android SDK API 36 trở lên, Platform-Tools, Emulator và JDK 17. Biến \code{ANDROID_HOME} trỏ tới thư mục SDK.
+\item Một AVD Android 16 hoặc 17 dùng ảnh Google Play hoặc Google APIs. Chọn x86\_64 trên máy Intel, AMD và arm64-v8a trên Mac Apple Silicon.
+\item Khóa YouTube Data API v3 và \code{client_id} Jamendo cho Edge Functions (Bảng~\ref{tab:env}).
+\end{itemize}
+
+\subsection{Cài đặt lần đầu}
+Chạy từ thư mục gốc của kho mã, trừ khi có \code{cd mobile}.
+\begin{contract}
+git clone https://github.com/fluoxetines73/campus-beat.git
+cd campus-beat
+
+# Tạo tệp cấu hình từ tệp mẫu rồi điền giá trị thật
+cp mobile/.env.example mobile/.env.local
+cp supabase/functions/.env.example supabase/functions/.env
+cp .env.example .env                # chỉ khi cần SMTP Gmail
+
+# Dựng Supabase trong Docker: áp ba migration, chạy seed, tải ảnh bìa mẫu
+npx --yes supabase@3.4.0 start
+npx --yes supabase@3.4.0 status     # in URL và publishable key
+
+# Chạy Edge Functions (giữ terminal này mở)
+npx --yes supabase@3.4.0 functions serve --env-file supabase/functions/.env
+
+# Build Expo development build, cài lên AVD và bật Metro
+cd mobile
+npm ci
+npm run android                     # gọi expo run:android
+\end{contract}
+
+Ở các lần sau, chỉ cần chạy \code{supabase start}, \code{functions serve} rồi \code{npm start} trong \route{mobile/}. Chạy lại \code{npm run android} khi \route{package.json} hoặc \route{app.json} thay đổi. Khi có migration mới, chạy \code{supabase db reset} để áp lại toàn bộ migration và seed. Lệnh này xóa mọi dữ liệu tạo thêm.
+
+\subsection{Chạy kiểm thử}
+\begin{contract}
+cd mobile
+npm run typecheck                   # kiểm tra kiểu TypeScript
+npm run lint                        # ESLint theo cấu hình Expo
+npm test                            # 21 unit test Jest cho hàng đợi nhạc
+cd ..
+
+npx --yes supabase@3.4.0 test db    # 64 test pgTAP
+npx --yes supabase@3.4.0 db reset
+bash supabase/tests/acceptance/api.sh   # 76 kiểm tra API, cần curl và jq
+npx --yes supabase@3.4.0 db reset
+\end{contract}
+Script API ghi dữ liệu thử và gọi YouTube, Jamendo thật, nên cần Edge Functions đang chạy và cần \code{db reset} trước và sau khi chạy. Các ca giao diện chạy theo cột thao tác của Bảng~\ref{tab:ca-kiem-thu}.
+
+\subsection{Triển khai lên Supabase trên mây}
+Các lệnh dưới đây là lệnh chuẩn của Supabase CLI. Nhóm chưa chạy chúng trên một dự án thật (Mục~\ref{sec:test-gaps}).
+\begin{contract}
+npx --yes supabase@3.4.0 login
+npx --yes supabase@3.4.0 link --project-ref <mã dự án>
+npx --yes supabase@3.4.0 db push                  # áp migration, bỏ seed
+npx --yes supabase@3.4.0 secrets set --env-file supabase/functions/.env
+npx --yes supabase@3.4.0 functions deploy         # triển khai cả năm hàm
+\end{contract}
+Sau khi triển khai, quản trị dự án đặt SMTP cho Auth trên trang quản lý Supabase, rồi chèn dòng \code{private.admins} cho tài khoản quản trị đã xác nhận bằng SQL. Trong \route{mobile/.env.local}, đổi \code{EXPO_PUBLIC_SUPABASE_URL} và publishable key sang giá trị của dự án mới rồi build lại ứng dụng. Bản release dựng bằng \code{npx expo run:android --variant release} cần khóa ký riêng. Nhóm chưa dùng bản release để nghiệm thu.

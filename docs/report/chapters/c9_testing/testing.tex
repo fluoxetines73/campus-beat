@@ -1,45 +1,195 @@
-\section{Kế hoạch kiểm thử và nghiệm thu}
+\section{Kiểm thử và đánh giá}
 \label{sec:test}
+Chương này trình bày chiến lược kiểm thử, môi trường đã chốt và kết quả 18 ca kiểm thử. Tiếp theo là các lỗi tìm thấy cùng cách sửa, số đo thực tế, tình trạng thử tính khả dụng và những phần nhóm chưa kiểm. Biên bản đầy đủ nằm tại \route{docs/acceptance/README.md}, ảnh chụp nằm trong \route{docs/acceptance/screens/}.
+
+\subsection{Chiến lược kiểm thử}
+\label{sec:test-strategy}
+Nhóm kiểm thử theo nhiều tầng. Mỗi tầng kiểm phần mà tầng đó kiểm rẻ và chắc nhất (Bảng~\ref{tab:test-layers}). Quy tắc thuần như thứ tự hàng đợi nhạc được kiểm bằng unit test vì không cần máy ảo. Quyền truy cập được kiểm ngay trong PostgreSQL vì RLS và RPC là nơi thực thi quyền (NFR01). Edge Functions gọi YouTube và Jamendo thật nên được kiểm qua HTTP giống cách ứng dụng gọi. Phát media, chạy nền, điều khiển trên màn khóa và trình đọc màn hình chỉ kiểm được trên máy ảo.
+
+\begin{table}[H]
+\centering
+\caption{Các tầng kiểm thử}
+\label{tab:test-layers}
+\small
+\begin{tabularx}{\linewidth}{@{}L{2.9cm}L{4.1cm}YL{1.75cm}@{}}
+\toprule
+\textbf{Tầng} & \textbf{Công cụ và tệp} & \textbf{Phạm vi} & \textbf{Kết quả} \\
+\midrule
+Unit test quy tắc hàng đợi nhạc & Jest (\code{jest-expo}), \route{mobile/src/lib/queue.test.ts} & Dựng hàng đợi từ danh sách đang xem, bỏ bài bị gỡ khỏi phần chưa phát, bỏ qua lỗi 404 và 422, nút Phát và Bài trước & 21/21 đạt \\
+Kiểm thử cơ sở dữ liệu & pgTAP, \route{supabase/tests/*.test.sql} & Quyền của khách, người dùng và quản trị viên, chặn truy cập bảng trực tiếp, lưu lặp, xung đột phiên bản, chuẩn hóa tìm kiếm không dấu, kích thước trang & 64/64 đạt \\
+Kiểm thử API và Edge Functions & Bash, \code{curl}, \code{jq}, \route{supabase/tests/acceptance/api.sh} & A01--A24 qua HTTP, gồm năm Edge Functions với YouTube và Jamendo thật & 76/76 đạt \\
+Kiểm thử thủ công trên máy ảo & Android Studio Emulator, \code{adb}, \code{logcat} & TC01--TC18 (Bảng~\ref{tab:ca-kiem-thu}) & 18/18 đạt \\
+Trình đọc màn hình & TalkBack, \code{uiautomator}, \route{docs/acceptance/talkback.md} & S05, S06, S09, S10: nhãn, vai trò, thứ tự đọc, vùng chạm & Đạt \\
+Thử tính khả dụng & Phiếu \route{docs/acceptance/usability.md} & Ba tác vụ của sinh viên, hai tác vụ của người biên tập (Mục~\ref{sec:ux-test}) & Chưa thực hiện \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nhóm chạy tầng API và kiểm thử thủ công ngày 11/12/2026. Hai tầng đầu chạy lại ngày 12/12/2026, sau khi nhóm tách quy tắc hàng đợi khỏi \code{PlayerProvider} sang \route{mobile/src/lib/queue.ts} để viết unit test. Cùng ngày nhóm thêm 11 test pgTAP cho hàm \code{private.normalize_text} và kích thước trang trong \route{supabase/tests/search.test.sql}. Việc tách mã giữ nguyên hành vi. \code{tsc}, ESLint và cả 21 unit test đều đạt sau khi tách. Lệnh chạy từng tầng nêu ở Phụ lục~\ref{app:setup}.
+
 \subsection{Môi trường và dữ liệu}
 \label{sec:test-env}
-Chọn ảnh hệ thống Google Play cho Android Studio Emulator. Kiểm tra mạng, âm thanh và WebView trước khi chạy. Cài Expo development build, đăng nhập hộp thư nghiệm thu trong ứng dụng email hoặc trình duyệt của máy ảo. Kiểm tra Home, nút nguồn/màn khóa và bảng điều khiển media trên máy ảo. Chốt AVD, phiên bản Android, WebView, Expo SDK, bản build và URL môi trường Supabase trong biên bản trước khi chạy. Thiết kế chỉ yêu cầu một cấu hình Android nghiệm thu chính, có thể lặp lại trên máy phát triển Windows, Linux hoặc macOS đủ điều kiện chạy AVD. Các ca API trực tiếp chạy qua trình gọi HTTP chạy trên AVD với token thử nghiệm.\citep{expo-dev,androidavd}
+Bảng~\ref{tab:test-config} ghi cấu hình nghiệm thu đã chốt. Phiên bản thư viện của ứng dụng xem Bảng~\ref{tab:versions}.\citep{expo-dev,androidavd}
 
-Chuẩn bị hai tài khoản thường U1/U2 và một tài khoản admin xác nhận trước. Giữ thêm một hộp thư mới dùng cho OTP. Seed tối thiểu bốn bản ghi mỗi mảng, nhiều ngày công bố và một số tiêu đề hoặc tên tác giả gần nhau. Tạo một bản tin mẫu mỗi chuyên mục, trong đó một bản tin có hạn nộp và URL gốc. Chọn video mở được và bài Jamendo đủ dài để thử nghe nền hơn ba phút. Dùng một cấu hình kiểm thử tái tạo phản hồi nguồn không có kết quả, không nhúng được hoặc quá giới hạn nếu link lỗi thật không ổn định. Ca phát chuẩn và gửi OTP dùng nhà cung cấp thật. Các mẫu và ca dưới đây là dữ liệu, thao tác và kết quả dự kiến.
-
+\begin{table}[H]
+\centering
+\caption{Cấu hình nghiệm thu}
+\label{tab:test-config}
 \small
-\begin{longtable}{@{}L{1.2cm}L{6.6cm}L{7.75cm}@{}}
-\caption{Ca kiểm thử chức năng}\label{tab:ca-kiem-thu}\\
+\begin{tabularx}{\linewidth}{@{}L{3.6cm}Y@{}}
 \toprule
-\textbf{Ca} & \textbf{Dữ liệu và thao tác} & \textbf{Kết quả mong đợi} \\
+\textbf{Thành phần} & \textbf{Giá trị} \\
+\midrule
+Máy ảo & Android Studio Emulator, AVD \code{Medium_Phone_API_37.0}, ảnh hệ thống Google Play, x86\_64 \\
+Hệ điều hành & Android 17 (API 37) \\
+Android System WebView & 145.0.7632.218 \\
+Expo SDK & 58 (gói \code{expo} 58.1.0), React Native 0.88.1 \\
+Bản build & Expo development build, cấu hình debug, ứng dụng \code{dev.campusbeat.mobile} \\
+Mã nguồn & Nhánh \code{feat/acceptance}, gộp vào \code{main} qua pull request \#2 (commit \code{56bec0c}) \\
+Backend & Supabase CLI 3.4.0 chạy cục bộ trong Docker, Edge Runtime 1.79.5. Ứng dụng gọi \route{http://10.0.2.2:54321} \\
+Nguồn ngoài & YouTube Data API v3 và Jamendo API v3 với khóa thật \\
+Email OTP & Mailpit cục bộ khi phát triển. TC08 chạy lại qua SMTP Gmail tới hộp thư trường \\
+Ngày chạy & 11/12/2026 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dữ liệu thử lấy từ \route{supabase/seed.sql}. Seed có ba tài khoản \code{admin@campusbeat.test}, \code{u1@campusbeat.test} và \code{u2@campusbeat.test}. Tài khoản U1 đã lưu sẵn một mục mỗi loại. Danh mục có 5 video, 6 bài Jamendo và 6 bản tin. Mỗi chuyên mục có ít nhất một bản tin, trong đó bài học bổng có hạn nộp và liên kết gốc. Tài khoản mới tạo qua OTP trong lúc thử dùng tên miền \code{campusbeat.test}. Hai mục lỗi chỉ được thêm tạm rồi xóa: một video có ID YouTube không tồn tại (TC04) và một bài Jamendo có ID không tồn tại (TC16). Lệnh \code{supabase db reset} đưa dữ liệu về lại seed trước và sau mỗi lượt chạy.
+
+\subsection{Kết quả các ca kiểm thử}
+\label{sec:test-cases}
+Bảng~\ref{tab:ca-kiem-thu} ghi thao tác, kết quả mong đợi, kết quả và bằng chứng của từng ca. Một ca \emph{Đạt} khi quan sát được mọi kết quả mong đợi. Ca \emph{Một phần} khi chỉ một số kết quả mong đợi được quan sát. Ca \emph{Chưa} khi chưa chạy. Cột Bằng chứng ghi số ảnh trong \route{docs/acceptance/screens/}, có tên bắt đầu bằng mã ca (ví dụ \route{tc05.jpg}). \emph{API} chỉ kết quả trong \route{docs/acceptance/api-result.txt}, \emph{pgTAP} chỉ các test trong \route{supabase/tests/}, \emph{Unit} chỉ unit test hàng đợi.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{1.0cm}L{4.75cm}L{\dimexpr\linewidth-1.0cm-4.75cm-1.05cm-2.3cm-8\tabcolsep\relax}L{1.05cm}L{2.3cm}@{}}
+\caption{Kết quả các ca kiểm thử chức năng}\label{tab:ca-kiem-thu}\\
+\toprule
+\textbf{Ca} & \textbf{Dữ liệu và thao tác} & \textbf{Kết quả mong đợi} & \textbf{Kết quả} & \textbf{Bằng chứng} \\
 \midrule\endfirsthead
 \caption[]{(tiếp theo)}\\
 \toprule
-\textbf{Ca} & \textbf{Dữ liệu và thao tác} & \textbf{Kết quả mong đợi} \\
+\textbf{Ca} & \textbf{Dữ liệu và thao tác} & \textbf{Kết quả mong đợi} & \textbf{Kết quả} & \textbf{Bằng chứng} \\
 \midrule\endhead
-\tagid{TC01} & Với khách và ít nhất bốn mục/mảng, mở S01. Bấm Xem tất cả từng nhóm. & Mỗi nhóm đúng ba mục mới nhất, thứ tự đúng. Mở đúng S02, S04, S05. Ba tab điều hướng đúng tên. \\
-\tagid{TC02} & Tìm một video theo tiêu đề và tên kênh. Tìm nhạc theo tên và nghệ sĩ. Ở S05 kết hợp từ khóa có/không dấu với chuyên mục, rồi nhập từ khóa vô nghĩa. Thử lấy trang nhỏ. & A02 chỉ trả mục hợp lệ. Trang tiếp không lặp. Đổi bộ lọc về trang đầu. Tìm vô nghĩa hiện thông báo rỗng và xóa truy vấn khôi phục danh mục. \\
-\tagid{TC03} & Khách mở tin có ảnh, toàn văn dài, hạn nộp và liên kết. Cuộn tới cuối và mở nguồn. & Thứ tự ảnh, ngày, tiêu đề, toàn văn, nguồn đúng. Nội dung đủ dấu tiếng Việt. Mở được URL nếu có. \\
-\tagid{TC04} & Mở video seed thật bằng S03, bắt đầu phát và rời màn. Lặp lại với video cấm nhúng hoặc mô phỏng lỗi IFrame. & Phát tại chỗ có hình và tiếng, rồi dừng khi rời. Lỗi có thông báo theo loại, không chuyển nhầm thành mục đã gỡ. Ghi nhận WebView/Referer với mã 153. \\
-\tagid{TC05} & Danh sách đang tải có ba bài A/B/C theo thứ tự. Chọn A, đổi bộ lọc, gỡ B ở máy thử quản trị, chờ hết A; thử lại từ Thư viện có bản tin xen giữa. & Phát trọn A, bỏ qua B và phát C. Hết danh sách thì dừng. Bộ lọc mới và bài chưa tải ở lần bấm không chen vào thứ tự. \\
-\tagid{TC06} & Phát bài thật trên S06, thu gọn, đổi tab, bấm Home và khóa AVD. Dùng media controls để tạm dừng/phát lại. & Thanh mini và Android hiển thị đúng bài. Nghe tiếng nhạc khi chạy nền hơn ba phút trừ lúc tạm dừng hoặc đã hết danh sách. Vị trí và trạng thái khớp khi mở lại app. \\
-\tagid{TC07} & Đang nghe nhạc, mở S03, chờ vài giây trước khi bấm phát. Thử điều khiển nhạc khi video phát, rời S03 hoặc đưa app xuống nền, rồi chọn Phát tiếp. & Nhạc tiếp tục khi S03 chưa phát. Nhạc dừng tạm khi video bắt đầu. Video dừng khi rời hoặc xuống nền. Không có hai nguồn phát đồng thời. Nhạc chỉ phát tiếp khi được yêu cầu và giữ gần vị trí dừng. \\
-\tagid{TC08} & Đăng ký hộp thư thật. Nhập mã sai, dùng mã hết hạn, gửi lại, nhập mã vừa nhận. Đăng xuất và đăng nhập lại bằng mật khẩu. & Mẫu thư có mã, nhập trực tiếp, app không mở deep link. Sai/hết hạn có phản hồi. OTP đúng cấp phiên; lần sau dùng email/mật khẩu. \\
-\tagid{TC09} & Từ S03, khách bấm Lưu rồi đăng nhập U1. Từ S11 với tài khoản mới, đi qua S09, chuyển sang email rồi quay lại khi tiến trình còn sống. & Cả hai nhánh về đúng mục. Chỉ hiện Đã lưu sau phản hồi A05; có đúng một mục lưu. \\
-\tagid{TC10} & Bấm Lưu rồi hủy tại S09. Lặp lại và buộc dừng app trước khi xác nhận. Trong một lần khác, admin gỡ mục giữa lúc xác thực. & Hai lần đầu không có lệnh ghi chờ khi vào lại. Lần gỡ giữa luồng đăng nhập thành công, app báo mục không khả dụng và A05 không tạo dòng lưu. \\
-\tagid{TC11} & Mô phỏng mất phản hồi A05 sau khi có phiên. Bấm Thử lưu lại hai lần, lọc S10, bỏ lưu hai lần, đăng xuất rồi vào U2. & Phiên giữ nguyên. Một dòng duy nhất sau lưu lặp, ngày lưu ban đầu giữ nguyên. Bỏ lưu lặp thành công. U2 không thấy dữ liệu U1. \\
-\tagid{TC12} & Với admin, soạn tin thiếu ảnh/chuyên mục, sau đó chọn ảnh từ thư viện, điền đủ, đăng, sửa và kiểm tra công khai ở phiên khách. & Thiếu trường chặn đăng; bản hợp lệ hiển thị sau khi lưu. ID giữ nguyên khi sửa. Thời điểm công bố và cập nhật do máy chủ quyết định. \\
-\tagid{TC13} & U1 lưu ba loại. Admin gỡ các mục; tải lại danh mục, chi tiết, ảnh và Thư viện. Bỏ lưu một mục rồi phục hồi cả ba. & Danh mục công khai mất các mục. Đọc trực tiếp chi tiết/ảnh gỡ trả 404. Các dòng còn lưu chỉ hiện giữ chỗ và Bỏ lưu, rồi hiển thị lại khi phục hồi cùng ID. Dòng đã bỏ lưu không quay lại. \\
-\tagid{TC14} & Admin dán URL YouTube và Jamendo hợp lệ. Xem trước rồi thêm. Thử URL sai, nguồn thiếu dữ liệu, URL khác dạng có cùng ID và lặp lệnh thêm. & Xem trước có đúng tên/kênh/nghệ sĩ. Thêm hợp lệ xuất hiện trong danh mục. Báo lỗi tương ứng với URL sai, lỗi nguồn và trùng. Mỗi ID nguồn có một mục. \\
-\tagid{TC15} & Gửi A15/A16/A17/A20/A21 với khách và U1, thử truy cập bảng trực tiếp hoặc sửa ID chủ Thư viện. Gỡ quyền admin rồi gửi lại bằng phiên cũ. & Backend từ chối thao tác quản trị, truy cập bảng hoặc dữ liệu tài khoản khác. U1 chỉ thấy mục của mình. Phiên cũ mất quyền quản trị khi bị thu hồi. \\
-\tagid{TC16} & Bài Jamendo đã công khai có nguồn mất stream. Một lần khác ngắt mạng khi tải trang/đăng bản tin, kết nối lại. & Báo nguồn không khả dụng, mục vẫn trong danh mục. Báo tải lỗi có nút thử. Giữ biểu mẫu và nhận biết lệnh đã ghi thành công nếu mất phản hồi. \\
-\tagid{TC17} & Bật TalkBack và phóng to chữ hệ thống. Đi tới S05, S06, S09 và S10. Kiểm tra bản tin dài và biểu mẫu có bàn phím. & Tên, vai trò, thứ tự đọc, trạng thái lưu có thể tiếp cận. Không cắt chữ, vùng chạm đủ, hành động chính tiếp cận được khi có bàn phím. \\
-\tagid{TC18} & Mở cùng một bản tin qua hai phiên admin. Ghi thay đổi ở phiên thứ nhất rồi gửi bản sửa cũ ở phiên thứ hai. & Lệnh sau báo xung đột và giữ biểu mẫu. Đọc lại thấy phiên bản đã cam kết. Không ghi đè lặng lẽ. \\
+\tagid{TC01} & Với khách và ít nhất bốn mục mỗi mảng, mở S01. Bấm Xem tất cả ở từng nhóm. & Mỗi nhóm đúng ba mục mới nhất, đúng thứ tự. Mở đúng S02, S04, S05. Ba tab đúng tên. & Đạt & 2 ảnh; API \\
+\tagid{TC02} & Tìm video theo tiêu đề và tên kênh, nhạc theo tên bài và nghệ sĩ. Ở S05 kết hợp từ khóa có và không dấu với chuyên mục, rồi nhập từ vô nghĩa. Thử trang nhỏ. & A02 chỉ trả mục hợp lệ. Trang sau không lặp. Đổi bộ lọc thì về trang đầu. Từ vô nghĩa hiện thông báo rỗng, xóa truy vấn thì danh mục hiện lại. & Đạt & 2 ảnh; API; pgTAP \\
+\tagid{TC03} & Khách mở bản tin có ảnh, toàn văn dài, hạn nộp và liên kết. Cuộn tới cuối và mở nguồn. & Ảnh, ngày, tiêu đề, toàn văn, nguồn hiện đúng thứ tự. Nội dung đủ dấu tiếng Việt. Mở được URL gốc. & Đạt & 2 ảnh \\
+\tagid{TC04} & Mở video seed bằng S03, phát rồi rời màn. Lặp lại với video có ID không tồn tại. & Phát tại chỗ có hình và tiếng, dừng khi rời màn. Lỗi IFrame có thông báo theo mã, không báo nhầm thành mục đã gỡ. Video hợp lệ không gặp lỗi nhận diện 153. & Đạt & 2 ảnh; Hình~\ref{fig:ui-states} \\
+\tagid{TC05} & Hàng đợi có ba bài A, B, C. Phát A, đổi bộ lọc, quản trị viên gỡ B, chờ hết A. Thử lại từ Thư viện có bản tin xen giữa. & Phát trọn A, bỏ qua B và phát C. Hết danh sách thì dừng. Bộ lọc mới và bài chưa tải lúc bấm không chen vào thứ tự. & Đạt & 2 ảnh; Unit; Hình~\ref{fig:test-evidence} \\
+\tagid{TC06} & Phát bài trên S06, thu gọn, đổi tab, bấm Home và khóa máy. Tạm dừng và phát lại bằng điều khiển media. & Thanh thu gọn và Android hiển thị đúng bài. Nhạc phát nền hơn ba phút. Vị trí và trạng thái khớp khi mở lại ứng dụng. & Đạt & 1 ảnh; \code{logcat}; Hình~\ref{fig:ui-music} \\
+\tagid{TC07} & Đang nghe nhạc, mở S03, chờ vài giây rồi bấm phát. Điều khiển nhạc khi video phát, rời S03 hoặc đưa ứng dụng xuống nền, rồi chọn Phát tiếp. & Nhạc tiếp tục khi video chưa phát và tạm dừng khi video phát. Video dừng khi rời màn. Không có hai nguồn phát cùng lúc. Nhạc chỉ phát tiếp khi được yêu cầu, gần vị trí đã dừng. & Đạt & 2 ảnh; Unit; Hình~\ref{fig:test-evidence} \\
+\tagid{TC08} & Đăng ký bằng hộp thư thật. Nhập mã sai, mã đã hết hiệu lực, gửi lại, nhập mã mới nhất. Đăng xuất rồi đăng nhập bằng mật khẩu. & Thư có mã để nhập trực tiếp, ứng dụng không mở deep link. Mã sai hoặc hết hiệu lực có phản hồi. OTP đúng cấp phiên. Lần sau đăng nhập bằng email và mật khẩu. & Đạt & 5 ảnh; log Auth \\
+\tagid{TC09} & Từ S03, khách bấm Lưu rồi đăng nhập U1. Từ S11 với tài khoản mới, đi qua S09, chuyển sang ứng dụng email rồi quay lại. & Cả hai nhánh về đúng mục. Chỉ hiện Đã lưu sau phản hồi A05. Có đúng một dòng lưu. & Đạt & 2 ảnh; Hình~\ref{fig:test-evidence} \\
+\tagid{TC10} & Bấm Lưu rồi hủy ở màn đăng nhập. Lặp lại và buộc dừng ứng dụng trước khi xác nhận. Lần khác, quản trị viên gỡ mục giữa lúc xác thực. & Hai lần đầu không còn lệnh ghi chờ khi vào lại. Ở lần gỡ, đăng nhập thành công, ứng dụng báo mục không khả dụng và A05 không tạo dòng lưu. & Đạt & 4 ảnh; Hình~\ref{fig:test-evidence} \\
+\tagid{TC11} & Mất phản hồi A05 sau khi có phiên. Bấm Thử lưu lại hai lần, lọc S10, bỏ lưu hai lần, đăng xuất rồi vào U2. & Phiên giữ nguyên. Lưu lặp chỉ còn một dòng, ngày lưu ban đầu giữ nguyên. Bỏ lưu lặp thành công. U2 không thấy dữ liệu của U1. & Đạt & 3 ảnh; API; pgTAP; Hình~\ref{fig:test-evidence} \\
+\tagid{TC12} & Quản trị viên soạn bản tin thiếu ảnh và chuyên mục, rồi chọn ảnh từ thư viện máy, điền đủ, đăng, sửa và xem ở phiên khách. & Thiếu trường thì không đăng được. Bản hợp lệ hiển thị sau khi lưu. ID giữ nguyên khi sửa. Thời điểm công bố và cập nhật do máy chủ đặt. & Đạt & 6 ảnh; Hình~\ref{fig:ui-admin} \\
+\tagid{TC13} & U1 lưu ba loại. Quản trị viên gỡ các mục. Tải lại danh mục, chi tiết, ảnh và Thư viện. Bỏ lưu một mục rồi phục hồi cả ba. & Danh mục công khai mất các mục. Đọc trực tiếp chi tiết hoặc ảnh đã gỡ trả 404. Dòng còn lưu chỉ hiện giữ chỗ và Bỏ lưu, rồi hiện lại khi phục hồi cùng ID. Dòng đã bỏ lưu không quay lại. & Đạt & 2 ảnh; API; Hình~\ref{fig:ui-states} \\
+\tagid{TC14} & Quản trị viên dán URL YouTube và Jamendo hợp lệ, xem trước rồi thêm. Thử URL sai, nguồn thiếu dữ liệu, URL khác dạng cùng ID và lặp lệnh thêm. & Xem trước đúng tên, kênh hoặc nghệ sĩ. Mục hợp lệ xuất hiện trong danh mục. URL sai, lỗi nguồn và trùng đều có thông báo riêng. Mỗi ID nguồn chỉ có một mục. & Đạt & 2 ảnh; API; Hình~\ref{fig:test-evidence} \\
+\tagid{TC15} & Gửi A15, A16, A17, A19, A20, A24 và tải ảnh qua A21 với khách và U1. Thử đọc bảng trực tiếp, truyền ID chủ Thư viện. Gỡ quyền quản trị rồi gửi lại bằng phiên cũ. & Backend từ chối thao tác quản trị (401 với khách, 403 với U1), truy cập bảng và dữ liệu của tài khoản khác. Phiên cũ mất quyền quản trị ngay khi bị thu hồi. & Đạt & API; pgTAP \\
+\tagid{TC16} & Bài Jamendo đã công khai nhưng mất stream. Lần khác ngắt mạng khi tải trang và khi đăng bản tin, rồi kết nối lại. & Báo nguồn không khả dụng, mục vẫn trong danh mục. Lỗi tải có nút Thử lại. Biểu mẫu giữ nguyên, gửi lại cùng UUID không tạo bản thứ hai. & Đạt & 3 ảnh; API; Hình~\ref{fig:ui-states} \\
+\tagid{TC17} & Bật TalkBack và phóng to chữ hệ thống lên 130\%. Đi qua S05, S06, S09 và S10, kể cả bản tin dài và biểu mẫu có bàn phím. & Tên, vai trò, thứ tự đọc và trạng thái lưu đọc được. Không cắt chữ, vùng chạm từ 48~dp, hành động chính vẫn bấm được khi bàn phím mở. & Đạt & 4 ảnh; cây accessibility; phiếu TalkBack \\
+\tagid{TC18} & Mở cùng một bản tin ở hai phiên quản trị. Ghi thay đổi ở phiên thứ nhất rồi gửi bản sửa cũ ở phiên thứ hai. & Lệnh sau báo xung đột và giữ biểu mẫu. Tải lại thấy phiên bản đã ghi. Không ghi đè lặng lẽ. & Đạt & 2 ảnh; API; Hình~\ref{fig:ui-states} \\
 \bottomrule
 \end{longtable}
-\normalsize
+}
+
+Ở TC17, nhóm đọc cây accessibility bằng \code{uiautomator}. Mọi phần tử bấm được có nhãn tiếng Việt và vai trò. Thanh tua đọc “Vị trí phát, 1:11 trên 3:09”. Lệnh chạm gửi qua \code{adb} không đi qua chế độ khám phá bằng chạm của TalkBack, nên thành viên Võ Quốc Phong kiểm tra thủ công bằng TalkBack trên bốn màn theo phiếu \route{docs/acceptance/talkback.md}. Ở TC08, sáu lần gửi thư qua Gmail đều thành công sau 3--4 giây. Hai thư gửi dồn trong vài phút bị bộ lọc của hộp thư trường xếp vào Thư rác. Đây là hành vi của hộp thư nhận, không phải lỗi ứng dụng.
+
+\begin{figure}[H]
+\centering
+\appshot[6.4cm]{figures/acceptance/tc05.jpg}{TC05 · Bỏ qua bài đã gỡ}\hfill\appshot[6.4cm]{figures/acceptance/tc07-after.jpg}{TC07 · Rời video, nhạc chờ}\hfill\appshot[6.4cm]{figures/acceptance/tc09-back.jpg}{TC09 · Về đúng bài, Đã lưu}
+\par\medskip
+\appshot[6.4cm]{figures/acceptance/tc10-withdrawn.jpg}{TC10 · Mục bị gỡ khi xác thực}\hfill\appshot[6.4cm]{figures/acceptance/tc11-fail.jpg}{TC11 · Thử lưu lại}\hfill\appshot[6.4cm]{figures/acceptance/tc14-duplicate.jpg}{TC14 · Báo trùng}
+\caption[Một số bằng chứng nghiệm thu]{Một số bằng chứng nghiệm thu. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0} ngày 11/12/2026.}
+\label{fig:test-evidence}
+\end{figure}
+
+\subsection{Lỗi tìm thấy và cách sửa}
+\label{sec:test-bugs}
+Bảng~\ref{tab:test-bugs} ghi các lỗi nhóm tìm thấy và sửa trong lúc nghiệm thu. Sau mỗi lần sửa, nhóm chạy lại đúng ca kiểm thử đã phát hiện lỗi.
+
+\begin{longtable}{@{}L{1.1cm}L{5.6cm}L{\dimexpr\linewidth-1.1cm-5.6cm-4\tabcolsep\relax}@{}}
+\caption{Lỗi tìm thấy và cách sửa}\label{tab:test-bugs}\\
+\toprule
+\textbf{Ca} & \textbf{Lỗi} & \textbf{Cách sửa} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Ca} & \textbf{Lỗi} & \textbf{Cách sửa} \\
+\midrule\endhead
+TC06 & Khi tự chuyển bài lúc ứng dụng ở nền, \code{setActiveForLockScreen} khởi động lại foreground service. Android 12 trở lên từ chối (\code{startForeground() not allowed}), một phút sau hệ thống dừng service. & Chỉ bật điều khiển màn khóa một lần khi người dùng bấm phát. Các lần chuyển bài sau gọi \code{updateLockScreenMetadata} (\route{providers/player.tsx}, commit \code{b2f9706}). Chạy lại: chuyển bài khi khóa máy, \code{logcat} không còn lỗi. \\
+TC09 & Sau khi đăng nhập để lưu từ màn Đang phát, ứng dụng đóng luôn màn đó và về Trang chủ. & Chỉ đóng các màn \route{auth/*} ở đỉnh Stack (\route{lib/auth-flow.ts}). \\
+TC17 & Khung YouTube không có nhãn TalkBack. Nhãn tab lẫn ký tự biểu tượng. Chip lọc chỉ chạm được 40~dp, ô tìm kiếm cao 44~dp. & Khung phát thành nút “Trình phát YouTube: <tên>”, chạm hai lần để phát hoặc tạm dừng. Thêm \code{tabBarAccessibilityLabel}, \code{hitSlop} cho chip và nâng ô tìm kiếm lên 48~dp (commit \code{d154a73}). \\
+TC11 & Nút Lưu thu gọn trên thanh tiêu đề thất bại mà không báo gì. & Hiện hộp thoại lỗi khi lưu hoặc bỏ lưu thất bại (\route{components/save-button.tsx}, commit \code{d154a73}). \\
+-- & README thiếu bước chạy Edge Functions. Thiếu bước này thì ảnh bìa, nhạc và màn quản trị không chạy. & Thêm lệnh \code{functions serve --env-file} vào README. \\
+\bottomrule
+\end{longtable}
+
+Một số hiện tượng quan sát được không phải lỗi ứng dụng. Với video có ID không tồn tại, IFrame trả mã 150 thay vì 100, và ứng dụng hiển thị đúng theo mã nhận được. Trong một lượt khóa máy, \code{logcat} ghi lệnh tạm dừng từ \code{com.android.systemui} khi không có ai thao tác. Ứng dụng vẫn giữ đúng bài và trạng thái. Đổi cỡ chữ hệ thống khi ứng dụng đang mở làm Android tạo lại activity, nên ứng dụng quay về Trang chủ. Lệnh \code{adb input text} không gõ được tiếng Việt có dấu, nên bản tin thử ở TC12 dùng chữ không dấu. Tiếng Việt có dấu đã được kiểm qua dữ liệu seed ở TC03.
+
+Còn một lỗi đã biết nhưng chưa sửa. Hàm \code{load()} gọi \code{player.play()} ngay khi A13 trả URL mà không kiểm tra cờ \code{videoHolding} (Mục~\ref{sec:impl-player}). Nếu video bắt đầu phát khi một bài nhạc còn đang tải, nhạc có thể phát chồng lên video. TC07 không tái hiện được trường hợp này vì khoảng thời gian chờ A13 ngắn.
+
+\subsection{Số đo thực tế}
+\label{sec:test-metrics}
+Bảng~\ref{tab:test-nfr} đối chiếu các yêu cầu phi chức năng có thể đo bằng số trong Bảng~\ref{tab:nfr} với kết quả thực tế.
+
+\begin{table}[H]
+\centering
+\caption{Số đo của các yêu cầu phi chức năng}
+\label{tab:test-nfr}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1.4cm}L{4.3cm}YL{1.2cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Cách đo và kết quả} & \textbf{Đánh giá} \\
+\midrule
+NFR07 & Trang mặc định 20 mục, tối đa 50 mục. Chi tiết chỉ tải khi mở. & pgTAP: không truyền kích thước thì A02 trả 20 mục kèm con trỏ trang sau. Giá trị 50 được chấp nhận, 0 và 51 bị từ chối (400). Ứng dụng gửi \code{p_limit} bằng 20. A01 và A02 chỉ trả thẻ tóm tắt, toàn văn chỉ có trong A03. & Đạt \\
+NFR04 & Nhạc phát nền liên tục hơn 3 phút khi bấm Home hoặc khóa máy. & TC06: nhạc phát nền hơn 3 phút và tự sang bài kế khi đang khóa máy. Bảng media của Android tạm dừng và phát lại được. & Đạt \\
+NFR08 & Vùng chạm tối thiểu 48~dp. & TC17: mọi phần tử bấm được từ 48~dp. Chip 40~dp được \code{hitSlop} nâng lên 48~dp. & Đạt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Đặc tả không đặt ngưỡng cho độ trễ API. Nhóm vẫn đo độ trễ để làm mốc so sánh cho các phiên bản sau (Bảng~\ref{tab:test-latency}). Phép đo chạy ngày 12/12/2026 trên máy phát triển Linux (Intel Core Ultra 7 165H, 30~GB RAM), Supabase cục bộ chạy trong Docker. Lệnh \code{curl} gọi mỗi API 20 lần từ máy chủ. Số đo không gồm độ trễ mạng di động. Riêng A13 và A19 có thêm lời gọi tới Jamendo hoặc YouTube qua Internet.
+
+\begin{table}[H]
+\centering
+\caption{Độ trễ API trên Supabase cục bộ (20 lần mỗi API)}
+\label{tab:test-latency}
+\small
+\begin{tabularx}{\linewidth}{@{}YL{2.1cm}L{2.1cm}L{2.1cm}@{}}
+\toprule
+\textbf{API} & \textbf{Trung vị} & \textbf{p95} & \textbf{Lớn nhất} \\
+\midrule
+A01 \code{get_home} & 5,0 ms & 6,0 ms & 6,8 ms \\
+A02 \code{list_catalog}, 20 mục & 4,9 ms & 5,9 ms & 5,9 ms \\
+A02 tìm không dấu kèm chuyên mục & 4,8 ms & 6,1 ms & 6,4 ms \\
+A03 \code{get_item} & 4,7 ms & 5,7 ms & 5,9 ms \\
+A14 \code{article-cover} (Edge Function, Storage) & 25,6 ms & 34,5 ms & 36,6 ms \\
+A19 xem trước video (Edge Function, YouTube) & 98,4 ms & 122,6 ms & 136,6 ms \\
+A13 \code{track-stream} (Edge Function, Jamendo) & 476,6 ms & 871,3 ms & 1602,2 ms \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các RPC đọc trả về dưới 7~ms, nên trên mạng thật độ trễ chủ yếu nằm ở đường truyền. A13 chậm nhất và dao động nhiều nhất vì mỗi lần phát đều xin URL mới từ Jamendo. Đây là lý do màn Đang phát hiện trạng thái đang tải trước khi nhạc bắt đầu.
 
 \subsection{Thử tính khả dụng}
 \label{sec:ux-test}
-Tổ chức buổi thử có người điều phối trên máy ảo cùng sinh viên và người đóng vai biên tập. Giao ba tác vụ cho sinh viên gồm tìm bản tin theo chuyên mục rồi đọc hạn, lưu một mục khi chưa đăng nhập và mở lại trong Thư viện, chuyển từ bài hát sang video rồi tiếp tục nghe. Giao người biên tập thêm một liên kết và đăng/gỡ một bản tin. Người điều phối quan sát trước khi can thiệp, ghi hoàn thành hay bỏ dở, số lần cần nhắc, nơi chần chừ, thao tác nhầm, thời gian và nhận xét. Sau buổi thử, ưu tiên sửa lỗi chặn hoàn thành và lỗi làm hiểu sai trạng thái trước. Chạy lại tác vụ đã sửa và đối chiếu với tiêu chí UC.\citep{co3043ch2}
+Kế hoạch thử dùng phiếu \route{docs/acceptance/usability.md}. Buổi thử có một người điều phối, ít nhất 5 sinh viên chưa dùng ứng dụng và 1 người đóng vai biên tập, trên máy ảo đã nạp dữ liệu seed. Sinh viên làm ba tác vụ. SV1 là tìm thông báo học bổng và đọc hạn nộp. SV2 là lưu một video khi chưa đăng nhập rồi mở lại trong Thư viện. SV3 là đang nghe nhạc thì xem video, sau đó nghe tiếp. Người biên tập làm hai tác vụ. BT1 là thêm một video bằng liên kết. BT2 là đăng rồi gỡ một bản tin. Người điều phối quan sát trước khi can thiệp và chỉ nhắc khi người thử bị kẹt quá một phút. Với mỗi tác vụ, người điều phối ghi kết quả (tự hoàn thành, hoàn thành có nhắc hoặc bỏ dở), thời gian, số lần nhắc, chỗ chần chừ và câu nói đáng chú ý. Tiêu chí đạt lấy từ Bảng~\ref{tab:chi-so}: ít nhất 80\% sinh viên hoàn thành từng tác vụ với tối đa một lần nhắc, và người biên tập đăng một bản tin dưới 3 phút mà không cần nhắc. Sau buổi thử, nhóm ưu tiên sửa lỗi chặn hoàn thành và lỗi làm hiểu sai trạng thái, rồi chạy lại đúng tác vụ đó.\citep{co3043ch2}
 
-Nghiệm thu khi các ca chức năng bắt buộc và các ca quyền đọc/ghi đạt trên build ghi nhận. Hồ sơ kèm phiên bản build, ảnh hoặc video emulator và kết quả API đã che token. Ghi riêng lỗi có thể tái tạo ở nguồn, bước thực hiện và kết quả quan sát để phân biệt với lỗi ứng dụng.
+\textbf{Kết quả.} Đến ngày nộp báo cáo, nhóm chưa tổ chức buổi thử. Ứng dụng hoàn thành ngày 10/12/2026 và nghiệm thu chức năng diễn ra ngày 11/12/2026. Thời gian còn lại không đủ để mời người tham gia và chạy buổi thử. Vì vậy báo cáo chưa có số người tham gia, tỉ lệ hoàn thành hay chỗ chần chừ, và hai yếu tố đánh giá cuối ở Bảng~\ref{tab:chi-so} chưa có số liệu. Các ca TC09, TC10, TC17 kiểm một phần các tác vụ trên ở mức chức năng, nhưng không thay được quan sát người dùng thật.
+
+\subsection{Những gì chưa kiểm}
+\label{sec:test-gaps}
+Nhóm ghi rõ các phần chưa kiểm và lý do để người đọc biết giới hạn của kết quả trên.
+\begin{itemize}
+\item \textbf{Thử tính khả dụng với người dùng.} Chưa tổ chức (Mục~\ref{sec:ux-test}).
+\item \textbf{Thiết bị Android thật.} Mọi ca chạy trên một AVD. Một số hãng điện thoại có chế độ tiết kiệm pin riêng, có thể dừng phát nền theo cách máy ảo không tái hiện được.
+\item \textbf{Supabase trên mây.} Mọi kiểm thử chạy trên Supabase cục bộ. Các lệnh \code{supabase link}, \code{db push}, \code{secrets set} và \code{functions deploy} ở Phụ lục~\ref{app:setup} là lệnh chuẩn của Supabase CLI, nhóm chưa chạy trên một dự án thật.
+\item \textbf{Bản release.} Nhóm chỉ kiểm bản debug development build, bản này tải mã JavaScript từ Metro. Vì vậy nhóm chưa đo thời gian khởi động, bộ nhớ và mức dùng pin, vì số đo trên bản debug không phản ánh bản phát hành.
+\item \textbf{Nhánh lỗi của nhà cung cấp.} Edge Functions chỉ được kiểm qua HTTP với YouTube và Jamendo thật, chưa có unit test Deno riêng. Nhánh nhà cung cấp bận (503, \code{provider_busy}) chưa được giả lập.
+\item \textbf{Làm mới metadata YouTube trước 30 ngày.} Chức năng chưa được hiện thực (Mục~\ref{sec:provider-terms}) nên chưa có ca kiểm thử.
+\item \textbf{Phát chồng khi video bắt đầu lúc nhạc đang tải.} Đây là lỗi đã biết ở Mục~\ref{sec:test-bugs}, chưa có ca kiểm thử tái hiện ổn định.
+\item \textbf{Giới hạn gửi thư.} TC08 chỉ gửi sáu thư. Nhóm chưa thử gửi số lượng lớn và chưa dùng dịch vụ thư giao dịch có tên miền riêng.
+\item \textbf{Kiểm thử thành phần giao diện.} Chưa có test tự động cho component React Native. Giao diện được kiểm bằng tay qua TC01--TC18.
+\end{itemize}

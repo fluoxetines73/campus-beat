@@ -1,3 +1,70 @@
 \section{Kết luận}
 \label{sec:conclusion}
-CampusBeat tập trung vào tác vụ xem, nghe, đọc và lưu nội dung đã được tuyển chọn. Thiết kế đặc tả ranh giới công khai, tài khoản và quản trị ở cả giao diện lẫn API. Hai tích hợp cần được xác nhận sớm trên máy ảo là nhúng YouTube có nhận diện ứng dụng chính xác và phát nhạc nền qua điều khiển media của Android.
+CampusBeat gom video, nhạc và bản tin dành cho sinh viên Bách khoa vào một ứng dụng Android. Khách xem, nghe và đọc nội dung mà không cần tài khoản. Người dùng lưu nội dung vào Thư viện cá nhân. Quản trị viên đăng và gỡ nội dung ngay trong ứng dụng. Chương này đối chiếu kết quả với mục tiêu ở Chương~1, nêu giới hạn và hướng phát triển.
+
+\subsection{Kết quả theo mục tiêu}
+\label{sec:results}
+Bảng~\ref{tab:ket-qua} đối chiếu năm mục tiêu ở Bảng~\ref{tab:muc-tieu} với kết quả nghiệm thu. Bốn mục tiêu đạt đầy đủ. Mục tiêu M4 đạt một phần vì ứng dụng chưa tự làm mới metadata YouTube.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả theo mục tiêu}
+\label{tab:ket-qua}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.6cm}YL{1.5cm}@{}}
+\toprule
+\textbf{Mục tiêu} & \textbf{Kết quả và bằng chứng} & \textbf{Mức độ} \\
+\midrule
+M1 · Khách dùng được nội dung ba mảng & TC01--TC07 đạt. Video phát nhúng có hình và tiếng. Nhạc phát nền hơn 3 phút, tự chuyển bài khi khóa máy và nhường cho video. Bản tin hiển thị toàn văn có dấu. & Đạt \\
+M2 · Tài khoản OTP và Thư viện cá nhân & TC08 đạt với hộp thư thật. TC09--TC11 đạt: khách lưu rồi đăng nhập về đúng mục, lưu lặp chỉ còn một dòng, U2 không thấy dữ liệu của U1. pgTAP kiểm quyền Thư viện. & Đạt \\
+M3 · Quản trị nội dung, máy chủ kiểm tra quyền & TC12--TC15 và TC18 đạt. Khách nhận 401, tài khoản thường nhận 403 với mọi API quản trị. Phiên cũ mất quyền ngay khi bị thu hồi. Hai lần sửa chồng nhau báo xung đột. & Đạt \\
+M4 · Bảo vệ dữ liệu và tuân thủ nhà cung cấp & RLS bật trên mọi bảng nghiệp vụ, ứng dụng chỉ gọi RPC. Khóa YouTube và Jamendo chỉ nằm ở Edge Functions. Video phát bằng trình phát chính thức, màn Đang phát ghi nguồn và giấy phép. Chưa có tác vụ làm mới metadata YouTube trước 30 ngày (Mục~\ref{sec:provider-terms}). & Một phần \\
+M5 · Chạy ổn định trên máy ảo, hỗ trợ tiếp cận & TC16 và TC17 đạt trên AVD Android 17. Lỗi mạng và lỗi nguồn có nút Thử lại. TalkBack đọc được nhãn và vai trò, chữ phóng to 130\% không bị cắt, vùng chạm từ 48~dp. & Đạt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:ket-qua-chi-so} đối chiếu các yếu tố đánh giá ở Bảng~\ref{tab:chi-so}. Hai yếu tố về thử tính khả dụng chưa có số liệu vì nhóm chưa tổ chức buổi thử (Mục~\ref{sec:ux-test}).
+
+\begin{table}[H]
+\centering
+\caption{Kết quả theo yếu tố đánh giá}
+\label{tab:ket-qua-chi-so}
+\small
+\begin{tabularx}{\linewidth}{@{}L{4.6cm}L{4.4cm}Y@{}}
+\toprule
+\textbf{Yếu tố đánh giá} & \textbf{Mục tiêu} & \textbf{Kết quả} \\
+\midrule
+Số ca kiểm thử chức năng đạt & 18/18 ca trên máy ảo Android & 18/18 ca đạt \\
+Thời gian phát nhạc nền liên tục & Hơn 3 phút khi bấm Home hoặc khóa máy & Hơn 3 phút, tự chuyển bài khi khóa máy \\
+Sinh viên hoàn thành ba tác vụ & Ít nhất 80\% người tham gia, nhắc tối đa một lần & Chưa đo \\
+Thời gian người biên tập đăng một bản tin & Dưới 3 phút, không cần nhắc & Chưa đo \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ngoài 18 ca thủ công, mã nguồn có 21 unit test cho quy tắc hàng đợi nhạc, 64 test pgTAP cho quyền và tìm kiếm, cùng 76 kiểm tra API. Tất cả đều đạt và chạy lại được bằng các lệnh ở Phụ lục~\ref{app:setup}.
+
+\subsection{Giới hạn}
+\label{sec:limits}
+\begin{itemize}
+\item Ứng dụng chỉ chạy trên Android và cần kết nối mạng để tra cứu, xem và nghe nội dung.
+\item Khả năng phát phụ thuộc nhà cung cấp. Chủ video có thể tắt quyền nhúng, Jamendo có thể ngừng cung cấp luồng nhạc của một bài.
+\item Nhóm mới chạy Supabase cục bộ, chưa triển khai lên một dự án Supabase trên mây. Mọi kiểm thử dùng bản debug trên một AVD, chưa thử trên điện thoại thật.
+\item Thư OTP gửi qua Gmail cá nhân có thể bị xếp vào Thư rác. Bản phát hành cần dịch vụ thư giao dịch có tên miền riêng.
+\item Ứng dụng chưa tự làm mới metadata YouTube trước 30 ngày theo chính sách của YouTube.
+\item Còn lỗi đã biết: nhạc có thể phát chồng lên video nếu video bắt đầu khi bài nhạc còn đang tải (Mục~\ref{sec:test-bugs}).
+\item Nhóm chưa thử tính khả dụng với người dùng thật.
+\end{itemize}
+
+\subsection{Hướng phát triển}
+\label{sec:future}
+Các hướng dưới đây lấy từ danh sách ngoài phạm vi ở Mục~\ref{sec:scope} và từ những giới hạn trên.
+\begin{enumerate}
+\item \textbf{Hỗ trợ iOS.} React Native và Expo dùng chung phần lớn mã. Phần cần làm thêm là cấu hình phát nền, kiểm thử YouTube nhúng trên WKWebView và phát hành qua TestFlight.
+\item \textbf{Danh sách phát tự tạo.} Người dùng tạo, đặt tên và sắp xếp danh sách bài hát riêng, thay cho cách phát lần lượt các bài đã lưu trong Thư viện.
+\item \textbf{Dùng ngoại tuyến.} Lưu bản tin để đọc khi mất mạng. Với nhạc Jamendo, chỉ tải về khi giấy phép của bài cho phép.
+\item \textbf{Đăng nhập một lần qua Google.} Thêm nhà cung cấp OAuth của Supabase Auth để sinh viên đăng nhập bằng tài khoản Google.
+\item \textbf{Khôi phục mật khẩu.} Gửi mã OTP đặt lại mật khẩu qua email, dùng lại màn nhập mã S09.
+\item \textbf{Hoàn thiện trước khi phát hành.} Thêm tác vụ định kỳ làm mới metadata YouTube. Sửa lỗi phát chồng bằng cách kiểm tra cờ \code{videoHolding} trước khi phát. Triển khai Supabase trên mây với dịch vụ thư giao dịch. Tổ chức buổi thử tính khả dụng theo Mục~\ref{sec:ux-test}.
+\end{enumerate}
