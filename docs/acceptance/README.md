@@ -1,6 +1,6 @@
 # Biên bản nghiệm thu CampusBeat
 
-Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và nghiệm thu](../report/chapters/c9_testing/testing.tex). Kết quả: **18/18 ca kiểm thử đạt**, ứng dụng đáp ứng **11/11 ca sử dụng**. TC08 đạt với hộp thư thật. Buổi [thử tính khả dụng](#phần-chưa-tự-động-hóa-được) với người dùng chưa thực hiện.
+Ngày chạy: 11/12/2026. Kịch bản theo [Chương 7 Kiểm thử và đánh giá](../report/chapters/c9_testing/testing.tex). Kết quả: **18/18 ca kiểm thử đạt**, ứng dụng đáp ứng **11/11 ca sử dụng**. TC08 đạt với hộp thư thật. Buổi [thử tính khả dụng](#phần-chưa-tự-động-hóa-được) với người dùng chưa thực hiện.
 
 ## Môi trường
 
@@ -26,8 +26,9 @@ Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và
 
 1. Chạy Supabase và Edge Functions theo [README](../../README.md#1-chạy-supabase).
 2. Phần API: `bash supabase/tests/acceptance/api.sh`, sau đó `db reset`. Kết quả lần chạy này: [api-result.txt](api-result.txt), 76/76 kiểm tra đạt. Script không in token.
-3. Phần quyền ở cơ sở dữ liệu: `npx --yes supabase@3.4.0 test db`, 53 test pgTAP đạt.
-4. Phần giao diện: làm theo cột “Cách kiểm tra” trên máy ảo. Ảnh chụp nằm trong [`screens/`](screens/).
+3. Phần quyền ở cơ sở dữ liệu: `npx --yes supabase@3.4.0 test db`, 53 test pgTAP đạt khi nghiệm thu. Ngày 12/12/2026 nhóm thêm 11 test cho chuẩn hóa tìm kiếm và kích thước trang (`search.test.sql`), nâng tổng số lên 64.
+4. Phần quy tắc hàng đợi nhạc: `npm test` trong `mobile/`, 21 unit test Jest.
+5. Phần giao diện: làm theo cột “Cách kiểm tra” trên máy ảo. Ảnh chụp nằm trong [`screens/`](screens/).
 
 ## Kết quả từng ca
 
@@ -92,5 +93,5 @@ Hai thư gửi dồn trong vài phút bị bộ lọc của hộp thư trường
 
 ## Phần chưa tự động hóa được
 
-1. **TC17 với TalkBack:** sự kiện chạm gửi qua adb đi thẳng vào app, không qua chế độ khám phá bằng chạm, nên không lái TalkBack tự động được. Nhóm đã kiểm tra thủ công bằng TalkBack trên S05, S06, S09 và S10.
-2. **Thử tính khả dụng:** buổi thử có người điều phối với sinh viên và người biên tập theo [mục thử tính khả dụng](../report/chapters/c9_testing/testing.tex) cần nhóm tổ chức.
+1. **TC17 với TalkBack:** sự kiện chạm gửi qua adb đi thẳng vào app, không qua chế độ khám phá bằng chạm, nên không lái TalkBack tự động được. Võ Quốc Phong đã kiểm tra thủ công bằng TalkBack trên S05, S06, S09 và S10 theo [phiếu kiểm tra TalkBack](talkback.md).
+2. **Thử tính khả dụng:** buổi thử có người điều phối với sinh viên và người biên tập theo [mục thử tính khả dụng](../report/chapters/c9_testing/testing.tex) cần nhóm tổ chức, dùng [phiếu thử tính khả dụng](usability.md). Chưa thực hiện tại thời điểm nộp báo cáo.

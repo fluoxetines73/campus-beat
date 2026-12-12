@@ -7,12 +7,18 @@
 // - Khi video bắt đầu phát, nhạc tạm dừng và chỉ phát tiếp khi người dùng yêu cầu (TC07).
 
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from 'expo-audio';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import {
+  createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type PropsWithChildren,
+} from 'react';
 
-import { ApiError, callFunction, isApiError } from '../lib/api';
+import { ApiError, callFunction } from '../lib/api';
 import type { Card } from '../lib/database.types';
+import {
+  buildQueue, dropUpcoming, isPastEnd, loadErrorNotice, previousAction, shouldSkip, skipNotice, toggleAction,
+  type QueuePhase,
+} from '../lib/queue';
 
-export type PlayerPhase = 'idle' | 'loading' | 'ready' | 'ended' | 'error';
+export type PlayerPhase = QueuePhase;
 
 type PlayerState = {
   queue: Card[];
@@ -54,8 +60,11 @@ const initialState: PlayerState = {
 export function PlayerProvider({ children }: PropsWithChildren) {
   const player = useMemo(() => createAudioPlayer(null, { updateInterval: 500 }), []);
   const [state, setState] = useState<PlayerState>(initialState);
+  // Trình xử lý sự kiện và listener của trình phát đọc trạng thái mới nhất qua ref.
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useLayoutEffect(() => {
+    stateRef.current = state;
+  }, [state]);
   // Mỗi lần chuyển bài tăng token để bỏ qua kết quả A13 của lần chuyển cũ.
   const tokenRef = useRef(0);
   // Android 12+ cấm khởi động foreground service từ nền. Bật điều khiển màn khóa một lần khi
@@ -75,66 +84,67 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     };
   }, [player]);
 
-  const load = useCallback(async (queue: Card[], index: number, auto: boolean, skipped = 0): Promise<void> => {
+  const load = useCallback(async (queue: Card[], startIndex: number, startAuto: boolean): Promise<void> => {
     const token = ++tokenRef.current;
-    if (index < 0 || index >= queue.length) {
-      player.pause();
-      setState((previous) => ({
-        ...previous,
-        queue,
-        index: Math.min(index, queue.length - 1),
-        phase: 'ended',
-        notice: skipped > 0 ? 'Đã bỏ qua bài không còn khả dụng. Hết danh sách phát.' : null,
-      }));
-      return;
-    }
-
-    const track = queue[index];
-    player.pause();
-    setState((previous) => ({ ...previous, queue, index, phase: 'loading', notice: null, yieldedToVideo: false }));
-
-    try {
-      const stream = await callFunction<{ audio_url: string; duration_s: number }>('track-stream', {
-        method: 'GET',
-        query: { item_id: track.id },
-      });
-      if (token !== tokenRef.current) return;
-
-      player.replace({ uri: stream.audio_url });
-      const metadata = {
-        title: track.title,
-        artist: track.creator ?? 'Jamendo',
-        albumTitle: 'Jamendo',
-        artworkUrl: track.artwork_url ?? undefined,
-      };
-      if (lockScreenActive.current) {
-        player.updateLockScreenMetadata(metadata);
-      } else {
-        player.setActiveForLockScreen(true, metadata, { showSeekBackward: false, showSeekForward: false });
-        lockScreenActive.current = true;
-      }
-      player.play();
-      setState((previous) => ({
-        ...previous,
-        phase: 'ready',
-        notice: skipped > 0 ? 'Đã bỏ qua bài không còn khả dụng.' : null,
-      }));
-    } catch (error) {
-      if (token !== tokenRef.current) return;
-      // Bài đã bị gỡ: bỏ qua và phát bài kế tiếp (TC05).
-      if (isApiError(error, 'not_found') || (auto && isApiError(error, 'source_unavailable'))) {
-        await load(queue, index + 1, true, skipped + 1);
+    let index = startIndex;
+    let auto = startAuto;
+    let skipped = 0;
+    // Bài đã bị gỡ (hoặc mất nguồn khi tự chuyển bài) bị bỏ qua, vòng lặp thử bài kế tiếp (TC05, TC16).
+    for (;;) {
+      if (isPastEnd(queue, index)) {
+        player.pause();
+        const endIndex = index;
+        const notice = skipNotice(skipped, true);
+        setState((previous) => ({
+          ...previous,
+          queue,
+          index: Math.min(endIndex, queue.length - 1),
+          phase: 'ended',
+          notice,
+        }));
         return;
       }
-      setState((previous) => ({
-        ...previous,
-        phase: 'error',
-        notice: isApiError(error, 'source_unavailable')
-          ? 'Nguồn Jamendo của bài này hiện không khả dụng.'
-          : error instanceof ApiError && error.kind === 'provider_busy'
-            ? 'Jamendo đang bận. Thử lại sau ít phút.'
-            : 'Không tải được bài hát. Kiểm tra mạng rồi thử lại.',
-      }));
+
+      const track = queue[index];
+      const trackIndex = index;
+      player.pause();
+      setState((previous) => ({ ...previous, queue, index: trackIndex, phase: 'loading', notice: null, yieldedToVideo: false }));
+
+      try {
+        const stream = await callFunction<{ audio_url: string; duration_s: number }>('track-stream', {
+          method: 'GET',
+          query: { item_id: track.id },
+        });
+        if (token !== tokenRef.current) return;
+
+        player.replace({ uri: stream.audio_url });
+        const metadata = {
+          title: track.title,
+          artist: track.creator ?? 'Jamendo',
+          albumTitle: 'Jamendo',
+          artworkUrl: track.artwork_url ?? undefined,
+        };
+        if (lockScreenActive.current) {
+          player.updateLockScreenMetadata(metadata);
+        } else {
+          player.setActiveForLockScreen(true, metadata, { showSeekBackward: false, showSeekForward: false });
+          lockScreenActive.current = true;
+        }
+        player.play();
+        const notice = skipNotice(skipped, false);
+        setState((previous) => ({ ...previous, phase: 'ready', notice }));
+        return;
+      } catch (error) {
+        if (token !== tokenRef.current) return;
+        const kind = error instanceof ApiError ? error.kind : null;
+        if (!shouldSkip(kind, auto)) {
+          setState((previous) => ({ ...previous, phase: 'error', notice: loadErrorNotice(kind) }));
+          return;
+        }
+        index += 1;
+        auto = true;
+        skipped += 1;
+      }
     }
   }, [player]);
 
@@ -154,18 +164,17 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     player,
     current: state.index >= 0 ? state.queue[state.index] ?? null : null,
     playQueue: (tracks, startIndex) => {
-      const queue = tracks.filter((track) => track.kind === 'track');
-      const start = queue.findIndex((track) => track.id === tracks[startIndex]?.id);
-      void load(queue, Math.max(start, 0), false);
+      const { queue, start } = buildQueue(tracks, startIndex);
+      void load(queue, start, false);
     },
     toggle: () => {
       const { phase, queue, index, videoHolding } = stateRef.current;
-      if (videoHolding) return;
-      if (phase === 'error' || phase === 'ended') {
-        void load(queue, phase === 'ended' ? 0 : index, false);
-      } else if (player.playing) {
+      const action = toggleAction(phase, index, player.playing, videoHolding);
+      if (action.type === 'load') {
+        void load(queue, action.index, false);
+      } else if (action.type === 'pause') {
         player.pause();
-      } else {
+      } else if (action.type === 'play') {
         player.play();
         setState((previous) => ({ ...previous, yieldedToVideo: false }));
       }
@@ -178,7 +187,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     previous: () => {
       const { queue, index, videoHolding } = stateRef.current;
       if (videoHolding) return;
-      if (player.currentTime > 3 || index <= 0) {
+      if (previousAction(player.currentTime, index) === 'restart') {
         void player.seekTo(0);
       } else {
         void load(queue, index - 1, false);
@@ -210,10 +219,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
       setState(initialState);
     },
     dropItem: (itemId) => {
-      setState((previous) => {
-        const queue = previous.queue.filter((track, position) => position <= previous.index || track.id !== itemId);
-        return { ...previous, queue };
-      });
+      setState((previous) => ({ ...previous, queue: dropUpcoming(previous.queue, previous.index, itemId) }));
     },
   }), [state, player, load]);
 

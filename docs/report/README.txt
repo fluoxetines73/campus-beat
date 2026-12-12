@@ -1,7 +1,7 @@
 CampusBeat — Đặc tả yêu cầu và thiết kế (CO3043)
 
 Bản hiện hành mô tả ứng dụng Android dùng React Native, TypeScript,
-Expo và Supabase. Các ca nghiệm thu trong báo cáo là ca dự kiến.
+Expo và Supabase. Chương 7 ghi kết quả nghiệm thu ngày 11/12/2026.
 
 Tệp chính: report.tex.
 Bản PDF hiện hành: report.pdf.

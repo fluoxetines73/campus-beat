@@ -380,7 +380,8 @@ Dữ liệu mẫu có 5 video YouTube cho phép nhúng, 6 bài Jamendo giấy ph
 | --- | --- | --- |
 | `npm run typecheck` | `mobile/` | Kiểu TypeScript |
 | `npm run lint` | `mobile/` | Quy tắc ESLint của Expo |
-| `npx --yes supabase@3.4.0 test db` | Thư mục gốc | 53 test pgTAP về quyền khách, người dùng, quản trị viên |
+| `npm test` | `mobile/` | 21 unit test Jest cho quy tắc hàng đợi nhạc (`src/lib/queue.ts`) |
+| `npx --yes supabase@3.4.0 test db` | Thư mục gốc | 64 test pgTAP về quyền khách, người dùng, quản trị viên, chuẩn hóa tìm kiếm và kích thước trang |
 | `bash supabase/tests/acceptance/api.sh` | Thư mục gốc | 76 kiểm tra API cho các ca nghiệm thu, gọi YouTube và Jamendo thật |
 
 Script API cần Supabase và Edge Functions đang chạy, cùng `curl` và `jq`. Trên Windows, chạy script trong **Git Bash** và cài `jq` bằng `winget install jqlang.jq`. Script ghi dữ liệu thử nên chạy `db reset` trước và sau khi chạy.

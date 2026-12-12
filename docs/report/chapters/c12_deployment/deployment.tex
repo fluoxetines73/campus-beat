@@ -6,7 +6,7 @@ Chương này nêu công nghệ và phiên bản, cấu trúc mã nguồn, cách
 \label{sec:deploy-versions}
 Bảng~\ref{tab:versions} nêu phiên bản thực tế của các thành phần chính. Phiên bản thư viện lấy từ \route{mobile/package-lock.json}. Phiên bản Supabase CLI lấy từ các lệnh trong \route{README.md}, phiên bản Deno lấy từ \route{supabase/config.jsonc}.
 
-\begin{longtable}{@{}L{4.4cm}L{3.6cm}L{\dimexpr\linewidth-4.4cm-3.6cm-4\tabcolsep\relax}@{}}
+\begin{longtable}{@{}L{4.75cm}L{3.6cm}L{\dimexpr\linewidth-4.75cm-3.6cm-4\tabcolsep\relax}@{}}
 \caption{Công nghệ và phiên bản}\label{tab:versions}\\
 \toprule
 \textbf{Thành phần} & \textbf{Phiên bản} & \textbf{Vai trò} \\
@@ -139,7 +139,7 @@ YouTube yêu cầu trang nhúng có Referer và origin hợp lệ. Thiếu nhậ
 
 \route{components/youtube-player.tsx} tạo trang HTML trong mã và nạp vào WebView với \code{baseUrl} là \code{EMBED_ORIGIN}, có giá trị \code{https://dev.campusbeat.mobile} theo application ID của ứng dụng. Trang đặt thẻ \code{meta referrer} là \code{strict-origin-when-cross-origin} và truyền cùng địa chỉ đó cho \code{origin} và \code{widget_referrer} của player, nên Referer và origin khớp với trang nhúng. Sự kiện \code{onError} của IFrame được gửi về ứng dụng qua \code{postMessage}. Hàm \code{classifyYouTubeError} phân loại mã lỗi, và S03 hiển thị thông báo theo Bảng~\ref{tab:yt-errors}. Trừ lỗi nhận diện, thông báo có kèm mã lỗi. Ca kiểm thử liên quan: TC04.
 
-\begin{longtable}{@{}L{2.6cm}L{2.6cm}L{\dimexpr\linewidth-2.6cm-2.6cm-4\tabcolsep\relax}@{}}
+\begin{longtable}{@{}L{2.6cm}L{3.1cm}L{\dimexpr\linewidth-2.6cm-3.1cm-4\tabcolsep\relax}@{}}
 \caption{Ánh xạ lỗi của trình phát YouTube}\label{tab:yt-errors}\\
 \toprule
 \textbf{Mã lỗi} & \textbf{Loại} & \textbf{Thông báo trên S03} \\
@@ -169,26 +169,24 @@ Bảng~\ref{tab:env} liệt kê biến môi trường và secrets. Báo cáo ch�
 \toprule
 \textbf{Tên} & \textbf{Nơi đặt} & \textbf{Mục đích} \\
 \midrule\endhead
-\code{EXPO_PUBLIC_SUPABASE_URL} & Ứng dụng (\route{mobile/.env.local}) & Địa chỉ dự án Supabase mà ứng dụng gọi tới. \\
-\code{EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY} & Ứng dụng (\route{mobile/.env.local}) & Publishable key gửi kèm yêu cầu tới Auth, Data API và Edge Functions. \\
-\code{YOUTUBE_API_KEY} & Edge Functions (secrets) & Gọi YouTube Data API khi xem trước và thêm video (A19, A20). \\
-\code{JAMENDO_CLIENT_ID} & Edge Functions (secrets) & Gọi Jamendo API khi xem trước, thêm bài và cấp URL phát (A13, A19, A20). \\
-\code{SUPABASE_URL} & Edge Functions (Supabase cấp sẵn) & Tạo client Supabase trong hàm. \\
-\code{SUPABASE_PUBLISHABLE_KEYS} hoặc \code{SUPABASE_ANON_KEY} & Edge Functions (Supabase cấp sẵn) & Gọi Auth và RPC với quyền khách hoặc quyền của người gọi. \\
-\code{SUPABASE_SECRET_KEYS} hoặc \code{SUPABASE_SERVICE_ROLE_KEY} & Edge Functions (Supabase cấp sẵn) & Chỉ dùng cho RPC nội bộ và Storage sau khi đã kiểm tra quyền. \\
-\code{SMTP_USER}, \code{SMTP_PASS}, \code{SUPABASE_AUTH_EMAIL_SMTP_ENABLED} & Supabase Auth (\route{.env} ở thư mục gốc) & Bật SMTP Gmail để gửi OTP tới hộp thư thật khi nghiệm thu TC08. \\
+\route{EXPO_PUBLIC_SUPABASE_URL} & Ứng dụng (\route{mobile/.env.local}) & Địa chỉ dự án Supabase mà ứng dụng gọi tới. \\
+\route{EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY} & Ứng dụng (\route{mobile/.env.local}) & Publishable key gửi kèm yêu cầu tới Auth, Data API và Edge Functions. \\
+\route{YOUTUBE_API_KEY} & Edge Functions (secrets) & Gọi YouTube Data API khi xem trước và thêm video (A19, A20). \\
+\route{JAMENDO_CLIENT_ID} & Edge Functions (secrets) & Gọi Jamendo API khi xem trước, thêm bài và cấp URL phát (A13, A19, A20). \\
+\route{SUPABASE_URL} & Edge Functions (Supabase cấp sẵn) & Tạo client Supabase trong hàm. \\
+\route{SUPABASE_PUBLISHABLE_KEYS} hoặc \route{SUPABASE_ANON_KEY} & Edge Functions (Supabase cấp sẵn) & Gọi Auth và RPC với quyền khách hoặc quyền của người gọi. \\
+\route{SUPABASE_SECRET_KEYS} hoặc \route{SUPABASE_SERVICE_ROLE_KEY} & Edge Functions (Supabase cấp sẵn) & Chỉ dùng cho RPC nội bộ và Storage sau khi đã kiểm tra quyền. \\
+\route{SMTP_USER}, \route{SMTP_PASS}, \route{SUPABASE_AUTH_EMAIL_SMTP_ENABLED} & Supabase Auth (\route{.env} ở thư mục gốc) & Bật SMTP Gmail để gửi OTP tới hộp thư thật khi nghiệm thu TC08. \\
 \bottomrule
 \end{longtable}
 
-Các bước dựng lại môi trường như sau. Lệnh \code{supabase} dưới đây chạy qua \code{npx --yes supabase@3.4.0}.
-\begin{enumerate}
-\item \textbf{Áp migration và seed.} Ở máy phát triển, \code{supabase start} dựng Supabase trong Docker. \code{supabase db reset} chạy lại ba migration và \route{supabase/seed.sql}. Với dự án Supabase trên mây, liên kết bằng \code{supabase link --project-ref <mã dự án>} rồi áp migration bằng \code{supabase db push}. Seed chỉ dùng cho môi trường thử.
-\item \textbf{Đặt secrets.} Ở máy phát triển, đặt \code{YOUTUBE_API_KEY} và \code{JAMENDO_CLIENT_ID} trong \route{supabase/functions/.env}. Với dự án trên mây, dùng \code{supabase secrets set --env-file supabase/functions/.env}. Khóa YouTube Data API cần giới hạn theo dịch vụ, và \code{client_id} Jamendo cần thuộc tài khoản dành cho ứng dụng.
-\item \textbf{Chạy hoặc triển khai Edge Functions.} Ở máy phát triển, chạy \code{supabase functions serve --env-file supabase/functions/.env}. Với dự án trên mây, dùng \code{supabase functions deploy}. Cả năm hàm \code{track-stream}, \code{article-cover}, \code{admin-cover}, \code{admin-preview-media} và \code{admin-add-media} đặt \code{verify_jwt} bằng \code{false} trong \route{supabase/config.jsonc}. Mỗi hàm tự kiểm tra tình trạng công khai hoặc tư cách admin (Mục~\ref{sec:api-admin}).
-\item \textbf{Cấu hình Auth và SMTP.} \route{supabase/config.jsonc} bật xác nhận email, đặt OTP 6 chữ số, thời hạn OTP 600 giây, khoảng chờ gửi lại 60 giây và mật khẩu tối thiểu 8 ký tự. Thư xác nhận dùng mẫu \route{supabase/templates/confirmation.html} với tiêu đề “Mã xác nhận CampusBeat”. Auth giới hạn 30 thư mỗi giờ và 30 lần xác minh OTP mỗi 5 phút cho mỗi địa chỉ IP. SMTP Gmail tắt mặc định. Đặt \code{SUPABASE_AUTH_EMAIL_SMTP_ENABLED} bằng \code{true} cùng \code{SMTP_USER} và \code{SMTP_PASS} để gửi thư thật, nếu không thư vào Mailpit cục bộ.\citep{supasmtp}
-\item \textbf{Cấp quyền admin.} Seed chèn dòng \code{private.admins} cho tài khoản thử \code{admin@campusbeat.test}. Với dự án thật, quản trị dự án chèn dòng này bằng SQL cho tài khoản đã xác nhận (Mục~\ref{sec:data-security}).
-\item \textbf{Build ứng dụng Android.} Trong \route{mobile/}, chạy \code{npm ci} rồi \code{npm run android}. Lệnh này gọi \code{expo run:android} để dựng Expo development build và cài lên AVD. Các lần sau chỉ cần \code{npm start}, tức \code{expo start --dev-client}.
-\end{enumerate}
+Lệnh dựng lại môi trường, chạy kiểm thử, build ứng dụng và triển khai lên Supabase trên mây nằm ở Phụ lục~\ref{app:setup}. Khi triển khai cần lưu ý các cấu hình sau.
+\begin{itemize}
+\item \textbf{Migration và seed.} Ba migration trong \route{supabase/migrations/} tạo lược đồ, quyền và RPC. \route{supabase/seed.sql} tạo tài khoản và nội dung mẫu, chỉ dùng cho môi trường thử.
+\item \textbf{Edge Functions.} Cả năm hàm \route{track-stream}, \route{article-cover}, \route{admin-cover}, \route{admin-preview-media} và \route{admin-add-media} đặt \code{verify_jwt} bằng \code{false} trong \route{supabase/config.jsonc}. Mỗi hàm tự kiểm tra tình trạng công khai hoặc tư cách admin (Mục~\ref{sec:api-admin}). Khóa YouTube Data API cần giới hạn theo dịch vụ, và \code{client_id} Jamendo cần thuộc tài khoản dành cho ứng dụng.
+\item \textbf{Auth và SMTP.} \route{supabase/config.jsonc} bật xác nhận email, đặt OTP 6 chữ số, thời hạn OTP 600 giây, khoảng chờ gửi lại 60 giây và mật khẩu tối thiểu 8 ký tự. Thư xác nhận dùng mẫu \route{supabase/templates/confirmation.html} với tiêu đề “Mã xác nhận CampusBeat”. Auth giới hạn 30 thư mỗi giờ và 30 lần xác minh OTP mỗi 5 phút cho mỗi địa chỉ IP. SMTP Gmail tắt mặc định. Đặt \route{SUPABASE_AUTH_EMAIL_SMTP_ENABLED} bằng \code{true} cùng \code{SMTP_USER} và \code{SMTP_PASS} để gửi thư thật, nếu không thư vào Mailpit cục bộ.\citep{supasmtp}
+\item \textbf{Quyền admin.} Seed chèn dòng \code{private.admins} cho tài khoản thử \route{admin@campusbeat.test}. Với dự án thật, quản trị dự án chèn dòng này bằng SQL cho tài khoản đã xác nhận (Mục~\ref{sec:data-security}).
+\end{itemize}
 
 \textbf{Điều kiện khi chạy}
 \begin{itemize}
