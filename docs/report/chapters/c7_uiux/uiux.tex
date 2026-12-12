@@ -6,7 +6,21 @@ Chương này trình bày quá trình thiết kế, hệ thống thiết kế, s
 \label{sec:ui-process}
 Nhóm dựng mockup các màn hình trên Figma trước khi lập trình\citep{campusfigma}. Thanh phát thu gọn tham khảo cách trình bày của SoundCloud\citep{soundcloud}.
 
-\DIEN{phương án thiết kế đã so trên Figma và lý do chọn}
+Bản đầu tiên trên Figma là UI v1 (Hình~\ref{fig:figma-v1}). Bản này dựng ba màn Khám phá cho Video, Nhạc và Tin, dùng nền sáng, ảnh chụp và mật độ vừa. Cuối khung thiết kế, nhóm ghi ba điều chỉnh so với đặc tả lúc đó và lý do của từng điều chỉnh:
+\begin{itemize}
+\item \textbf{Ba tab trên Khám phá.} Đặc tả đã có bộ lọc Video, Nhạc và Tin. Giao diện tách thành ba tab cố định để tìm từng loại nội dung nhanh hơn. Bốn mục điều hướng dưới giữ cấu trúc của đặc tả.
+\item \textbf{Nhạc đang phát xuyên màn hình.} Đặc tả có playlist và nút phát. Giao diện thêm thanh đang phát ở tab Nhạc và tab Tin để người dùng thấy bài hiện tại khi chuyển sang đọc tin. Màn phát đầy đủ được dựng ở bước tiếp theo.
+\item \textbf{Nội dung và luồng tiếp theo.} Ảnh, bài nhạc, tin và hạn trong khung là dữ liệu minh họa. Trình phát video trong ứng dụng và màn đọc toàn bài là các phần bổ sung nhóm đã thống nhất, được dựng sau khi duyệt ba màn này.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{graphics/ui/figma-ui-v1.png}
+\caption[UI v1 trên Figma: ba màn Khám phá]{UI v1 trên Figma: ba màn Khám phá và ghi chú điều chỉnh so với đặc tả. Nguồn: tệp Figma \emph{CampusBeat — Khám phá · UI v1} của nhóm.}
+\label{fig:figma-v1}
+\end{figure}
+
+Bộ mockup S01--S14 (Hình~\ref{fig:mockup}) được dựng sau UI v1, theo phạm vi ở Bảng~\ref{tab:pm-changes}. Bộ này có thanh phát thu gọn, màn Đang phát (S06), trình phát video trong ứng dụng và màn đọc bản tin. Trên S01, ba loại nội dung xếp thành ba nhóm trên Trang chủ. Thanh điều hướng dưới còn ba mục: Trang chủ, Thư viện và Tài khoản.
 
 \begin{figure}[H]
 \centering
