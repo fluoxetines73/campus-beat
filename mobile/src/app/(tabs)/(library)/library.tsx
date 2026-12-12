@@ -53,6 +53,7 @@ export default function LibraryScreen() {
           action={<Button label="Đăng nhập hoặc đăng ký" onPress={() => router.push('/auth/sign-in')} />}
         />
       )}
+      {userId && <Button label="Playlist của tôi" onPress={() => router.push('/playlists' as import('expo-router').Href)} />}
       {userId && (
         <CatalogList
           key={userId}
