@@ -1,3 +1,5 @@
+import { recordPlayback } from '../lib/history';
+import { useAuth } from './auth';
 // Trình phát nhạc Jamendo dùng chung cho toàn ứng dụng (S04, S06, thanh thu gọn).
 //
 // - Hàng đợi là ảnh chụp các bài đã tải lúc bấm phát. Bộ lọc mới hoặc trang tải sau
@@ -58,6 +60,8 @@ const initialState: PlayerState = {
 };
 
 export function PlayerProvider({ children }: PropsWithChildren) {
+  const { userId } = useAuth();
+  const lastRecorded = useRef('');
   const player = useMemo(() => createAudioPlayer(null, { updateInterval: 500 }), []);
   const [state, setState] = useState<PlayerState>(initialState);
   // Trình xử lý sự kiện và listener của trình phát đọc trạng thái mới nhất qua ref.
@@ -156,13 +160,20 @@ export function PlayerProvider({ children }: PropsWithChildren) {
   // Hết bài thì chuyển bài kế tiếp. Hết danh sách thì dừng.
   useEffect(() => {
     const subscription = player.addListener('playbackStatusUpdate', (status: AudioStatus) => {
+      const { queue, index, phase } = stateRef.current;
+      const item = queue[index];
+      const stamp = userId + ':' + tokenRef.current;
+      if (status.playing && phase === 'ready' && userId && item && lastRecorded.current !== stamp) {
+        lastRecorded.current = stamp;
+        recordPlayback(userId, item);
+      }
       if (status.didJustFinish) {
         const { queue, index } = stateRef.current;
         void load(queue, index + 1, true);
       }
     });
     return () => subscription.remove();
-  }, [player, load]);
+  }, [player, load, userId]);
 
   const releaseVideo = useCallback(() => {
     setState((previous) => (previous.videoHolding ? { ...previous, videoHolding: false } : previous));

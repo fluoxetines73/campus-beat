@@ -1,3 +1,5 @@
+import { recordPlayback } from '../../../../lib/history';
+import { useAuth } from '../../../../providers/auth';
 // S03 · Chi tiết video. Mục 404 dừng trước khi nạp IFrame. Rời màn hoặc xuống nền thì hủy player.
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -21,6 +23,7 @@ const errorMessages: Record<YouTubeErrorKind, string> = {
 
 export default function VideoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { userId } = useAuth();
   const item = useItem(id);
   const { yieldToVideo, releaseVideo } = usePlayer();
   const [active, setActive] = useState(true);
@@ -52,6 +55,7 @@ export default function VideoScreen() {
     setVideoState(state);
     if (state === 'playing') {
       setError(null);
+      if (userId && item.data) recordPlayback(userId, item.data);
       yieldToVideo();
     } else if (state === 'paused' || state === 'ended') {
       releaseVideo();
