@@ -26,8 +26,9 @@ Ngày chạy: 11/12/2026. Kịch bản theo [mục Kế hoạch kiểm thử và
 
 1. Chạy Supabase và Edge Functions theo [README](../../README.md#1-chạy-supabase).
 2. Phần API: `bash supabase/tests/acceptance/api.sh`, sau đó `db reset`. Kết quả lần chạy này: [api-result.txt](api-result.txt), 76/76 kiểm tra đạt. Script không in token.
-3. Phần quyền ở cơ sở dữ liệu: `npx --yes supabase@3.4.0 test db`, 53 test pgTAP đạt.
-4. Phần giao diện: làm theo cột “Cách kiểm tra” trên máy ảo. Ảnh chụp nằm trong [`screens/`](screens/).
+3. Phần quyền ở cơ sở dữ liệu: `npx --yes supabase@3.4.0 test db`, 53 test pgTAP đạt khi nghiệm thu. Ngày 12/12/2026 nhóm thêm 11 test cho chuẩn hóa tìm kiếm và kích thước trang (`search.test.sql`), nâng tổng số lên 64.
+4. Phần quy tắc hàng đợi nhạc: `npm test` trong `mobile/`, 21 unit test Jest.
+5. Phần giao diện: làm theo cột “Cách kiểm tra” trên máy ảo. Ảnh chụp nằm trong [`screens/`](screens/).
 
 ## Kết quả từng ca
 
