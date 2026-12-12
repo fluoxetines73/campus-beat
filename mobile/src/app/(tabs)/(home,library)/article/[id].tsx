@@ -1,11 +1,13 @@
 // S11 · Đọc bản tin: bìa, ngày, tiêu đề, toàn văn, đơn vị và nguồn nếu có.
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { storeArticle } from '../../../../lib/offline';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SaveButton } from '../../../../components/save-button';
 import { colors, spacing, StackScreen } from '../../../../components/screen';
-import { Artwork, ErrorState, Loading } from '../../../../components/ui';
+import { Artwork, Button, ErrorState, Loading } from '../../../../components/ui';
 import { isApiError } from '../../../../lib/api';
 import { useItem } from '../../../../lib/catalog';
 import { categoryLabels, formatDateTime } from '../../../../lib/format';
@@ -14,6 +16,8 @@ export default function ArticleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const item = useItem(id);
   const detail = item.data;
+  const client = useQueryClient();
+  const download = useMutation({ mutationFn: storeArticle, networkMode: 'always', onSuccess: () => client.invalidateQueries({ queryKey: ['downloads'] }) });
   const article = detail?.article;
 
   return (
@@ -33,6 +37,8 @@ export default function ArticleScreen() {
                 .filter(Boolean).join(' · ')}
             </Text>
             <Text accessibilityRole="header" style={styles.title}>{detail.title}</Text>
+            <Button label={download.isSuccess ? "Đã tải về máy" : "Tải để đọc ngoại tuyến"} busy={download.isPending} onPress={() => download.mutate(detail)} />
+            {download.isError && <Text>Tải xuống thất bại. Hãy thử lại.</Text>}
             <Text selectable style={styles.text}>{article.body}</Text>
             {article.organization && <Text style={styles.organization}>{article.organization}</Text>}
             {article.source_url && (

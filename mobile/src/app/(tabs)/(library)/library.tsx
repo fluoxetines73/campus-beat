@@ -45,6 +45,7 @@ export default function LibraryScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <Text accessibilityRole="header" style={styles.title}>Thư viện</Text>
+      <Button label="Bản tin ngoại tuyến" onPress={() => router.push('/offline' as import('expo-router').Href)} />
       {session === undefined && <Loading />}
       {session === null && (
         <EmptyState
