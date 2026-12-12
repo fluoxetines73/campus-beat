@@ -30,6 +30,11 @@ Ngày chạy: 11/12/2026. Kịch bản theo [Chương 7 Kiểm thử và đánh 
 4. Phần quy tắc hàng đợi nhạc: `npm test` trong `mobile/`, 21 unit test Jest.
 5. Phần giao diện: làm theo cột “Cách kiểm tra” trên máy ảo. Ảnh chụp nằm trong [`screens/`](screens/).
 
+**Chạy lại ngày 12/12/2026.** Sau khi tách quy tắc hàng đợi sang `mobile/src/lib/queue.ts`, nhóm chạy lại hai ca dùng trực tiếp hàng đợi trên cùng AVD. Cả hai đạt.
+
+- **TC05:** hết bài A, app bỏ qua B đã gỡ, phát C và báo “Đã bỏ qua bài không còn khả dụng.” Hết C thì phiên phát chuyển sang `STOPPED`. Ảnh: [Bỏ qua B](screens/tc05-rerun.jpg), [Hết danh sách](screens/tc05-end-rerun.jpg).
+- **TC07:** ở S03 sau 6 giây nhạc vẫn phát. Bấm phát video thì nhạc tạm dừng ở 43,5 giây và chỉ còn luồng âm thanh của video. Rời S03 thì không còn luồng nào phát. Bấm Phát tiếp thì nhạc chạy lại từ 43,5 giây. Ảnh: [Video phát](screens/tc07-video-rerun.jpg), [Sau khi rời](screens/tc07-after-rerun.jpg).
+
 ## Kết quả từng ca
 
 | Ca | Kết quả | Cách kiểm tra | Bằng chứng |
@@ -89,6 +94,7 @@ Hai thư gửi dồn trong vài phút bị bộ lọc của hộp thư trường
 - **TC04:** với ID video không tồn tại, IFrame YouTube trả mã 150 thay vì 100. App hiển thị đúng theo mã nhận được (“Chủ video không cho phép phát trong ứng dụng khác”).
 - **TC06:** trong một lượt khóa máy, logcat ghi lệnh tạm dừng từ `com.android.systemui` (`MediaSessionRecord:pause`) khi không có ai thao tác. App giữ đúng bài và trạng thái; bấm phát thì chạy tiếp. Lượt chạy chính phát liên tục hơn 3 phút.
 - **TC17:** đổi cỡ chữ hệ thống khi app đang mở làm Android tạo lại activity, app quay về Trang chủ.
+- **Quyền mạng cục bộ trên Android 17 (12/12/2026):** quyền `ACCESS_LOCAL_NETWORK` của app trên AVD ở trạng thái bị từ chối. App vẫn ra Internet được nhưng không kết nối được tới `10.0.2.2`, nên dev build báo *Failed to connect to /10.0.2.2:8081* hoặc Trang chủ đứng ở “Đang tải danh mục”. Cấp lại quyền bằng `adb shell pm grant dev.campusbeat.mobile android.permission.ACCESS_LOCAL_NETWORK` thì app chạy bình thường. Bản dùng Supabase trên mây không gọi địa chỉ mạng cục bộ nên không cần quyền này.
 - **TC12:** `adb input text` không gõ được tiếng Việt có dấu nên bản tin thử dùng chữ không dấu. Tiếng Việt có dấu đã kiểm tra qua dữ liệu seed và API (TC03).
 
 ## Phần chưa tự động hóa được

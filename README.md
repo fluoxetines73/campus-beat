@@ -216,6 +216,20 @@ campus-beat/
 | `supabase/functions/.env` | Trong thư mục `supabase/functions`, cạnh các thư mục hàm | `YOUTUBE_API_KEY`, `JAMENDO_CLIENT_ID` | Lệnh chạy Edge Functions báo `not found`. Thiếu khóa Jamendo thì không phát được nhạc; thiếu khóa YouTube thì quản trị viên không thêm được video |
 | `.env` | Thư mục gốc `campus-beat`, cạnh `README.md` | `SMTP_USER`, `SMTP_PASS`, `SUPABASE_AUTH_EMAIL_SMTP_ENABLED` | Không sao. Mã OTP vào hộp thư giả lập Mailpit tại `http://127.0.0.1:54324` |
 
+**Nếu nhận file zip** (ví dụ `campusbeat-env.zip`) có sẵn thư mục `mobile/` và `supabase/` bên trong: giải nén **thẳng vào thư mục gốc `campus-beat`**. Các file tự vào đúng chỗ, không cần đổi tên.
+
+```sh
+# macOS (Terminal, đang ở thư mục campus-beat)
+unzip ~/Downloads/campusbeat-env.zip -d .
+```
+
+```powershell
+# Windows (PowerShell, đang ở thư mục campus-beat)
+Expand-Archive "$HOME\Downloads\campusbeat-env.zip" -DestinationPath . -Force
+```
+
+Không giải nén bằng cách nhấp đúp trong Finder hay File Explorer: cách này tạo thêm một thư mục `campusbeat-env` và file sẽ nằm sai chỗ.
+
 **Nếu nhận file qua Zalo, Messenger, email...**, ứng dụng chat hay đổi tên file. Ví dụ `.env.local` thành `env.local`, `.env.txt` hoặc `env (1)`. Sau khi chép vào đúng thư mục, đổi lại tên **chính xác** như bảng trên, có dấu chấm ở đầu và không có đuôi `.txt`.
 
 - **macOS:** Finder ẩn file bắt đầu bằng dấu chấm. Nhấn `Cmd + Shift + .` để hiện. Đổi tên trong Terminal cho chắc, ví dụ `mv ~/Downloads/env.local mobile/.env.local`.
@@ -393,6 +407,7 @@ Các ca giao diện chạy theo [biên bản nghiệm thu](docs/acceptance/READM
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 | --- | --- | --- |
 | Trang chủ báo không kết nối được máy chủ | Supabase chưa chạy, hoặc `mobile/.env.local` sai tên hoặc sai chỗ | Chạy `supabase status`. Kiểm tra lại [Bước 3](#bước-3-đặt-các-file-env). Sau khi sửa `.env.local`, tắt Metro và chạy `npm start -- --clear`. |
+| Android 17: app báo *Failed to connect to /10.0.2.2:8081*, hoặc Trang chủ đứng mãi ở “Đang tải danh mục” | App bị từ chối quyền truy cập mạng cục bộ nên không gọi được Metro và Supabase trên máy tính | `adb shell pm grant dev.campusbeat.mobile android.permission.ACCESS_LOCAL_NETWORK`, rồi mở lại app. |
 | Ảnh bìa không hiện, nhạc không phát, quản trị báo lỗi kết nối | Edge Functions chưa chạy | Chạy lệnh ở [Bước 5](#bước-5-chạy-edge-functions) trong một terminal riêng. |
 | Lỗi `provider_not_configured` | Thiếu hoặc sai khóa trong `supabase/functions/.env` | Kiểm tra tên biến và giá trị, rồi tắt và chạy lại `functions serve`. |
 | `functions serve` báo `.env: not found` | `supabase/functions/.env` chưa có hoặc sai tên (ví dụ `env.txt`) | Đặt file đúng chỗ, đúng tên `.env`. |

@@ -25,7 +25,7 @@ Thử tính khả dụng & Phiếu \route{docs/acceptance/usability.md} & Ba tá
 \end{tabularx}
 \end{table}
 
-Nhóm chạy tầng API và kiểm thử thủ công ngày 11/12/2026. Hai tầng đầu chạy lại ngày 12/12/2026, sau khi nhóm tách quy tắc hàng đợi khỏi \code{PlayerProvider} sang \route{mobile/src/lib/queue.ts} để viết unit test. Cùng ngày nhóm thêm 11 test pgTAP cho hàm \code{private.normalize_text} và kích thước trang trong \route{supabase/tests/search.test.sql}. Việc tách mã giữ nguyên hành vi. \code{tsc}, ESLint và cả 21 unit test đều đạt sau khi tách. Lệnh chạy từng tầng nêu ở Phụ lục~\ref{app:setup}.
+Nhóm chạy tầng API và kiểm thử thủ công ngày 11/12/2026. Hai tầng đầu chạy lại ngày 12/12/2026, sau khi nhóm tách quy tắc hàng đợi khỏi \code{PlayerProvider} sang \route{mobile/src/lib/queue.ts} để viết unit test. Cùng ngày nhóm thêm 11 test pgTAP cho hàm \code{private.normalize_text} và kích thước trang trong \route{supabase/tests/search.test.sql}. Việc tách mã giữ nguyên hành vi. \code{tsc}, ESLint và cả 21 unit test đều đạt sau khi tách. Cùng ngày, nhóm chạy lại trên máy ảo hai ca dùng trực tiếp hàng đợi là TC05 và TC07. Cả hai đạt. Lệnh chạy từng tầng nêu ở Phụ lục~\ref{app:setup}.
 
 \subsection{Môi trường và dữ liệu}
 \label{sec:test-env}
