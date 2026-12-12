@@ -21,6 +21,13 @@ export function SaveButton({ itemId, kind, title = '', compact }: { itemId: stri
   const saved = !!userId && state.data?.saved === true;
   const busy = mutation.isPending || (!!userId && state.isPending);
 
+  if (userId && state.isError) {
+    const retry = () => void state.refetch();
+    return compact
+      ? <IconButton icon="refresh" label="Thử tải lại trạng thái lưu" onPress={retry} />
+      : <Button label="Thử tải lại trạng thái lưu" variant="outline" onPress={retry} />;
+  }
+
   const onPress = () => {
     if (session === undefined) return;
     if (!userId) {

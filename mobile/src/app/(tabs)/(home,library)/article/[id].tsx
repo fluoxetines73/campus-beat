@@ -17,7 +17,7 @@ export default function ArticleScreen() {
   const article = detail?.article;
 
   return (
-    <StackScreen title="Bản tin" right={detail && <SaveButton itemId={detail.id} kind="article" compact />}>
+    <StackScreen title="Bản tin" right={detail && <SaveButton itemId={detail.id} title={detail.title} kind="article" compact />}>
       {item.isPending && <Loading />}
       {item.isError && (
         isApiError(item.error, 'not_found')
@@ -47,7 +47,7 @@ export default function ArticleScreen() {
                 <MaterialIcons name="open-in-new" size={20} color={colors.accent} />
               </Pressable>
             )}
-            <SaveButton itemId={detail.id} kind="article" />
+            <SaveButton itemId={detail.id} title={detail.title} kind="article" />
           </View>
         </ScrollView>
       )}

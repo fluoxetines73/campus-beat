@@ -112,7 +112,7 @@ export default function VideoScreen() {
 
             <Text accessibilityRole="header" style={styles.title}>{detail.title}</Text>
             <Text style={styles.secondary}>{detail.creator} · YouTube</Text>
-            <SaveButton itemId={detail.id} kind="video" />
+            <SaveButton itemId={detail.id} title={detail.title} kind="video" />
           </View>
         </ScrollView>
       )}
