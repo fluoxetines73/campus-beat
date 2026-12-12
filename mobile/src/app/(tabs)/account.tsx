@@ -35,6 +35,7 @@ export default function AccountScreen() {
   const initials = (email ?? 'CB').slice(0, 2).toUpperCase();
   return (
     <Screen title="Tài khoản">
+      <Button label="Lịch sử nghe và xem" onPress={() => router.push('/history' as import('expo-router').Href)} />
       <View style={[styles.card, styles.profile]}>
         <View style={styles.avatar} accessible={false}><Text style={styles.avatarLabel}>{initials}</Text></View>
         <View style={styles.flex}>

@@ -5,6 +5,7 @@ import { createRoot } from 'test-renderer';
 import { callFunction } from '../src/lib/api';
 import { PlayerProvider, usePlayer } from '../src/providers/player';
 
+jest.mock('../src/providers/auth', () => ({ useAuth: () => ({ userId: null }) }));
 jest.mock('../src/lib/api', () => ({ callFunction: jest.fn() }));
 jest.mock('expo-audio', () => ({
   setAudioModeAsync: jest.fn(),
