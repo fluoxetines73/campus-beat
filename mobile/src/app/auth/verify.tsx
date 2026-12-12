@@ -2,7 +2,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing, StackScreen } from '../../components/screen';
 import { Button, Field } from '../../components/ui';
@@ -13,7 +13,7 @@ const RESEND_SECONDS = 60;
 const CODE_LENGTH = 6;
 
 export default function VerifyScreen() {
-  const { email = '' } = useLocalSearchParams<{ email: string }>();
+  const { email = '', sent } = useLocalSearchParams<{ email: string; sent?: string }>();
   const complete = useCompleteAuth();
   const cancel = useCancelAuth();
   const [code, setCode] = useState('');
@@ -21,13 +21,21 @@ export default function VerifyScreen() {
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
-  const [cooldown, setCooldown] = useState(RESEND_SECONDS);
+  const [deadline, setDeadline] = useState(() => sent === '0' ? 0 : Date.now() + RESEND_SECONDS * 1000);
+  const [now, setNow] = useState(Date.now);
+  const cooldown = Math.max(0, Math.ceil((deadline - now) / 1000));
 
+  const waiting = cooldown > 0;
   useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setTimeout(() => setCooldown((value) => value - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [cooldown]);
+    if (!waiting) return;
+    const update = () => setNow(Date.now());
+    const timer = setInterval(update, 1000);
+    const subscription = AppState.addEventListener('change', update);
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, [waiting]);
 
   const verify = async () => {
     // Giữ nguyên chuỗi, kể cả số 0 ở đầu.
@@ -51,7 +59,7 @@ export default function VerifyScreen() {
   };
 
   const resend = async () => {
-    if (!supabase || cooldown > 0) return;
+    if (!supabase || resending || cooldown > 0) return;
     setResending(true);
     setError(null);
     setInfo(null);
@@ -62,7 +70,9 @@ export default function VerifyScreen() {
       return;
     }
     setInfo('Đã gửi mã mới. Hãy kiểm tra hộp thư.');
-    setCooldown(RESEND_SECONDS);
+    const start = Date.now();
+    setNow(start);
+    setDeadline(start + RESEND_SECONDS * 1000);
   };
 
   return (

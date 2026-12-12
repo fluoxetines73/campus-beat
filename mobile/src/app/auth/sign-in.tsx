@@ -48,7 +48,7 @@ export default function SignInScreen() {
         return;
       }
       if (error.code === 'email_not_confirmed') {
-        router.push({ pathname: '/auth/verify', params: { email: trimmed } });
+        router.push({ pathname: '/auth/verify', params: { email: trimmed, sent: '0' } });
         return;
       }
       setErrors({ form: authErrorMessage(error) });
