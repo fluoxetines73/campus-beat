@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh CampusBeat YouTube metadata
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+EnvironmentFile=/etc/campusbeat/youtube.env
+ExecStart=/opt/campusbeat-youtube/venv/bin/python /opt/campusbeat-youtube/refresh.py
