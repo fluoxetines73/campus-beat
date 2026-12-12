@@ -62,6 +62,7 @@ export default function PlayerScreen() {
           </Text>
         )}
 
+        <Button label="Thêm vào playlist" onPress={() => router.push(('/playlists?trackId=' + encodeURIComponent(current.id)) as import('expo-router').Href)} />
         <SeekBar position={status.currentTime} duration={duration} onSeek={seekTo} disabled={phase !== 'ready' || videoHolding} />
 
         <View style={styles.controls}>
