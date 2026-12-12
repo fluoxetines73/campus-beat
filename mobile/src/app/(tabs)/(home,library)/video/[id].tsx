@@ -53,6 +53,8 @@ export default function VideoScreen() {
     if (state === 'playing') {
       setError(null);
       yieldToVideo();
+    } else if (state === 'paused' || state === 'ended') {
+      releaseVideo();
     }
   };
 

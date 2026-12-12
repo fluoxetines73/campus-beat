@@ -159,6 +159,10 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     return () => subscription.remove();
   }, [player, load]);
 
+  const releaseVideo = useCallback(() => {
+    setState((previous) => (previous.videoHolding ? { ...previous, videoHolding: false } : previous));
+  }, []);
+
   const value = useMemo<PlayerContextValue>(() => ({
     ...state,
     player,
@@ -203,9 +207,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
         yieldedToVideo: previous.yieldedToVideo || wasPlaying,
       }));
     },
-    releaseVideo: () => {
-      setState((previous) => (previous.videoHolding ? { ...previous, videoHolding: false } : previous));
-    },
+    releaseVideo,
     resumeAfterVideo: () => {
       if (stateRef.current.videoHolding) return;
       player.play();
@@ -221,7 +223,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     dropItem: (itemId) => {
       setState((previous) => ({ ...previous, queue: dropUpcoming(previous.queue, previous.index, itemId) }));
     },
-  }), [state, player, load]);
+  }), [state, player, load, releaseVideo]);
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
 }
