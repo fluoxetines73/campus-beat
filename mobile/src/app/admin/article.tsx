@@ -65,7 +65,7 @@ export default function ArticleEditorScreen() {
   const existing = useAdminItem(id);
 
   if (id && existing.isPending) return <StackScreen title="Sửa bản tin"><Loading /></StackScreen>;
-  if (id && existing.isError) {
+  if (id && existing.isError && !existing.data) {
     return (
       <StackScreen title="Sửa bản tin">
         <ErrorState error={existing.error} onRetry={() => void existing.refetch()} />
@@ -73,7 +73,7 @@ export default function ArticleEditorScreen() {
     );
   }
   // Biểu mẫu khởi tạo một lần từ dữ liệu đã tải; lần tải lại nền không ghi đè nội dung đang nhập.
-  return <ArticleEditor id={id} initial={existing.data} reload={async () => (await existing.refetch()).data} />;
+  return <ArticleEditor id={id} initial={existing.data} reload={async () => (await existing.refetch({ throwOnError: true })).data} />;
 }
 
 function ArticleEditor({ id, initial, reload }: {
@@ -188,9 +188,15 @@ function ArticleEditor({ id, initial, reload }: {
         {
           text: 'Tải lại',
           onPress: async () => {
-            const fresh = await reload();
-            if (fresh) fill(fresh);
-            setErrors({});
+            try {
+              const fresh = await reload();
+              if (fresh) {
+                fill(fresh);
+                setErrors({});
+              }
+            } catch (reloadError) {
+              setErrors({ form: errorMessage(reloadError) });
+            }
           },
         },
       ]);
