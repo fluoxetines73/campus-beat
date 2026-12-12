@@ -407,6 +407,7 @@ Các ca giao diện chạy theo [biên bản nghiệm thu](docs/acceptance/READM
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 | --- | --- | --- |
 | Trang chủ báo không kết nối được máy chủ | Supabase chưa chạy, hoặc `mobile/.env.local` sai tên hoặc sai chỗ | Chạy `supabase status`. Kiểm tra lại [Bước 3](#bước-3-đặt-các-file-env). Sau khi sửa `.env.local`, tắt Metro và chạy `npm start -- --clear`. |
+| Android 17: app báo *Failed to connect to /10.0.2.2:8081*, hoặc Trang chủ đứng mãi ở “Đang tải danh mục” | App bị từ chối quyền truy cập mạng cục bộ nên không gọi được Metro và Supabase trên máy tính | `adb shell pm grant dev.campusbeat.mobile android.permission.ACCESS_LOCAL_NETWORK`, rồi mở lại app. |
 | Ảnh bìa không hiện, nhạc không phát, quản trị báo lỗi kết nối | Edge Functions chưa chạy | Chạy lệnh ở [Bước 5](#bước-5-chạy-edge-functions) trong một terminal riêng. |
 | Lỗi `provider_not_configured` | Thiếu hoặc sai khóa trong `supabase/functions/.env` | Kiểm tra tên biến và giá trị, rồi tắt và chạy lại `functions serve`. |
 | `functions serve` báo `.env: not found` | `supabase/functions/.env` chưa có hoặc sai tên (ví dụ `env.txt`) | Đặt file đúng chỗ, đúng tên `.env`. |

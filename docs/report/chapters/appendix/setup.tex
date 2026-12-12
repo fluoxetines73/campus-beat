@@ -35,6 +35,12 @@ npm ci
 npm run android                     # gọi expo run:android
 \end{contract}
 
+Trên Android 17, ứng dụng cần quyền truy cập mạng cục bộ để gọi Metro và Supabase trên máy tính qua địa chỉ \code{10.0.2.2}. Nếu quyền này bị từ chối, dev build báo không kết nối được tới \code{10.0.2.2:8081}, hoặc Trang chủ đứng ở “Đang tải danh mục”. Cấp lại quyền bằng lệnh dưới đây rồi mở lại ứng dụng.
+
+\begin{contract}
+adb shell pm grant dev.campusbeat.mobile android.permission.ACCESS_LOCAL_NETWORK
+\end{contract}
+
 Ở các lần sau, chỉ cần chạy \code{supabase start}, \code{functions serve} rồi \code{npm start} trong \route{mobile/}. Chạy lại \code{npm run android} khi \route{package.json} hoặc \route{app.json} thay đổi. Khi có migration mới, chạy \code{supabase db reset} để áp lại toàn bộ migration và seed. Lệnh này xóa mọi dữ liệu tạo thêm.
 
 \subsection{Chạy kiểm thử}
