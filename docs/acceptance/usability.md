@@ -1,11 +1,11 @@
 # Phiếu thử tính khả dụng
 
-Theo [mục Thử tính khả dụng](../report/chapters/c9_testing/testing.tex) của đặc tả. Mỗi người tham gia khoảng 10–15 phút.
+Theo [mục Thử tính khả dụng](../report/chapters/c9_testing/testing.tex) của báo cáo (Mục 7.6). Mỗi người tham gia khoảng 10–15 phút.
 
 ## Tổ chức
 
 - **Người điều phối** (một thành viên nhóm): đọc nhiệm vụ, quan sát, ghi chép. Không chỉ cách làm. Chỉ nhắc khi người thử bị kẹt quá 1 phút hoặc tự hỏi; mỗi lần nhắc đánh dấu vào cột “Số lần nhắc”.
-- **Người tham gia:** 1–3 sinh viên chưa từng dùng app, và 1 người đóng vai biên tập viên.
+- **Người tham gia:** ít nhất 5 sinh viên chưa từng dùng app, và 1 người đóng vai biên tập viên (theo Bảng Yếu tố đánh giá ở Chương 1 của báo cáo).
 - **Thiết bị:** máy ảo chạy app theo [README](../../README.md). Trước mỗi người, chạy `npx --yes supabase@3.4.0 db reset` để về dữ liệu seed, rồi đóng và mở lại app.
 - Nhắc người thử nói to điều mình đang nghĩ (“tôi đang tìm nút…”). Ghi nguyên văn những câu đáng chú ý.
 
