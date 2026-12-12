@@ -1,7 +1,7 @@
 // S14 · Thêm liên kết YouTube hoặc Jamendo: dán URL, xem trước rồi thêm vào danh mục.
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing, StackScreen } from '../../components/screen';
@@ -24,15 +24,19 @@ export default function AddMediaScreen() {
   const params = useLocalSearchParams<{ kind?: Source }>();
   const [source, setSource] = useState<Source>(params.kind === 'track' ? 'track' : 'video');
   const [url, setUrl] = useState('');
-  const [preview, setPreview] = useState<Preview | null>(null);
+  const [preview, setPreview] = useState<(Preview & { url: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [duplicate, setDuplicate] = useState<Duplicate | null>(null);
   const [busy, setBusy] = useState<'preview' | 'add' | null>(null);
   const queryClient = useQueryClient();
   const { userId } = useAuth();
 
+  const previewRequest = useRef(0);
+
   // Đổi URL xóa bản xem trước cũ.
   const changeUrl = (text: string) => {
+    previewRequest.current += 1;
+    setBusy((previous) => previous === 'preview' ? null : previous);
     setUrl(text);
     setPreview(null);
     setError(null);
@@ -59,6 +63,8 @@ export default function AddMediaScreen() {
   };
 
   const runPreview = async () => {
+    if (busy === 'add') return;
+    const request = ++previewRequest.current;
     const trimmed = url.trim();
     if (!/^https:\/\//i.test(trimmed)) {
       setError('Hãy dán liên kết bắt đầu bằng https://');
@@ -69,20 +75,22 @@ export default function AddMediaScreen() {
     setDuplicate(null);
     try {
       const result = await previewMedia(trimmed);
-      setPreview(result);
+      if (request !== previewRequest.current) return;
+      setPreview({ ...result, url: trimmed });
       if (result.kind !== source) setSource(result.kind);
     } catch (caught) {
-      handleError(caught);
+      if (request === previewRequest.current) handleError(caught);
     } finally {
-      setBusy(null);
+      if (request === previewRequest.current) setBusy(null);
     }
   };
 
   const add = async () => {
+    if (!preview || preview.url !== url.trim() || busy) return;
     setBusy('add');
     setError(null);
     try {
-      const detail = await addMedia(url.trim());
+      const detail = await addMedia(preview.url);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['admin', userId] }),
         queryClient.invalidateQueries({ queryKey: ['home'] }),
