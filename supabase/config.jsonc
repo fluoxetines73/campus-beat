@@ -286,6 +286,10 @@
 
       // Uncomment to customize email template
       "template": {
+        "recovery": {
+          "subject": "Khôi phục mật khẩu CampusBeat",
+          "content_path": "./supabase/templates/recovery.html"
+        },
         "confirmation": {
           "subject": "Mã xác nhận CampusBeat",
           "content_path": "./supabase/templates/confirmation.html"

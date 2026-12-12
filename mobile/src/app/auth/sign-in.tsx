@@ -109,6 +109,7 @@ export default function SignInScreen() {
             returnKeyType="done"
             onSubmitEditing={() => void submit()}
           />
+          {mode === 'sign-in' && <Button label="Quên mật khẩu?" variant="text" onPress={() => router.push('/auth/recover')} />}
           {errors.form && <Text accessibilityLiveRegion="assertive" style={styles.formError}>{errors.form}</Text>}
 
           <Button label={mode === 'sign-in' ? 'Đăng nhập' : 'Tạo tài khoản'} busy={busy} onPress={() => void submit()} />
