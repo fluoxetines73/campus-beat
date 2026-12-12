@@ -14,6 +14,7 @@ export const supabase = supabaseUrl && publishableKey
           setItem: SecureStore.setItemAsync,
           removeItem: SecureStore.deleteItemAsync,
         },
+        flowType: 'pkce',
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,

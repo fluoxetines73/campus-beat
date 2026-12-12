@@ -1,5 +1,6 @@
 // S08 · Đăng nhập và đăng ký.
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { openAuthSessionAsync } from 'expo-web-browser';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -30,6 +31,34 @@ export default function SignInScreen() {
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
   const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+
+  const googleSignIn = async () => {
+    if (!supabase || busy) return;
+    setBusy(true);
+    setErrors({});
+    try {
+      const redirectTo = 'campusbeat://auth/sign-in';
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google', options: { redirectTo, skipBrowserRedirect: true },
+      });
+      if (error) throw error;
+      const result = await openAuthSessionAsync(data.url, redirectTo);
+      if (result.type !== 'success') return;
+      const callback = new URL(result.url);
+      const code = callback.searchParams.get('code');
+      if (!code || callback.pathname !== '/sign-in'
+        || callback.protocol !== 'campusbeat:' || callback.hostname !== 'auth') {
+        throw new Error('Invalid Google callback');
+      }
+      const session = await supabase.auth.exchangeCodeForSession(code);
+      if (session.error) throw session.error;
+      await complete();
+    } catch {
+      setErrors({ form: 'Không đăng nhập được bằng Google. Hãy thử lại.' });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const submit = async () => {
     const trimmed = email.trim().toLowerCase();
@@ -112,6 +141,7 @@ export default function SignInScreen() {
           {errors.form && <Text accessibilityLiveRegion="assertive" style={styles.formError}>{errors.form}</Text>}
 
           <Button label={mode === 'sign-in' ? 'Đăng nhập' : 'Tạo tài khoản'} busy={busy} onPress={() => void submit()} />
+          <Button label="Tiếp tục với Google" variant="text" disabled={busy} onPress={() => void googleSignIn()} />
           <Button label="Quay lại trang trước" variant="text" onPress={cancel} />
         </ScrollView>
       </KeyboardAvoidingView>
