@@ -1,8 +1,8 @@
 // S08 · Đăng nhập và đăng ký.
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { router, useNavigation } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import { BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { colors, radius, spacing, StackScreen } from '../../components/screen';
 import { Button, Chip, Field } from '../../components/ui';
@@ -14,9 +14,14 @@ type Mode = 'sign-in' | 'sign-up';
 
 export default function SignInScreen() {
   const { pendingSave, setPendingSave } = useAuth();
-  const navigation = useNavigation();
-  // Chỉ hủy khi rời luồng đăng nhập. Đẩy màn OTP lên stack vẫn giữ yêu cầu lưu.
-  useEffect(() => navigation.addListener('beforeRemove', () => setPendingSave(null)), [navigation, setPendingSave]);
+  // Back hệ thống hủy yêu cầu lưu rồi để bộ điều hướng quay về màn trước.
+  useFocusEffect(useCallback(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      setPendingSave(null);
+      return false;
+    });
+    return () => back.remove();
+  }, [setPendingSave]));
   const complete = useCompleteAuth();
   const cancel = useCancelAuth();
   const [mode, setMode] = useState<Mode>('sign-in');
