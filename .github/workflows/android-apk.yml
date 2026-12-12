@@ -1,0 +1,48 @@
+name: Build signed Android APK
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: android-release
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Sign release
+        working-directory: mobile/android
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+        run: |
+          set -eu
+          : "${EXPO_PUBLIC_SUPABASE_URL:?}" "${EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?}" "${KEYSTORE:?}" "${SIGNING_PASSWORD:?}"
+          umask 077
+          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.p12"
+          env "ORG_GRADLE_PROJECT_android.injected.signing.store.file=$RUNNER_TEMP/release.p12" \
+              "ORG_GRADLE_PROJECT_android.injected.signing.store.password=$SIGNING_PASSWORD" \
+              "ORG_GRADLE_PROJECT_android.injected.signing.key.alias=campusbeat" \
+              "ORG_GRADLE_PROJECT_android.injected.signing.key.password=$SIGNING_PASSWORD" \
+              NODE_ENV=production ./gradlew :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CampusBeat
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
