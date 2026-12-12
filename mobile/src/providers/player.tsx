@@ -67,6 +67,8 @@ export function PlayerProvider({ children }: PropsWithChildren) {
   }, [state]);
   // Mỗi lần chuyển bài tăng token để bỏ qua kết quả A13 của lần chuyển cũ.
   const tokenRef = useRef(0);
+  // Một video bắt đầu trong khi lấy URL sẽ hủy ý định tự phát của lần tải đó.
+  const videoSession = useRef(0);
   // Android 12+ cấm khởi động foreground service từ nền. Bật điều khiển màn khóa một lần khi
   // người dùng bấm phát; các lần tự chuyển bài sau đó chỉ cập nhật thông tin bài.
   const lockScreenActive = useRef(false);
@@ -85,6 +87,8 @@ export function PlayerProvider({ children }: PropsWithChildren) {
   }, [player]);
 
   const load = useCallback(async (queue: Card[], startIndex: number, startAuto: boolean): Promise<void> => {
+    if (stateRef.current.videoHolding) return;
+    const videoAtStart = videoSession.current;
     const token = ++tokenRef.current;
     let index = startIndex;
     let auto = startAuto;
@@ -130,9 +134,10 @@ export function PlayerProvider({ children }: PropsWithChildren) {
           player.setActiveForLockScreen(true, metadata, { showSeekBackward: false, showSeekForward: false });
           lockScreenActive.current = true;
         }
-        player.play();
+        const interrupted = videoAtStart !== videoSession.current;
+        if (!interrupted) player.play();
         const notice = skipNotice(skipped, false);
-        setState((previous) => ({ ...previous, phase: 'ready', notice }));
+        setState((previous) => ({ ...previous, phase: 'ready', notice, yieldedToVideo: interrupted }));
         return;
       } catch (error) {
         if (token !== tokenRef.current) return;
@@ -195,6 +200,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     },
     seekTo: (seconds) => void player.seekTo(seconds),
     yieldToVideo: () => {
+      videoSession.current += 1;
       const wasPlaying = player.playing;
       if (wasPlaying) player.pause();
       setState((previous) => ({
