@@ -1,7 +1,7 @@
 // S08 · Đăng nhập và đăng ký.
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { router, useNavigation } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { colors, radius, spacing, StackScreen } from '../../components/screen';
@@ -13,7 +13,10 @@ import { useAuth } from '../../providers/auth';
 type Mode = 'sign-in' | 'sign-up';
 
 export default function SignInScreen() {
-  const { pendingSave } = useAuth();
+  const { pendingSave, setPendingSave } = useAuth();
+  const navigation = useNavigation();
+  // Chỉ hủy khi rời luồng đăng nhập. Đẩy màn OTP lên stack vẫn giữ yêu cầu lưu.
+  useEffect(() => navigation.addListener('beforeRemove', () => setPendingSave(null)), [navigation, setPendingSave]);
   const complete = useCompleteAuth();
   const cancel = useCancelAuth();
   const [mode, setMode] = useState<Mode>('sign-in');
