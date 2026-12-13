@@ -101,11 +101,13 @@ Báo cáo là kết quả tìm hiểu và làm việc của nhóm trong thời g
 \addcontentsline{toc}{section}{Tóm tắt}
 CampusBeat giúp sinh viên Trường Đại học Bách khoa tìm lại nội dung học tập và sinh hoạt khi video, nhạc và thông báo của trường nằm ở các nguồn khác nhau. Ứng dụng tập hợp ba mảng Video, Nhạc và Bản tin trên Trang chủ. Khách có thể xem video YouTube nhúng, nghe trọn bài hát từ Jamendo và đọc toàn văn bản tin. Người dùng đăng nhập có thể lưu từng mục vào Thư viện cá nhân và nghe lần lượt các bài hát đã lưu. Quản trị viên đăng và gỡ nội dung ngay trong ứng dụng.
 
-Nhóm xây dựng ứng dụng bằng React Native và TypeScript trên Expo development build. Supabase Auth xác thực email bằng OTP khi đăng ký. PostgreSQL dùng RLS để giới hạn quyền truy cập theo từng hàng và RPC để thực hiện các thao tác đọc, ghi. Edge Functions giữ khóa nhà cung cấp ở phía máy chủ. YouTube IFrame Player phát video trong WebView, còn \code{expo-audio} phát nhạc Jamendo khi ứng dụng chạy nền. Đặc tả gồm 11 ca sử dụng, 24 API và 18 ca kiểm thử.
+Nhóm xây dựng ứng dụng bằng React Native và TypeScript trên Expo development build. Supabase Auth xác thực email bằng OTP khi đăng ký. PostgreSQL dùng RLS để giới hạn quyền truy cập theo từng hàng và RPC để thực hiện các thao tác đọc, ghi. Edge Functions giữ khóa nhà cung cấp ở phía máy chủ. YouTube IFrame Player phát video trong WebView, còn \code{expo-audio} phát nhạc Jamendo khi ứng dụng chạy nền. Đặc tả bản MVP gồm 11 ca sử dụng, 24 API và 18 ca kiểm thử.
 
 Nhóm nghiệm thu bản debug trên AVD \code{Medium_Phone_API_37.0} chạy Android 17 (API 37). Cả 18 ca kiểm thử đều đạt và ứng dụng đáp ứng đủ 11 ca sử dụng. Nhạc phát nền hơn ba phút và tự chuyển bài khi khóa máy. Nhóm chưa thực hiện buổi thử tính khả dụng với người dùng.
 
-Ứng dụng hiện chỉ hỗ trợ Android và cần kết nối mạng để tra cứu, xem và nghe nội dung. Khả năng phát còn phụ thuộc vào quyền nhúng video và luồng nhạc do nhà cung cấp duy trì. Nhóm đề xuất mở rộng sang iOS, bổ sung đăng nhập một lần (SSO), khôi phục mật khẩu và tải nội dung ngoại tuyến.
+Sau đợt nghiệm thu, nhóm sửa bảy lỗi, trong đó có lỗi nhạc phát chồng lên video. Nhóm bổ sung năm chức năng: khôi phục mật khẩu bằng OTP, đăng nhập Google, tải bản tin để đọc khi mất mạng, playlist cá nhân và lịch sử nghe, xem. Ba chức năng sau lưu dữ liệu trên thiết bị bằng SQLite. Một tác vụ trên máy chủ làm mới metadata YouTube hằng ngày. GitHub Actions chạy kiểm tra kiểu, ESLint và 27 test Jest ở mỗi lần push và pull request. Các chức năng bổ sung chưa được nghiệm thu trên máy ảo.
+
+Ứng dụng hiện chỉ hỗ trợ Android. Ngoài bản tin đã tải về, ứng dụng cần kết nối mạng để tra cứu, xem và nghe nội dung. Khả năng phát còn phụ thuộc vào quyền nhúng video và luồng nhạc do nhà cung cấp duy trì. Nhóm đề xuất mở rộng sang iOS, nghiệm thu các chức năng bổ sung và đồng bộ playlist, lịch sử giữa các thiết bị.
 
 \clearpage
 \tableofcontents

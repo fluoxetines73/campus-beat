@@ -200,6 +200,49 @@
 \centering
 \begin{tikzpicture}
 \node[seqhead] (u) at (0.00,0) {Người dùng};
+\node[seqhead] (a) at (3.30,0) {Ứng dụng (S08/S15)};
+\node[seqhead] (b) at (6.60,0) {Trình duyệt};
+\node[seqhead] (h) at (9.90,0) {Supabase Auth};
+\node[seqhead] (g) at (13.20,0) {Google};
+\draw[seqlife] (u.south) -- (u |- 0,-12.60);
+\draw[seqlife] (a.south) -- (a |- 0,-12.60);
+\draw[seqlife] (b.south) -- (b |- 0,-12.60);
+\draw[seqlife] (h.south) -- (h |- 0,-12.60);
+\draw[seqlife] (g.south) -- (g |- 0,-12.60);
+\seqframe{alt}{[Quên mật khẩu?]}{-1.15}{-0.95}{14.35}{-12.55}
+\seqelse{-1.15}{14.35}{-5.55}{[Tiếp tục với Google]}
+\seqmsg{u}{a}{-1.77}{nhập email}
+\seqmsg{a}{h}{-2.19}{A25 \code{resetPasswordForEmail}}
+\seqreply{h}{u}{-2.61}{thư chứa mã khôi phục}
+\seqmsg{u}{a}{-3.03}{nhập mã 6 số}
+\seqmsg{a}{h}{-3.45}{A26 \code{verifyOtp}, loại \code{recovery}}
+\seqreply{h}{a}{-3.87}{phiên}
+\seqmsg{u}{a}{-4.29}{mật khẩu mới}
+\seqmsg{a}{h}{-4.71}{A27 \code{updateUser}}
+\seqreply{a}{u}{-5.13}{về S07 Tài khoản}
+\seqmsg{u}{a}{-6.33}{chọn Google}
+\seqself{a}{-6.73}{tạo mã PKCE}
+\seqmsg{a}{b}{-7.45}{mở URL đăng nhập}
+\seqmsg{b}{h}{-7.87}{A28 \code{authorize}}
+\seqmsg{h}{g}{-8.29}{chuyển tới Google}
+\seqmsg{u}{g}{-8.71}{đăng nhập, đồng ý cấp quyền}
+\seqreply{g}{h}{-9.13}{kết quả xác thực}
+\seqreply{h}{b}{-9.55}{mã ủy quyền}
+\seqreply{b}{a}{-9.97}{địa chỉ trả về kèm mã}
+\seqself{a}{-10.37}{kiểm tra scheme,\\host, đường dẫn}
+\seqmsg{a}{h}{-11.25}{A29 \code{exchangeCodeForSession}}
+\seqreply{h}{a}{-11.67}{phiên}
+\seqreply{a}{u}{-12.39}{gửi lệnh lưu đang chờ\\nếu có, về màn đích}
+\node[seqnote,text width=15.29cm] at (-1.15,-12.70) {Đóng trình duyệt thì giữ S08, không báo lỗi. Địa chỉ trả về sai hoặc đổi mã lỗi thì báo không đăng nhập được bằng Google.};
+\end{tikzpicture}
+\caption[Sơ đồ tuần tự UC06 bổ sung: khôi phục mật khẩu và đăng nhập Google]{Sơ đồ tuần tự UC06 bổ sung sau bản MVP: khôi phục mật khẩu và đăng nhập Google. Điểm vào: tác nhân chưa có phiên mở S08.}
+\label{fig:seq-uc06-extra}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[seqhead] (u) at (0.00,0) {Người dùng};
 \node[seqhead] (a) at (4.00,0) {Ứng dụng (S03/S06/S11)};
 \node[seqhead] (h) at (8.00,0) {Supabase Auth};
 \node[seqhead] (d) at (12.00,0) {Supabase Data API};

@@ -28,6 +28,8 @@ Trang chủ của CampusBeat tập hợp video YouTube, nhạc Jamendo và bản
 
 Khi khách chọn Lưu, ứng dụng đưa họ trở lại đúng nội dung sau khi đăng nhập hoặc hoàn tất đăng ký. Quản trị viên có thể đăng, sửa, gỡ và đăng lại bản tin. Với video và bài hát, họ có thể thêm, gỡ và phục hồi ngay trong ứng dụng.
 
+Sau bản MVP, sinh viên có thể đăng nhập bằng Google, khôi phục mật khẩu qua email, tải bản tin để đọc khi mất mạng, tạo playlist riêng và mở lại các bài hát, video vừa phát (Mục~\ref{sec:scope}).
+
 \textbf{Điểm khác biệt} so với các kênh ở Mục~\ref{sec:channels}
 \begin{itemize}
   \item Nhóm biên tập chọn nội dung cho sinh viên Bách~khoa. Video được chọn phải cho phép nhúng, bài hát phải có giấy phép sử dụng rõ ràng.
@@ -67,8 +69,8 @@ M5 & Ứng dụng chạy ổn định trên Android Studio Emulator, hỗ trợ 
 \toprule
 \textbf{Nhóm người dùng} & \textbf{Tình huống giả định} & \textbf{Kết quả cần đạt} \\
 \midrule
-Khách & Sinh viên tìm lại tên kênh hoặc đọc một thông báo vừa được nhắc. & Tìm và mở nội dung công khai ngay khi vào ứng dụng. \\
-Người dùng đã đăng nhập & Sinh viên muốn giữ một bài hát hay bản tin để mở lại. & Lưu, tìm lại, bỏ lưu bằng Thư viện cá nhân. \\
+Khách & Sinh viên tìm lại tên kênh hoặc đọc một thông báo vừa được nhắc. & Tìm và mở nội dung công khai ngay khi vào ứng dụng. Tải bản tin để đọc khi mất mạng. \\
+Người dùng đã đăng nhập & Sinh viên muốn giữ một bài hát hay bản tin để mở lại. & Lưu, tìm lại, bỏ lưu bằng Thư viện cá nhân. Tạo playlist và mở lại mục vừa phát. \\
 Quản trị viên & Thành viên nhóm biên tập bản tin hoặc cập nhật danh mục nguồn. & Đăng, gỡ và phục hồi đúng mục bằng tài khoản được cấp quyền trước. \\
 \bottomrule
 \end{tabularx}
@@ -88,9 +90,10 @@ Có thể phát triển ứng dụng trên Windows, Linux hoặc macOS. Nhóm ki
   Khi khách bấm Lưu, ứng dụng lưu mục và đưa họ về đúng màn hình sau khi xác thực (UC07). Trong Thư viện, sinh viên có thể lọc theo Video, Nhạc, Bản tin và bỏ lưu từng mục (UC08).
   Các bài hát đã lưu trong Thư viện được phát lần lượt như một danh sách phát cá nhân, có nút Bài tiếp theo và Bài trước (UC04, UC08).
   \item \textbf{Quản trị nội dung.} Quản trị viên mở Quản lý nội dung từ màn Tài khoản. Họ đăng, sửa, gỡ và đăng lại bản tin có ảnh bìa. Họ thêm video YouTube hoặc bài hát Jamendo bằng URL, gỡ và phục hồi từng mục. Máy chủ kiểm tra quyền cho mọi lệnh quản trị (UC09--UC11).
+  \item \textbf{Bổ sung sau bản MVP.} Sau đợt nghiệm thu ngày 11/12/2026, nhóm bổ sung năm chức năng (FR15--FR19). Từ màn đăng nhập, sinh viên khôi phục mật khẩu bằng mã OTP gửi qua email hoặc đăng nhập bằng tài khoản Google qua trình duyệt (UC06). Mọi người dùng có thể tải toàn văn bản tin về máy và đọc lại khi mất mạng (UC05). Người dùng đã đăng nhập tạo playlist riêng từ các bài hát và xem lịch sử nghe, xem trên thiết bị (UC04, UC08). Một tác vụ trên máy chủ làm mới metadata YouTube hằng ngày (Mục~\ref{sec:youtube-refresh}).
 \end{itemize}
 
-\textbf{Ngoài phạm vi.} Trong các phiên bản sau, nhóm dự kiến hỗ trợ iOS, tải nội dung để dùng ngoại tuyến, đăng nhập một lần (SSO) qua các dịch vụ như Google và khôi phục mật khẩu. Đếm giờ tập trung, ghi lịch sử học và cá nhân hóa theo sở thích chỉ có lược đồ dữ liệu trong mã Flutter ban đầu. Nhóm không triển khai ba chức năng này trong ứng dụng Android.
+\textbf{Ngoài phạm vi.} Trong các phiên bản sau, nhóm dự kiến hỗ trợ iOS. Ứng dụng không tải nhạc hay video về máy. Playlist và lịch sử chỉ nằm trên một thiết bị, chưa đồng bộ qua tài khoản. Đếm giờ tập trung, ghi lịch sử học và cá nhân hóa theo sở thích chỉ có lược đồ dữ liệu trong mã Flutter ban đầu. Nhóm không triển khai ba chức năng này trong ứng dụng Android. Lịch sử nghe, xem ở trên chỉ ghi nội dung đã phát, khác với lịch sử học của mã Flutter.
 
 Các quy ước về phân trang, biểu mẫu, thời hạn OTP, bố cục mockup và bộ dữ liệu thử trong các phần sau là lựa chọn thiết kế phục vụ triển khai MVP.
 

@@ -39,7 +39,29 @@
 \end{longtable}
 \normalsize
 
-Các trường trong bảng bắt buộc trừ khi ghi cho phép null. Mã chuyên mục là \code{scholarship} (Học bổng), \code{job} (Việc làm), \code{volunteer} (Công tác xã hội), \code{event} (Sự kiện) và \code{other} (Khác). Mọi thời điểm theo máy chủ, trả về RFC~3339 có múi giờ. Giao diện hiển thị thời gian theo múi giờ thiết bị. Giao dịch tạo mục luôn ghi cả bảng cha và đúng một bảng con. Khóa hàng mục khi gỡ/phục hồi hoặc lưu lần đầu để tránh ghi mục mới đã bị gỡ. Lập chỉ mục danh mục theo \code{(kind,status,published_at DESC,id DESC)} và thư viện theo \code{(user_id,saved_at DESC,item_id DESC)}. 
+Các trường trong bảng bắt buộc trừ khi ghi cho phép null. Mã chuyên mục là \code{scholarship} (Học bổng), \code{job} (Việc làm), \code{volunteer} (Công tác xã hội), \code{event} (Sự kiện) và \code{other} (Khác). Mọi thời điểm theo máy chủ, trả về RFC~3339 có múi giờ. Giao diện hiển thị thời gian theo múi giờ thiết bị. Giao dịch tạo mục luôn ghi cả bảng cha và đúng một bảng con. Khóa hàng mục khi gỡ/phục hồi hoặc lưu lần đầu để tránh ghi mục mới đã bị gỡ. Lập chỉ mục danh mục theo \code{(kind,status,published_at DESC,id DESC)} và thư viện theo \code{(user_id,saved_at DESC,item_id DESC)}.
+
+\subsubsection{Dữ liệu lưu trên thiết bị}
+\label{sec:local-data}
+Ba chức năng bổ sung sau bản MVP lưu dữ liệu trong SQLite của ứng dụng qua \code{expo-sqlite/kv-store} (Bảng~\ref{tab:du-lieu-thiet-bi}). Mỗi khóa giữ một chuỗi JSON. Dữ liệu không gửi lên Supabase nên không có migration, RPC hay chính sách RLS mới. Lược đồ PostgreSQL ở trên giữ nguyên.
+
+\begin{table}[H]
+\centering
+\caption{Dữ liệu lưu trên thiết bị}
+\label{tab:du-lieu-thiet-bi}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.0cm}L{3.5cm}YL{2.6cm}@{}}
+\toprule
+\textbf{Khóa} & \textbf{Giá trị} & \textbf{Phạm vi và vòng đời} & \textbf{Tệp mã} \\
+\midrule
+\route{offline.article.<id>} & \code{Detail} của một bản tin: tiêu đề, toàn văn, đơn vị, ngày đăng & Dùng chung cho mọi người dùng trên thiết bị, kể cả khách. Không tự cập nhật khi bản tin gốc được sửa hoặc gỡ. Không tải ảnh bìa. Xóa khi người dùng chọn Xóa bản tải xuống. & \route{lib/offline.ts} \\
+\route{playlists.<userId>} & Mảng playlist \code{{id,name,tracks}}, \code{tracks} là các \code{Card} bài hát & Chỉ đọc theo ID của tài khoản đang đăng nhập. Không đổi tên hay sắp xếp lại bài. Phát vẫn cần mạng để lấy URL qua A13. & \route{app/playlists.tsx} \\
+\route{history.<userId>} & Mảng \code{Card} video và bài hát, mới nhất trước & Chỉ đọc theo ID của tài khoản đang đăng nhập. Tối đa 100 mục khác nhau. Không lưu vị trí dừng. Xóa khi người dùng chọn Xóa lịch sử. & \route{lib/history.ts} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Đăng xuất không xóa các khóa trên. Người dùng khác trên cùng thiết bị không thấy playlist và lịch sử của tài khoản trước trong ứng dụng, vì ứng dụng chọn khóa theo ID tài khoản đang đăng nhập. Dữ liệu này chỉ chứa thông tin công khai của mục, không chứa mật khẩu, OTP hay token.
 
 \subsubsection{Quyền và bảo mật dữ liệu}
 \label{sec:data-security}
@@ -77,9 +99,11 @@ Bảng~\ref{tab:threats} tóm tắt các mối đe dọa chính và biện pháp
 Gọi RPC hoặc Edge Function quản trị trực tiếp bằng tài khoản thường & Máy chủ kiểm tra tư cách admin trong \code{private.admins} ở mọi lệnh quản trị. Tài khoản tự đăng ký là tài khoản thường. & Mục~\ref{sec:data-security}, \ref{sec:api-admin} & TC15 \\
 Đọc hoặc sửa Thư viện của tài khoản khác & RLS và mọi truy vấn Thư viện dùng \code{auth.uid()}, không dùng ID gửi từ giao diện. & Mục~\ref{sec:data-security} & TC11, TC15 \\
 Dùng URL nguồn để buộc máy chủ gọi địa chỉ khác (SSRF) & Chỉ trích ID từ danh sách tên miền cho phép. Máy chủ gọi endpoint cố định của nhà cung cấp và không theo địa chỉ chuyển hướng do người dùng nhập. & Mục~\ref{sec:api-admin} & TC14 \\
-Lộ khóa YouTube hoặc Jamendo & Khóa nằm trong secrets của Edge Functions. Bản Android chỉ chứa URL dự án và publishable key. & Mục~\ref{sec:deploy-config} & -- \\
+Lộ khóa YouTube hoặc Jamendo & Khóa nằm trong secrets của Edge Functions và tệp môi trường quyền 0600 của tác vụ làm mới YouTube. Bản Android chỉ chứa URL dự án và publishable key. & Mục~\ref{sec:deploy-config} & -- \\
 Đọc nội dung hoặc ảnh của mục đã gỡ & API chi tiết và A14 trả 404 khi mục không công khai. Bucket ảnh là riêng tư. & Mục~\ref{sec:data-security}, \ref{sec:apiconventions} & TC13 \\
-Dò mã OTP & Mã có thời hạn. Gửi lại mã theo giới hạn của Supabase Auth. Thông báo đăng ký không tiết lộ tài khoản có tồn tại hay không. & Mục~\ref{sec:auth-flow}, \ref{sec:api-errors} & TC08 \\
+Dò mã OTP & Mã có thời hạn. Gửi lại mã theo giới hạn của Supabase Auth. Thông báo đăng ký và khôi phục mật khẩu không tiết lộ tài khoản có tồn tại hay không. & Mục~\ref{sec:auth-flow}, \ref{sec:api-errors} & TC08, TC19 \\
+Ứng dụng khác chặn mã ủy quyền Google trả về qua scheme \code{campusbeat://} & PKCE: chỉ ứng dụng giữ mã bí mật mới đổi được mã lấy phiên. Ứng dụng kiểm tra scheme, host và đường dẫn của địa chỉ trả về. & Mục~\ref{sec:auth-flow} & -- \\
+Người khác dùng chung thiết bị xem dữ liệu đã lưu trên máy & Playlist và lịch sử chọn theo ID tài khoản đang đăng nhập. Dữ liệu chỉ gồm thông tin công khai của mục. Bản tin đã tải dùng chung trên thiết bị. & Mục~\ref{sec:local-data} & TC21--TC23 \\
 \bottomrule
 \end{longtable}
 
@@ -152,6 +176,30 @@ A16 tạo với UUID do máy khách sinh trước và dùng lại khi gửi lặ
 
 Edge Functions công khai A13/A14 nhận publishable key và từ chối mục không công khai trước khi gọi nhà cung cấp hoặc lấy Storage. Với cách dùng publishable key, đặt cấu hình \code{verify_jwt=false} cho các hàm và kiểm tra quyền trong handler. Các hàm admin A18/A19/A20 bắt buộc có JWT người dùng hợp lệ, xác minh qua Supabase Auth \code{getUser(accessToken)} rồi kiểm tra tư cách admin hiện tại. A20 dùng RPC nội bộ chỉ cấp quyền cho vai trò phục vụ, chuyển ID đã xác minh và kiểm tra lại admin trong cùng giao dịch. URL nguồn chỉ dùng để trích ID từ tên miền được cho phép. A19/A20 nhận video từ \code{youtube.com}, \code{www.youtube.com}, \code{m.youtube.com}, \code{youtu.be} và bài hát từ \code{jamendo.com} hoặc \code{www.jamendo.com} theo đường dẫn \route{/track/<id>/<slug>} với ID dạng số. Sau đó máy chủ gọi endpoint cố định của nhà cung cấp. Không chấp nhận địa chỉ chuyển hướng do người dùng nhập để làm URL request của máy chủ.\citep{supafunctionauth,supa-keys}
 
+\Needspace{8\baselineskip}
+\subsubsection{API xác thực bổ sung sau bản MVP}
+\label{sec:api-auth-extra}
+Khôi phục mật khẩu và đăng nhập Google dùng các endpoint có sẵn của Supabase Auth qua SDK (Bảng~\ref{tab:api-auth-bo-sung}). Nhóm không thêm RPC hay Edge Function cho hai chức năng này. A01--A24 giữ nguyên.
+
+\small
+\begin{longtable}{@{}L{.85cm}L{6.0cm}L{8.5cm}@{}}
+\caption{API xác thực bổ sung sau bản MVP}\label{tab:api-auth-bo-sung}\\
+\toprule
+\textbf{Mã} & \textbf{Phương thức và đường dẫn} & \textbf{Request và kết quả} \\
+\midrule\endfirsthead
+\caption[]{(tiếp theo)}\\
+\toprule
+\textbf{Mã} & \textbf{Phương thức và đường dẫn} & \textbf{Request và kết quả} \\
+\midrule\endhead
+\tagid{A25} & POST \endpoint{/auth/v1/recover} & \code{email} (chuỗi). SDK \code{resetPasswordForEmail}. Gửi thư theo mẫu \route{recovery.html} có mã 6 chữ số. Ứng dụng hiện cùng một thông báo dù email có tài khoản hay không. \\
+\tagid{A26} & POST \endpoint{/auth/v1/verify} & \code{email}, \code{token} (chuỗi 6 chữ số), \code{type:"recovery"}. SDK \code{verifyOtp}. Đúng mã trả user và phiên. \\
+\tagid{A27} & PUT \endpoint{/auth/v1/user} & Có phiên. \code{password} (chuỗi, ít nhất 8 ký tự). SDK \code{updateUser}. Trả user đã cập nhật. \\
+\tagid{A28} & GET \endpoint{/auth/v1/authorize?provider=google}, kèm \code{redirect_to} và \code{code_challenge} & Mở trong trình duyệt bằng \code{openAuthSessionAsync}. SDK \code{signInWithOAuth} với \code{skipBrowserRedirect} chỉ tạo URL và mã PKCE. Sau khi Google xác thực, Auth chuyển về \code{campusbeat://auth/sign-in?code=...}. \\
+\tagid{A29} & POST \endpoint{/auth/v1/token?grant_type=pkce} & \code{auth_code}, \code{code_verifier} (chuỗi). SDK \code{exchangeCodeForSession}. Trả user và phiên. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
 \subsubsection{Kiểu dữ liệu}
 \label{sec:api-types}
 Ký hiệu \code{?} chỉ trường có thể bỏ khi gửi. Hậu tố \code{| null} là kiểu chấp nhận null. Trường tùy chọn trong phản hồi luôn có mặt với giá trị null khi thiếu. Trường \code{creator} là kênh với YouTube và nghệ sĩ với Jamendo. Với bản tin, thẻ trả \code{artwork_url} là URL A14, còn toàn văn dùng A03. \code{admin-cover} thay A14 trong phản hồi quản trị. 
@@ -203,6 +251,8 @@ Ví dụ request và response của một số API ở Phụ lục~\ref{app:payl
 422 / nguồn không khả dụng & Edge trả \code{source_unavailable} cho nguồn hợp lệ nhưng bài thiếu stream/giấy phép hoặc video cấm nhúng. & Báo nguồn không khả dụng. Mục công khai vẫn có thể xuất hiện trong danh mục. Không hiển thị là đã gỡ. \\
 429, 5xx, mạng & Auth giới hạn gửi. Nguồn giới hạn hoặc tạm lỗi được Edge trả 503 \code{provider_busy}. Mất mạng có thể không có HTTP status. & Hiển thị chờ gửi lại hoặc Thử lại. Giữ phiên và dữ liệu biểu mẫu đang mở. \\
 Lỗi Auth theo mã SDK & \code{invalid_credentials}, \code{email_not_confirmed}, \code{otp_expired}, \code{over_email_send_rate_limit}, v.v. & Hiển thị nội dung tiếng Việt. Nếu email chưa xác nhận, vào S09 và có thể gửi lại. Không tiết lộ tình trạng tồn tại tài khoản qua thông báo đăng ký. \\
+Đăng nhập Google & Người dùng đóng trình duyệt. Địa chỉ trả về sai scheme, host, đường dẫn hoặc thiếu \code{code}. A28, A29 trả lỗi. & Đóng trình duyệt thì giữ S08, không báo lỗi. Các trường hợp còn lại hiện “Không đăng nhập được bằng Google. Hãy thử lại.” \\
+Lưu trên thiết bị & SQLite không đọc hoặc ghi được khi tải bản tin, sửa playlist hay ghi lịch sử. & Tải bản tin báo “Tải xuống thất bại”. Playlist hiện hộp thoại lỗi. Lỗi ghi lịch sử được bỏ qua để nhạc và video vẫn phát. \\
 \bottomrule
 \end{longtable}
 \normalsize

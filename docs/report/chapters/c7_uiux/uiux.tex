@@ -115,8 +115,10 @@ Hình~\ref{fig:navigation} cho thấy ba tab chính và đường vào từng m�
 \node[flowbox,text width=4cm,below=of lib] (gate) {Khách được mời đăng nhập\\Có phiên thì mở mục đã lưu};
 \node[flowbox,text width=4cm,below=of gate] (mini) {Thanh phát thu gọn\\nằm trên thanh tab};
 \node[flowbox,text width=4cm,below=of mini] (player) {S06 · Đang phát\\mở dạng modal};
-\node[flowbox,text width=4cm,below=of acc] (auth) {S08/S09\\Đăng nhập, đăng ký, OTP};
+\node[flowbox,text width=4cm,below=of player] (mine) {S16 · Bản tin ngoại tuyến\\S17 · Playlist của tôi};
+\node[flowbox,text width=4cm,below=of acc] (auth) {S08/S09/S15\\Đăng nhập, đăng ký, OTP,\\khôi phục mật khẩu};
 \node[flowbox,text width=4cm,below=of auth] (admin) {S12/S13/S14\\Quản lý, soạn tin, thêm URL};
+\node[flowbox,text width=4cm,below=of admin] (history) {S18 · Lịch sử nghe và xem};
 \draw[flowedge] (root)--(home);
 \draw[flowedge] (root)--(lib);
 \draw[flowedge] (root)--(acc);
@@ -126,51 +128,63 @@ Hình~\ref{fig:navigation} cho thấy ba tab chính và đường vào từng m�
 \draw[flowedge] (lib)--(gate);
 \draw[flowedge] (acc)--(auth);
 \draw[flowedge] (acc.east)--++(3mm,0)|- node[pos=.66,flowlabel]{Admin} (admin.east);
+\draw[flowedge] (acc.east)--++(6mm,0)|-(history.east);
 \draw[flowedge] (mini)--(player);
+\draw[flowedge] (player)--node[flowlabel,left]{Thêm vào playlist}(mine);
+\draw[flowedge] (lib.east)--++(4mm,0)|-(mine.east);
 \end{tikzpicture}
-\caption{Kiến trúc thông tin và đường vào màn hình theo vai trò}
+\caption[Kiến trúc thông tin và đường vào màn hình theo vai trò]{Kiến trúc thông tin và đường vào màn hình theo vai trò. S15--S18 được thêm sau bản MVP. S17 và S18 cần phiên đăng nhập.}
 \label{fig:navigation}
 \end{figure}
 
 \subsection{Các màn hình}
 \label{sec:ui-screens}
-Các hình dưới là ảnh chụp ứng dụng chạy trên AVD \code{Medium_Phone_API_37.0}, dùng bộ dữ liệu thử ở Mục~\ref{sec:test-env}. Mã S01--S14 dùng để đối chiếu với luồng nghiệp vụ và Bảng~\ref{tab:trang-thai-man-hinh}.
+Các hình dưới là ảnh chụp ứng dụng chạy trên máy ảo Android 17 (API 37), dùng bộ dữ liệu thử ở Mục~\ref{sec:test-env}. Mã S01--S18 dùng để đối chiếu với luồng nghiệp vụ và Bảng~\ref{tab:trang-thai-man-hinh}.
 
 \begin{figure}[H]
 \centering
 \appshot[8.6cm]{figures/app/s01-home.jpg}{S01 · Trang chủ}\hfill\appshot[8.6cm]{figures/app/s02-videos.jpg}{S02 · Video}\hfill\appshot[8.6cm]{figures/app/s03-video.jpg}{S03 · Chi tiết video}
-\caption[Màn hình Trang chủ và xem video]{Màn hình Trang chủ và xem video. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\caption[Màn hình Trang chủ và xem video]{Màn hình Trang chủ và xem video.}
 \label{fig:ui-home}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\appshot[8.6cm]{figures/app/s04-music.jpg}{S04 · Nhạc}\hfill\appshot[8.6cm]{figures/app/s06-now-playing.jpg}{S06 · Đang phát}\hfill\appshot[8.6cm]{figures/app/s06-notification-controls.jpg}{Điều khiển trên thanh thông báo}
-\caption[Màn hình nghe nhạc và điều khiển trên thanh thông báo]{Màn hình nghe nhạc và điều khiển trên thanh thông báo. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\appshot[8.6cm]{figures/app/s04-music.jpg}{S04 · Nhạc}\hfill\appshot[8.6cm]{figures/app/s06-now-playing-v2.png}{S06 · Đang phát}\hfill\appshot[8.6cm]{figures/app/s06-notification-controls.jpg}{Điều khiển trên thanh thông báo}
+\caption[Màn hình nghe nhạc và điều khiển trên thanh thông báo]{Màn hình nghe nhạc và điều khiển trên thanh thông báo.}
 \label{fig:ui-music}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\appshot[8.6cm]{figures/app/s05-articles.jpg}{S05 · Bản tin}\hspace{0.08\linewidth}\appshot[8.6cm]{figures/app/s11-article.jpg}{S11 · Đọc bản tin}
-\caption[Màn hình danh sách và đọc bản tin]{Màn hình danh sách và đọc bản tin. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\appshot[8.6cm]{figures/app/s05-articles.jpg}{S05 · Bản tin}\hspace{0.08\linewidth}\appshot[8.6cm]{figures/app/s11-article-v2.png}{S11 · Đọc bản tin}
+\caption[Màn hình danh sách và đọc bản tin]{Màn hình danh sách và đọc bản tin.}
 \label{fig:ui-articles}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\appshot[8.6cm]{figures/app/s07-account.jpg}{S07 · Tài khoản}\hfill\appshot[8.6cm]{figures/app/s08-sign-in.jpg}{S08 · Đăng nhập}\hfill\appshot[8.6cm]{figures/app/s09-verify.jpg}{S09 · Xác nhận email}
-\caption[Màn hình tài khoản và xác thực]{Màn hình tài khoản và xác thực. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\appshot[8.6cm]{figures/app/s07-account-v2.png}{S07 · Tài khoản}\hfill\appshot[8.6cm]{figures/app/s08-sign-in-v2.png}{S08 · Đăng nhập}\hfill\appshot[8.6cm]{figures/app/s09-verify.jpg}{S09 · Xác nhận email}
+\caption[Màn hình tài khoản và xác thực]{Màn hình tài khoản và xác thực.}
 \label{fig:ui-account}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\appshot[8.6cm]{figures/app/s10-library.jpg}{S10 · Thư viện}\hspace{0.08\linewidth}\appshot[8.6cm]{figures/app/s12-admin.jpg}{S12 · Quản lý nội dung}
+\appshot[8.6cm]{figures/app/s10-library-v2.png}{S10 · Thư viện}\hspace{0.08\linewidth}\appshot[8.6cm]{figures/app/s12-admin.jpg}{S12 · Quản lý nội dung}
 \par\medskip
 \appshot[8.6cm]{figures/app/s13-compose.jpg}{S13 · Soạn bản tin}\hspace{0.08\linewidth}\appshot[8.6cm]{figures/app/s14-add-link.jpg}{S14 · Thêm liên kết}
-\caption[Màn hình Thư viện và quản lý nội dung]{Màn hình Thư viện và quản lý nội dung. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\caption[Màn hình Thư viện và quản lý nội dung]{Màn hình Thư viện và quản lý nội dung.}
 \label{fig:ui-admin}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\appshot[8.6cm]{figures/app/s15-recover.png}{S15 · Khôi phục mật khẩu}\hspace{0.08\linewidth}\appshot[8.6cm]{figures/app/s16-offline.png}{S16 · Bản tin ngoại tuyến}
+\par\medskip
+\appshot[8.6cm]{figures/app/s17-playlists.png}{S17 · Playlist của tôi}\hspace{0.08\linewidth}\appshot[8.6cm]{figures/app/s18-history.png}{S18 · Lịch sử nghe và xem}
+\caption[Màn hình khôi phục mật khẩu, bản tin ngoại tuyến, playlist và lịch sử]{Màn hình khôi phục mật khẩu, bản tin ngoại tuyến, playlist và lịch sử.}
+\label{fig:ui-added}
 \end{figure}
 
 \begin{figure}[H]
@@ -178,7 +192,7 @@ Các hình dưới là ảnh chụp ứng dụng chạy trên AVD \code{Medium_P
 \appshot[8.6cm]{figures/app/state-s03-embed-error.jpg}{S03 · Lỗi nhúng video}\hfill\appshot[8.6cm]{figures/app/state-s04-offline.jpg}{S04 · Mất mạng khi tải}\hfill\appshot[8.6cm]{figures/app/state-s06-source-unavailable.jpg}{S06 · Nguồn nhạc lỗi}
 \par\medskip
 \appshot[8.6cm]{figures/app/state-s09-wrong-otp.jpg}{S09 · Mã OTP sai}\hfill\appshot[8.6cm]{figures/app/state-s10-withdrawn.jpg}{S10 · Mục đã gỡ}\hfill\appshot[8.6cm]{figures/app/state-s13-conflict.jpg}{S13 · Xung đột khi sửa}
-\caption[Một số trạng thái lỗi và ngoại lệ]{Một số trạng thái lỗi và ngoại lệ. Nguồn: ảnh chụp ứng dụng trên AVD \code{Medium_Phone_API_37.0}.}
+\caption[Một số trạng thái lỗi và ngoại lệ]{Một số trạng thái lỗi và ngoại lệ.}
 \label{fig:ui-states}
 \end{figure}
 
@@ -197,20 +211,26 @@ Các hình dưới là ảnh chụp ứng dụng chạy trên AVD \code{Medium_P
 \midrule\endhead
 S01 & Ba dải mới nhất, Xem tất cả và ba tab. & Một nhóm rỗng vẫn hiện tiêu đề và liên kết tới danh mục. Có tải, lỗi tải, kéo làm mới. \\
 S02/S04 & Tìm kiếm theo mảng, danh sách cuộn. & Từ khóa không có kết quả hiển thị thông báo cùng nút xóa tìm kiếm. Lỗi trang sau giữ các hàng đã tải. \\
-S03 & Vùng nhúng, tên kênh và Lưu. & Chưa phát, đang tải, phát, lỗi nhúng, đã gỡ. Nút Thử lại nằm ngoài vùng IFrame. \\
+S03 & Vùng nhúng, tên kênh và Lưu. & Chưa phát, đang tải, phát, lỗi nhúng, đã gỡ. Nút Thử lại nằm ngoài vùng IFrame. Khi có phiên, video đang phát được ghi vào lịch sử. Không đọc được trạng thái lưu thì nút Lưu đổi thành Thử tải lại trạng thái lưu. \\
 S05 & Tìm theo tiêu đề, chọn chuyên mục, danh sách. & Tất cả hoặc một trong năm chuyên mục. Rỗng và lỗi tải giữ bộ lọc. \\
-S06 & Điều khiển, ảnh bài, lưu, nguồn và giấy phép. & Tạm dừng, tải đệm, đang phát, giữ vị trí khi nhường video, hết danh sách, lỗi nguồn. \\
-S07/S08 & Trạng thái phiên. Đăng nhập/đăng ký hoặc đăng xuất. & Nút Quản lý nội dung chỉ xuất hiện khi A12 trả admin. Sai mật khẩu hoặc dữ liệu biểu mẫu có nhắc tại chỗ. \\
-S09 & Nhập một mã, Xác nhận, Gửi lại và Hủy. & Mã thiếu, mã sai/hết hạn, đang gửi, thời gian chờ, lỗi SMTP/mạng. \\
-S10 & Bốn bộ lọc, danh sách mục lưu, Bỏ lưu. & Khách được mời đăng nhập. Phiên mới tải dữ liệu riêng. Mục gỡ dùng “Video đã được gỡ”, “Bài hát đã được gỡ” hoặc “Bản tin đã được gỡ”. \\
-S11 & Bìa, ngày, tiêu đề, nội dung đầy đủ, đơn vị và nguồn nếu có. & Bài gỡ khi tải lại chỉ hiện trạng thái không khả dụng. Lỗi ảnh có hình giữ chỗ. \\
+S06 & Điều khiển, ảnh bài, lưu, nguồn và giấy phép. Nút Thêm vào playlist mở S17. & Tạm dừng, tải đệm, đang phát, giữ vị trí khi nhường video, hết danh sách, lỗi nguồn. \\
+S07/S08 & Trạng thái phiên. Đăng nhập/đăng ký hoặc đăng xuất. S07 có nút Lịch sử nghe và xem. S08 có Quên mật khẩu? và Tiếp tục với Google. & Nút Quản lý nội dung chỉ xuất hiện khi A12 trả admin. Sai mật khẩu hoặc dữ liệu biểu mẫu có nhắc tại chỗ. S08 hiện tên mục đang chờ lưu. Back hệ thống hủy yêu cầu lưu. Đăng nhập Google lỗi có thông báo tại chỗ. \\
+S09 & Nhập một mã, Xác nhận, Gửi lại và Hủy. & Mã thiếu, mã sai/hết hạn, đang gửi, thời gian chờ, lỗi SMTP/mạng. Thời gian chờ tính lại khi quay về từ ứng dụng email. Vào từ đăng nhập khi email chưa xác nhận thì gửi lại được ngay. \\
+S10 & Bốn bộ lọc, danh sách mục lưu, Bỏ lưu. Nút Bản tin ngoại tuyến cho mọi người dùng, nút Playlist của tôi khi có phiên. & Khách được mời đăng nhập. Phiên mới tải dữ liệu riêng. Mục gỡ dùng “Video đã được gỡ”, “Bài hát đã được gỡ” hoặc “Bản tin đã được gỡ”. \\
+S11 & Bìa, ngày, tiêu đề, nội dung đầy đủ, đơn vị và nguồn nếu có. Nút Tải để đọc ngoại tuyến. & Bài gỡ khi tải lại chỉ hiện trạng thái không khả dụng. Lỗi ảnh có hình giữ chỗ. Tải xong nút đổi thành Đã tải về máy. Lỗi ghi báo “Tải xuống thất bại”. \\
 S12 & Lọc loại, trạng thái, thao tác theo từng mục. & Xác nhận trước khi gỡ. Thành công làm mới danh sách. Hết quyền quay về Tài khoản. \\
-S13 & Chọn ảnh hệ thống, nhập nội dung và đăng/sửa. & Lỗi bắt buộc sát trường. Tải ảnh/ghi đang chờ chống bấm lặp. Ghi lỗi giữ biểu mẫu. \\
-S14 & Dán URL, Xem trước, Thêm. & Đổi URL xóa bản xem trước cũ. Mục đã có báo trùng. Mục đã gỡ có đường tới S12 để phục hồi. \\
+S13 & Chọn ảnh hệ thống, nhập nội dung và đăng/sửa. & Lỗi bắt buộc sát trường. Tải ảnh/ghi đang chờ chống bấm lặp. Ghi lỗi giữ biểu mẫu. Tải lại nền hoặc tải lại sau xung đột gặp lỗi vẫn giữ phần đang soạn. \\
+S14 & Dán URL, Xem trước, Thêm. & Đổi URL xóa bản xem trước cũ và bỏ qua kết quả xem trước đến muộn. Chỉ thêm đúng URL đang được xem trước. Mục đã có báo trùng. Mục đã gỡ có đường tới S12 để phục hồi. \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textbf{Màn bổ sung sau bản MVP}} \\
+S15 & Khôi phục mật khẩu: email, mã khôi phục, mật khẩu mới. Mở từ S08. & Email sai định dạng, đang gửi, mã thiếu, mã sai/hết hạn, Gửi lại mã, mật khẩu dưới 8 ký tự. Đổi xong về S07. \\
+S16 & Bản tin ngoại tuyến: danh sách bản đã tải, màn đọc tiêu đề, toàn văn, đơn vị và Xóa bản tải xuống. Mở từ S10. & Đọc được khi mất mạng. Chưa có bản tải thì hiện thông báo trống. Lỗi đọc có nút Thử tải lại. Lỗi xóa có thông báo. \\
+S17 & Playlist của tôi: tên playlist mới, Tạo playlist, danh sách playlist và bài, Phát, Bỏ, Xóa playlist. Mở từ S10 hoặc S06. & Chưa có phiên thì nhắc đăng nhập. Mở từ S06 thì mỗi playlist có nút Thêm bài đang phát, tắt khi bài đã có. Lỗi tải bài có nút Thử tải lại. Lỗi ghi có hộp thoại. \\
+S18 & Lịch sử nghe và xem: danh sách mục, Xóa lịch sử. Mở từ S07. & Chưa có lịch sử thì hiện thông báo trống. Chọn bài hát thì phát ngay, chọn video thì mở S03. Lỗi xóa có hộp thoại. \\
 \bottomrule
 \end{longtable}
 \normalsize
 
 \subsection{Khả năng tiếp cận}
 \label{sec:a11y}
-Mục tiêu tương phản chữ thường là tối thiểu 4,5:1 và vùng chạm nhỏ nhất 48~dp mỗi cạnh. Phóng to chữ theo hệ thống bằng bố cục co giãn và xuống dòng. Các nút chỉ có biểu tượng được đặt nhãn và vai trò để TalkBack đọc rõ. Trạng thái lưu, lỗi và mục bị gỡ cần thể hiện bằng chữ hoặc nhãn cùng màu. Mã OTP dùng một trường có nhãn, cho dán đủ mã và giữ số 0 đầu. Tải, lưu và lỗi có phản hồi tại vị trí thao tác. Khi lỗi xảy ra, giữ nội dung đã điền và chuyển tiêu điểm đến thông báo liên quan. Giữ điều khiển phụ đề của YouTube nếu nguồn có phụ đề.\citep{androida11y,co3043ch2}
+Mục tiêu tương phản chữ thường là tối thiểu 4,5:1 và vùng chạm nhỏ nhất 48~dp mỗi cạnh. Phóng to chữ theo hệ thống bằng bố cục co giãn và xuống dòng. Các nút chỉ có biểu tượng được đặt nhãn và vai trò để TalkBack đọc rõ. Trạng thái lưu, lỗi và mục bị gỡ cần thể hiện bằng chữ hoặc nhãn cùng màu. Mã OTP dùng một trường có nhãn, cho dán đủ mã và giữ số 0 đầu. Tải, lưu và lỗi có phản hồi tại vị trí thao tác. Khi lỗi xảy ra, giữ nội dung đã điền và chuyển tiêu điểm đến thông báo liên quan. Giữ điều khiển phụ đề của YouTube nếu nguồn có phụ đề.\citep{androida11y,co3043ch2} Các màn S15--S18 dùng lại nút và ô nhập có nhãn của bộ thành phần chung. Nhóm chưa kiểm các màn này bằng TalkBack.

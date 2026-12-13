@@ -22,7 +22,9 @@ Võ Quốc Phong & Lược đồ PostgreSQL, RLS, RPC và dữ liệu seed. API 
 \end{tabularx}
 \end{table}
 
-Nhóm quản lý mã nguồn bằng Git trên GitHub. Mỗi đầu việc có một nhánh riêng (\route{feat/backend-foundation}, \route{feat/content-api}, \route{feat/mobile-content}, \route{feat/acceptance}) và được gộp vào \code{main} qua pull request. Khi một thay đổi chạm cả ứng dụng lẫn Supabase, hai người phụ trách thống nhất cách gọi API và dữ liệu thử trước khi gộp. Nhóm có dùng trợ lý lập trình AI để soạn mã và tài liệu. Kết quả được kiểm chứng bằng các tầng kiểm thử ở Mục~\ref{sec:test-strategy}.
+Các thay đổi sau nghiệm thu (pull request \#6--\#13, \#15--\#20) do \DIEN{thành viên phụ trách các pull request sau nghiệm thu} thực hiện.
+
+Nhóm quản lý mã nguồn bằng Git trên GitHub. Mỗi đầu việc có một nhánh riêng (\route{feat/backend-foundation}, \route{feat/content-api}, \route{feat/mobile-content}, \route{feat/acceptance}) và được gộp vào \code{main} qua pull request. Sau nghiệm thu, mỗi bản sửa lỗi và chức năng bổ sung cũng có nhánh riêng, ví dụ \route{fix/otp-resend-time}, \route{feat/google-signin} và \route{ci/mobile-checks}. Từ pull request \#13, GitHub Actions kiểm tra kiểu, ESLint và Jest trước khi gộp. Khi một thay đổi chạm cả ứng dụng lẫn Supabase, hai người phụ trách thống nhất cách gọi API và dữ liệu thử trước khi gộp. Nhóm có dùng trợ lý lập trình AI để soạn mã và tài liệu. Kết quả được kiểm chứng bằng các tầng kiểm thử ở Mục~\ref{sec:test-strategy}.
 
 \subsection{Tiến độ theo tuần}
 \label{sec:pm-schedule}
@@ -42,7 +44,7 @@ Bảng~\ref{tab:pm-schedule} tóm tắt tiến độ. Dự án chia hai giai đo
 3 & 17/11--23/11 & Rút gọn phạm vi MVP còn ba mảng nội dung và Thư viện. Viết ca sử dụng, yêu cầu phi chức năng và hợp đồng API A01--A24. & 11 ca sử dụng, 24 API, 18 ca kiểm thử. \\
 4 & 24/11--30/11 & Chuyển thiết bị mục tiêu sang Android. Thiết kế 14 màn trên Figma. Khởi tạo kho mã, dự án Expo và Supabase cục bộ. & Mẫu giao diện S01--S14. Kho mã trên GitHub (29/11). \\
 5 & 01/12--07/12 & Mốc 1: dựng môi trường và thử phần rủi ro. Thử YouTube nhúng trong WebView, phát Jamendo khi chạy nền và gửi OTP trên AVD. & Cả nhóm chạy được ứng dụng trên AVD. Các tích hợp rủi ro chạy được ở mức thử nghiệm. \\
-6 & 08/12--14/12 & Mốc 2: hiện thực RPC, năm Edge Functions và 14 màn hình (10/12). Mốc 3: nghiệm thu TC01--TC18, sửa lỗi, viết README (11/12). Bổ sung unit test và hoàn thiện báo cáo (12/12). & Pull request \#1 và \#2 được gộp. 18/18 ca kiểm thử đạt. \\
+6 & 08/12--14/12 & Mốc 2: hiện thực RPC, năm Edge Functions và 14 màn hình (10/12). Mốc 3: nghiệm thu TC01--TC18, sửa lỗi, viết README (11/12). Bổ sung unit test và hoàn thiện báo cáo (12/12). Sau nghiệm thu: sửa bảy lỗi, thêm CI, năm chức năng và tác vụ làm mới YouTube (12/12). & Pull request \#1 và \#2 được gộp. 18/18 ca kiểm thử đạt. Pull request \#6--\#13, \#15--\#20 được gộp. CI đạt 27/27 ca Jest. \\
 \bottomrule
 \end{longtable}
 
@@ -61,8 +63,8 @@ Bảng~\ref{tab:pm-changes} ghi các thay đổi so với kế hoạch ban đầ
 \midrule\endhead
 Nền tảng & Tiếp tục mã mẫu Flutter và Dart & React Native, TypeScript và Expo development build & Ứng dụng và Edge Functions dùng chung TypeScript. \code{expo-audio} có sẵn phát nền và điều khiển màn khóa (Mục~\ref{sec:platform}). \\
 Thiết bị mục tiêu & iPhone, phát hành thử qua TestFlight & Android, nghiệm thu trên Android Studio Emulator & AVD chạy được trên Windows, Linux và macOS. Bản iPhone cần máy Mac và tài khoản Apple Developer để build và phát hành thử. \\
-Phạm vi & Có đếm giờ tập trung, lịch sử học, danh sách phát tự tạo và cá nhân hóa & Ba mảng Video, Nhạc, Bản tin và Thư viện cá nhân & Dồn thời gian cho các tác vụ cốt lõi. Các chức năng còn lại chuyển sang hướng phát triển (Mục~\ref{sec:future}). \\
-Tài khoản & Chỉ email trường trong danh sách được duyệt & Email bất kỳ, xác nhận bằng OTP & Không phụ thuộc hệ thống tài khoản của trường. SSO là hướng phát triển. \\
+Phạm vi & Có đếm giờ tập trung, lịch sử học, danh sách phát tự tạo và cá nhân hóa & Ba mảng Video, Nhạc, Bản tin và Thư viện cá nhân. Sau nghiệm thu bổ sung playlist tự tạo, lịch sử nghe, xem và bản tin ngoại tuyến, lưu trên thiết bị & Dồn thời gian cho các tác vụ cốt lõi. Các chức năng còn lại chuyển sang hướng phát triển (Mục~\ref{sec:future}). \\
+Tài khoản & Chỉ email trường trong danh sách được duyệt & Email bất kỳ, xác nhận bằng OTP. Sau nghiệm thu bổ sung khôi phục mật khẩu và đăng nhập Google & Không phụ thuộc hệ thống tài khoản của trường. Google dùng nhà cung cấp OAuth có sẵn của Supabase Auth. \\
 Gửi email OTP & SMTP hoạt động cho mọi lần gửi & Mailpit khi phát triển, Gmail SMTP cho TC08 & Chưa có tên miền riêng để cấu hình dịch vụ thư giao dịch. \\
 Thử tính khả dụng & Thử với người dùng trước khi bàn giao & Chưa thực hiện & Không đủ thời gian sau nghiệm thu chức năng (Mục~\ref{sec:ux-test}). \\
 \bottomrule
@@ -85,7 +87,7 @@ YouTube từ chối nhúng (lỗi 153, 101, 150) & Trung bình / cao & Thử nh�
 Giới hạn SMTP, thư vào Thư rác & Cao / trung bình & Mailpit khi phát triển. Auth giới hạn 30 thư mỗi giờ. Gmail SMTP với App Password khi cần hộp thư thật. & TC08 đạt. Hai trong sáu thư bị xếp vào Thư rác. Bản phát hành cần dịch vụ thư giao dịch có SPF và DKIM. \\
 Jamendo mất stream & Trung bình / trung bình & A13 xin URL mới ngay trước khi phát. Nguồn lỗi trả 422 \code{source_unavailable}. Trình phát bỏ qua bài lỗi khi tự chuyển bài, mục vẫn nằm trong danh mục. & TC16 đạt. Trình phát báo nguồn không khả dụng. \\
 Android dừng phát nền & Cao / cao & Thử phát nền trên AVD từ mốc 1. Dùng \code{expo-audio} với foreground service và điều khiển màn khóa. & TC06 phát hiện Android 12+ từ chối khởi động lại service khi chuyển bài ở nền. Đã sửa (Mục~\ref{sec:test-bugs}), nhạc phát nền hơn 3 phút. \\
-Lộ khóa nhà cung cấp & Trung bình / cao & Khóa chỉ nằm trong secrets của Edge Functions. Tệp \route{.env} bị \route{.gitignore} chặn, \route{.env.example} chỉ chứa giá trị mẫu. & Một commit từng đưa khóa thật vào \route{.env.example}. Nhóm đã đưa tệp về giá trị mẫu. \\
+Lộ khóa nhà cung cấp & Trung bình / cao & Khóa chỉ nằm trong secrets của Edge Functions và tệp môi trường quyền 0600 của tác vụ làm mới YouTube. Tệp \route{.env} bị \route{.gitignore} chặn, \route{.env.example} chỉ chứa giá trị mẫu. & Một commit từng đưa khóa thật vào \route{.env.example}. Nhóm đã đưa tệp về giá trị mẫu. \\
 \bottomrule
 \end{longtable}
 

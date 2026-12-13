@@ -4,7 +4,7 @@ Chương này nêu công nghệ và phiên bản, cấu trúc mã nguồn, cách
 
 \subsection{Công nghệ và phiên bản}
 \label{sec:deploy-versions}
-Bảng~\ref{tab:versions} nêu phiên bản thực tế của các thành phần chính. Phiên bản thư viện lấy từ \route{mobile/package-lock.json}. Phiên bản Supabase CLI lấy từ các lệnh trong \route{README.md}, phiên bản Deno lấy từ \route{supabase/config.jsonc}.
+Bảng~\ref{tab:versions} nêu phiên bản thực tế của các thành phần chính. Phiên bản thư viện lấy từ \route{mobile/package-lock.json}. Phiên bản Supabase CLI lấy từ các lệnh trong \route{README.md}, phiên bản Deno lấy từ \route{supabase/config.jsonc}. Phiên bản Node.js của CI lấy từ \route{.github/workflows/mobile-checks.yml}, phiên bản psycopg lấy từ \route{ops/youtube/README.md}.
 
 \begin{longtable}{@{}L{4.75cm}L{3.6cm}L{\dimexpr\linewidth-4.75cm-3.6cm-4\tabcolsep\relax}@{}}
 \caption{Công nghệ và phiên bản}\label{tab:versions}\\
@@ -24,31 +24,44 @@ Expo SDK & 58 (gói \code{expo} 58.1.0) & Development build và các thư viện
 \code{@supabase/supabase-js} & 2.119.2 & Gọi Auth, RPC, Storage và Edge Functions. \\
 \code{@tanstack/react-query} & 5.108.7 & Lưu đệm dữ liệu đọc từ máy chủ. \\
 \code{expo-secure-store} & 58.0.3 & Lưu phiên đăng nhập. \\
+\code{expo-sqlite} & 58.0.19 & Lưu bản tin đã tải, playlist và lịch sử trên thiết bị (thêm sau bản MVP). \\
+\code{expo-web-browser} & 58.1.0 & Mở trình duyệt để đăng nhập Google (thêm sau bản MVP). \\
 Supabase CLI & 3.4.0 & Chạy Supabase cục bộ, migration, seed và Edge Functions. \\
 Deno (Edge Runtime) & 2 (\code{deno_version}, chỉ ghi số chính) & Chạy Edge Functions. \\
+Node.js trên GitHub Actions & 24 & Chạy kiểm tra kiểu, ESLint và Jest trong CI. \\
+\code{psycopg} & từ 3.2, dưới 4 & Kết nối PostgreSQL trong tác vụ làm mới YouTube. \\
 Android SDK & compileSdk 37, targetSdk 36, minSdk 24 & Giá trị mặc định của React Native 0.88.1; mã nguồn không đặt riêng. \\
 \bottomrule
 \end{longtable}
 
 \subsection{Cấu trúc mã nguồn}
 \label{sec:deploy-tree}
-Mã nguồn gồm ứng dụng Android trong \route{mobile/}, cấu hình và mã máy chủ trong \route{supabase/}, và tài liệu trong \route{docs/}. Cây dưới đây liệt kê các thư mục chính.
+Mã nguồn gồm ứng dụng Android trong \route{mobile/}, cấu hình và mã máy chủ trong \route{supabase/}, tác vụ vận hành trong \route{ops/}, quy trình CI trong \route{.github/} và tài liệu trong \route{docs/}. Cây dưới đây liệt kê các thư mục chính.
 
 \begin{contract}
 campus-beat/
+|-- .github/workflows/
+|   `-- mobile-checks.yml         # CI: tsc, ESLint, Jest
 |-- mobile/                       # ứng dụng React Native, Expo
-|   |-- app.json                  # cấu hình Expo, plugin expo-audio, expo-secure-store
+|   |-- app.json                  # cấu hình Expo, plugin expo-audio, expo-secure-store,
+|   |                             # expo-sqlite, expo-web-browser
 |   |-- package.json              # thư viện và lệnh npm
+|   |-- tests/                    # 6 test hồi quy cho màn hình và PlayerProvider
 |   `-- src/
 |       |-- app/                  # màn hình theo tệp (expo-router)
 |       |   |-- _layout.tsx       # layout gốc, gắn provider
 |       |   |-- (tabs)/           # ba tab Trang chủ, Thư viện, Tài khoản
-|       |   |-- auth/             # S08, S09
+|       |   |-- auth/             # S08, S09, S15 (recover.tsx)
 |       |   |-- admin/            # S12-S14, chặn theo vai trò
-|       |   `-- player.tsx        # S06, mở dạng modal
+|       |   |-- player.tsx        # S06, mở dạng modal
+|       |   |-- offline.tsx       # S16
+|       |   |-- playlists.tsx     # S17
+|       |   `-- history.tsx       # S18
 |       |-- components/           # thẻ, trình phát YouTube, thanh phát thu gọn, theme
 |       |-- providers/            # AuthProvider, PlayerProvider
-|       `-- lib/                  # client Supabase, gọi API, luồng xác thực
+|       `-- lib/                  # client Supabase, gọi API, luồng xác thực,
+|                                 # hàng đợi, lưu bản tin và lịch sử trên thiết bị
+|-- ops/youtube/                  # tác vụ làm mới metadata YouTube, unit systemd
 |-- supabase/
 |   |-- config.jsonc              # Auth, Storage, verify_jwt của từng hàm
 |   |-- migrations/               # 3 migration: lược đồ, vai trò, RPC
@@ -61,7 +74,7 @@ campus-beat/
 |   |   `-- admin-add-media/      # A20
 |   |-- seed.sql                  # dữ liệu thử, tài khoản thử và quyền admin
 |   |-- covers/                   # ảnh bìa mẫu của seed
-|   |-- templates/                # mẫu thư OTP
+|   |-- templates/                # mẫu thư OTP xác nhận và khôi phục
 |   `-- tests/                    # test pgTAP
 `-- docs/
     |-- report/                   # báo cáo LaTeX
@@ -76,13 +89,25 @@ Vai trò của các provider và layout gốc nêu ở Mục~\ref{sec:arch-overv
 \label{sec:impl-player}
 Nhạc Jamendo và video YouTube dùng hai trình phát độc lập. Nếu không điều phối, hai nguồn có thể phát cùng lúc.
 
-Màn S03 (\route{app/(tabs)/(home,library)/video/[id].tsx}) nhận sự kiện trạng thái từ IFrame qua \code{postMessage}. Khi trạng thái là \code{playing}, màn gọi \code{yieldToVideo()} của \code{PlayerProvider} trong \route{providers/player.tsx}. Hàm này tạm dừng nhạc nếu đang phát và bật cờ \code{videoHolding} (Đoạn mã~\ref{lst:player}). Khi cờ bật, \code{toggle}, \code{next}, \code{previous} và \code{resumeAfterVideo} trả về ngay. Nút phát trên thanh phát thu gọn và màn Đang phát cũng bị vô hiệu. Khi rời S03, khi ứng dụng xuống nền hoặc khi IFrame báo lỗi, màn gọi \code{releaseVideo()} để tắt cờ. Nhạc vẫn dừng cho tới khi người dùng bấm Phát tiếp.
+Màn S03 (\route{app/(tabs)/(home,library)/video/[id].tsx}) nhận sự kiện trạng thái từ IFrame qua \code{postMessage}. Khi trạng thái là \code{playing}, màn gọi \code{yieldToVideo()} của \code{PlayerProvider} trong \route{providers/player.tsx}. Hàm này tạm dừng nhạc nếu đang phát và bật cờ \code{videoHolding} (Đoạn mã~\ref{lst:player}). Khi cờ bật, \code{toggle}, \code{next}, \code{previous} và \code{resumeAfterVideo} trả về ngay. Nút phát trên thanh phát thu gọn và màn Đang phát cũng bị vô hiệu. Khi video tạm dừng hoặc phát hết, khi IFrame báo lỗi, khi rời S03 hoặc khi ứng dụng xuống nền, màn gọi \code{releaseVideo()} để tắt cờ. Nhạc vẫn dừng cho tới khi người dùng bấm Phát tiếp.
+
+Sau đợt nghiệm thu, nhóm sửa hai lỗi trong phần này. Thứ nhất, \code{releaseVideo} từng được tạo lại mỗi khi trạng thái trình phát đổi. Màn S03 đăng ký hàm này trong \code{useFocusEffect}, nên mỗi lần trình phát cập nhật, hàm dọn dẹp chạy và nhả quyền phát dù video vẫn đang phát. Nay \code{releaseVideo} được bọc trong \code{useCallback} để giữ nguyên qua các lần render. Thứ hai, \code{load()} từng gọi \code{player.play()} ngay khi A13 trả URL mà không kiểm tra video. Nếu video bắt đầu phát khi bài nhạc còn đang tải, nhạc phát chồng lên video. Nay mỗi lần \code{yieldToVideo()} tăng bộ đếm \code{videoSession}. \code{load()} ghi lại giá trị bộ đếm lúc bắt đầu. Khi URL về, nếu bộ đếm đã đổi thì bài chỉ được chuẩn bị, không phát, và cờ \code{yieldedToVideo} bật để màn hình mời Phát tiếp. Hai test trong \route{mobile/tests/track-stream.test.jsx} kiểm trường hợp video vẫn mở và trường hợp người dùng đã rời video trước khi A13 trả về. Ca kiểm thử liên quan: TC07.
 
 \begin{codelisting}
-\caption{\route{mobile/src/providers/player.tsx}: nhường phát cho video}
+\caption{\route{mobile/src/providers/player.tsx}: nhường phát cho video (rút gọn)}
 \label{lst:player}
 \begin{contract}
+const load = useCallback(async (queue, startIndex, startAuto) => {
+  if (stateRef.current.videoHolding) return;
+  const videoAtStart = videoSession.current;
+  …
+        const interrupted = videoAtStart !== videoSession.current;
+        if (!interrupted) player.play();
+        setState((previous) => ({ ...previous, phase: 'ready', notice,
+                                  yieldedToVideo: interrupted }));
+  …
 yieldToVideo: () => {
+  videoSession.current += 1;
   const wasPlaying = player.playing;
   if (wasPlaying) player.pause();
   setState((previous) => ({
@@ -91,19 +116,14 @@ yieldToVideo: () => {
     yieldedToVideo: previous.yieldedToVideo || wasPlaying,
   }));
 },
-releaseVideo: () => {
-  setState((previous) => (previous.videoHolding ? { ...previous, videoHolding: false } : previous));
-},
 \end{contract}
 \end{codelisting}
-
-Hạn chế đã biết: hàm \code{load()} trong \route{providers/player.tsx} gọi \code{player.play()} ngay khi A13 trả URL phát mà không kiểm tra \code{videoHolding}. Nếu video bắt đầu phát khi một bài nhạc còn đang tải, nhạc có thể phát chồng lên video. Ca kiểm thử liên quan: TC07.
 
 \subsubsection{Lưu chờ sau xác thực OTP}
 \label{sec:impl-pending}
 Khách có thể bấm Lưu khi chưa có phiên. Ứng dụng cần giữ yêu cầu này qua bước đăng nhập hoặc đăng ký OTP, rồi lưu đúng mục và quay về đúng màn.
 
-Nút Lưu (\route{components/save-button.tsx}) gọi \code{setPendingSave} với ID, loại và tiêu đề mục rồi mở S08. \code{AuthProvider} trong \route{providers/auth.tsx} giữ yêu cầu này trong state và một ref, không ghi xuống bộ nhớ thiết bị. Khi S08 hoặc S09 nhận phiên, \code{useCompleteAuth} trong \route{lib/auth-flow.ts} lấy yêu cầu bằng \code{takePendingSave()} và gọi RPC \code{save_item}. Trạng thái Đã lưu chỉ được cập nhật khi máy chủ trả kết quả. Lỗi 404 báo mục không còn khả dụng, lỗi khác giữ phiên và mời Thử lưu lại. Sau đó hàm đóng các màn \route{auth/} ở đỉnh ngăn xếp để về đúng màn đã mở luồng, kể cả màn Đang phát dạng modal. Ý định lưu bị xóa khi người dùng hủy (\code{useCancelAuth} đặt về \code{null}), khi đăng xuất (\code{signOut} đặt về \code{null}) và khi đóng hẳn ứng dụng, vì state trong bộ nhớ mất theo tiến trình. Ca kiểm thử liên quan: TC09, TC10.
+Nút Lưu (\route{components/save-button.tsx}) gọi \code{setPendingSave} với ID, loại và tiêu đề mục rồi mở S08. \code{AuthProvider} trong \route{providers/auth.tsx} giữ yêu cầu này trong state và một ref, không ghi xuống bộ nhớ thiết bị. Khi S08 hoặc S09 nhận phiên, \code{useCompleteAuth} trong \route{lib/auth-flow.ts} lấy yêu cầu bằng \code{takePendingSave()} và gọi RPC \code{save_item}. Trạng thái Đã lưu chỉ được cập nhật khi máy chủ trả kết quả. Lỗi 404 báo mục không còn khả dụng, lỗi khác giữ phiên và mời Thử lưu lại. Sau đó hàm đóng các màn \route{auth/} ở đỉnh ngăn xếp để về đúng màn đã mở luồng, kể cả màn Đang phát dạng modal. Ý định lưu bị xóa khi người dùng hủy (\code{useCancelAuth} đặt về \code{null}), khi đăng xuất (\code{signOut} đặt về \code{null}) và khi đóng hẳn ứng dụng, vì state trong bộ nhớ mất theo tiến trình. Sau nghiệm thu, nhóm thêm trường hợp Back hệ thống. Trước đó, khách bấm Back ở S08 rồi đăng nhập từ tab Tài khoản thì yêu cầu lưu cũ vẫn còn. Nay S08 đăng ký \code{BackHandler} trong \code{useFocusEffect}, đặt yêu cầu về \code{null} rồi trả \code{false} để bộ điều hướng tự quay lại. Vì listener chỉ sống khi S08 có tiêu điểm, chuyển sang S09 vẫn giữ yêu cầu. Đăng nhập Google cũng gọi \code{useCompleteAuth} sau khi có phiên nên tiếp tục yêu cầu lưu như đăng nhập bằng mật khẩu. Ca kiểm thử liên quan: TC09, TC10.
 
 \subsubsection{Chống ghi trùng ở RPC}
 \label{sec:impl-rpc}
@@ -156,6 +176,49 @@ Không tải được trình phát & \code{network} & Không tải được trì
 \bottomrule
 \end{longtable}
 
+\subsubsection{Lưu dữ liệu theo tài khoản trên thiết bị}
+\label{sec:impl-local}
+Playlist và lịch sử phải tách theo tài khoản dù cùng nằm trên một thiết bị. Lịch sử không được làm gián đoạn việc phát khi bộ nhớ đầy.
+
+\route{lib/history.ts} và \route{app/playlists.tsx} ghép ID tài khoản vào tên khóa (Bảng~\ref{tab:du-lieu-thiet-bi}). Màn S17 và S18 nhận ID từ \code{useAuth()} và dựng lại thành phần theo \code{key={userId}}, nên đổi tài khoản thì danh sách cũ không còn trên màn. Lịch sử bỏ mục trùng, đưa mục vừa phát lên đầu và cắt còn 100 mục (Đoạn mã~\ref{lst:history}). \code{PlayerProvider} chỉ ghi khi trình phát báo \code{playing} ở pha \code{ready}, mỗi lượt tải bài một lần. S03 ghi khi IFrame báo \code{playing}. Lỗi ghi bị bỏ qua để việc phát tiếp tục. Bản tin đã tải dùng khóa theo ID bản tin, không theo tài khoản, nên khách cũng đọc được. Ca kiểm thử liên quan: TC21--TC23.
+
+\begin{codelisting}
+\caption{\route{mobile/src/lib/history.ts}: ghi lịch sử phát}
+\label{lst:history}
+\begin{contract}
+export function recordPlayback(owner: string, item: Card) {
+  try {
+    const history = readHistory(owner).filter(row => row.id !== item.id);
+    Storage.setItemSync('history.' + owner, JSON.stringify([item, ...history].slice(0, 100)));
+  } catch {
+    // Playback continues if local storage is full.
+  }
+}
+\end{contract}
+\end{codelisting}
+
+\subsubsection{Làm mới metadata YouTube}
+\label{sec:impl-refresh}
+Chính sách YouTube yêu cầu cập nhật hoặc xóa dữ liệu API đã lưu trong thời hạn áp dụng. Tác vụ phải chạy lặp lại an toàn và không để lại dữ liệu ghi dở khi gặp lỗi.
+
+\route{ops/youtube/refresh.py} kết nối PostgreSQL bằng \code{DATABASE_URL}, gọi YouTube Data API bằng \code{YOUTUBE_API_KEY} và xử lý theo lô (Đoạn mã~\ref{lst:refresh}). Mỗi lô là một giao dịch. Câu lệnh \code{for update skip locked} khóa các dòng đang xử lý, nên hai lần chạy chồng nhau không xử lý cùng một video. Video còn khả dụng được cập nhật tiêu đề, tên kênh và ảnh thu nhỏ \code{https}. Video vắng trong phản hồi, đặt riêng tư hoặc cấm nhúng bị chuyển sang \code{withdrawn}, tiêu đề đổi thành “Video không khả dụng”, ảnh bị xóa, ID giữ nguyên. Cả hai trường hợp đều ghi lại \code{checked_at}. Lỗi mạng, lỗi API hay thiếu tiêu đề, tên kênh làm hoàn tác lô hiện tại. Tác vụ in tên lỗi ra \code{stderr} và thoát với mã 1. Các lô trước đó đã ghi xong được giữ. \route{campusbeat-youtube.timer} chạy dịch vụ mỗi ngày, có \code{Persistent=true} để chạy bù sau khi máy tắt và lệch ngẫu nhiên tối đa 15 phút.
+
+\begin{codelisting}
+\caption{\route{ops/youtube/refresh.py}: chọn lô video cần làm mới}
+\label{lst:refresh}
+\begin{contract}
+with db.transaction():
+    rows = db.execute("""
+        select item_id, external_id from private.media
+        where provider = 'youtube' and checked_at < now() - interval '21 days'
+        order by checked_at, item_id limit 50 for update skip locked
+    """).fetchall()
+    if not rows:
+        return
+    videos = lookup([external for _, external in rows], api_key)
+\end{contract}
+\end{codelisting}
+
 \subsection{Cấu hình và triển khai}
 \label{sec:deploy-config}
 Bảng~\ref{tab:env} liệt kê biến môi trường và secrets. Báo cáo chỉ ghi tên biến, giá trị thật nằm trong các tệp \route{.env} đã được \route{.gitignore} chặn.
@@ -177,25 +240,32 @@ Bảng~\ref{tab:env} liệt kê biến môi trường và secrets. Báo cáo ch�
 \route{SUPABASE_PUBLISHABLE_KEYS} hoặc \route{SUPABASE_ANON_KEY} & Edge Functions (Supabase cấp sẵn) & Gọi Auth và RPC với quyền khách hoặc quyền của người gọi. \\
 \route{SUPABASE_SECRET_KEYS} hoặc \route{SUPABASE_SERVICE_ROLE_KEY} & Edge Functions (Supabase cấp sẵn) & Chỉ dùng cho RPC nội bộ và Storage sau khi đã kiểm tra quyền. \\
 \route{SMTP_USER}, \route{SMTP_PASS}, \route{SUPABASE_AUTH_EMAIL_SMTP_ENABLED} & Supabase Auth (\route{.env} ở thư mục gốc) & Bật SMTP Gmail để gửi OTP tới hộp thư thật khi nghiệm thu TC08. \\
+\route{DATABASE_URL} & Tác vụ làm mới YouTube (\route{/etc/campusbeat/youtube.env}) & Chuỗi kết nối PostgreSQL của tài khoản được đọc và cập nhật \code{private.media}, \code{private.items}. \\
+\route{YOUTUBE_API_KEY} & Tác vụ làm mới YouTube (\route{/etc/campusbeat/youtube.env}) & Gọi YouTube Data API khi làm mới metadata. \\
 \bottomrule
 \end{longtable}
+
+Tệp \route{/etc/campusbeat/youtube.env} chỉ root đọc được (quyền 0600). Dịch vụ \code{systemd} chạy với \code{DynamicUser=yes} và nạp tệp này qua \code{EnvironmentFile}.
 
 Lệnh dựng lại môi trường, chạy kiểm thử, build ứng dụng và triển khai lên Supabase trên mây nằm ở Phụ lục~\ref{app:setup}. Khi triển khai cần lưu ý các cấu hình sau.
 \begin{itemize}
 \item \textbf{Migration và seed.} Ba migration trong \route{supabase/migrations/} tạo lược đồ, quyền và RPC. \route{supabase/seed.sql} tạo tài khoản và nội dung mẫu, chỉ dùng cho môi trường thử.
 \item \textbf{Edge Functions.} Cả năm hàm \route{track-stream}, \route{article-cover}, \route{admin-cover}, \route{admin-preview-media} và \route{admin-add-media} đặt \code{verify_jwt} bằng \code{false} trong \route{supabase/config.jsonc}. Mỗi hàm tự kiểm tra tình trạng công khai hoặc tư cách admin (Mục~\ref{sec:api-admin}). Khóa YouTube Data API cần giới hạn theo dịch vụ, và \code{client_id} Jamendo cần thuộc tài khoản dành cho ứng dụng.
-\item \textbf{Auth và SMTP.} \route{supabase/config.jsonc} bật xác nhận email, đặt OTP 6 chữ số, thời hạn OTP 600 giây, khoảng chờ gửi lại 60 giây và mật khẩu tối thiểu 8 ký tự. Thư xác nhận dùng mẫu \route{supabase/templates/confirmation.html} với tiêu đề “Mã xác nhận CampusBeat”. Auth giới hạn 30 thư mỗi giờ và 30 lần xác minh OTP mỗi 5 phút cho mỗi địa chỉ IP. SMTP Gmail tắt mặc định. Đặt \route{SUPABASE_AUTH_EMAIL_SMTP_ENABLED} bằng \code{true} cùng \code{SMTP_USER} và \code{SMTP_PASS} để gửi thư thật, nếu không thư vào Mailpit cục bộ.\citep{supasmtp}
+\item \textbf{Auth và SMTP.} \route{supabase/config.jsonc} bật xác nhận email, đặt OTP 6 chữ số, thời hạn OTP 600 giây, khoảng chờ gửi lại 60 giây và mật khẩu tối thiểu 8 ký tự. Thư xác nhận dùng mẫu \route{supabase/templates/confirmation.html} với tiêu đề “Mã xác nhận CampusBeat”. Thư khôi phục mật khẩu dùng mẫu \route{supabase/templates/recovery.html} với tiêu đề “Khôi phục mật khẩu CampusBeat”, ghi mã có hiệu lực 10 phút. Bản Supabase tự triển khai cần cho phép endpoint \route{/auth/v1/recover} và khai báo mẫu này cho Auth. Auth giới hạn 30 thư mỗi giờ và 30 lần xác minh OTP mỗi 5 phút cho mỗi địa chỉ IP. SMTP Gmail tắt mặc định. Đặt \route{SUPABASE_AUTH_EMAIL_SMTP_ENABLED} bằng \code{true} cùng \code{SMTP_USER} và \code{SMTP_PASS} để gửi thư thật, nếu không thư vào Mailpit cục bộ.\citep{supasmtp}
 \item \textbf{Quyền admin.} Seed chèn dòng \code{private.admins} cho tài khoản thử \route{admin@campusbeat.test}. Với dự án thật, quản trị dự án chèn dòng này bằng SQL cho tài khoản đã xác nhận (Mục~\ref{sec:data-security}).
+\item \textbf{Đăng nhập Google.} Tạo OAuth client trên Google Cloud và khai báo địa chỉ callback HTTPS của Supabase Auth. Bật nhà cung cấp Google trong Supabase Auth và thêm \code{campusbeat://auth/sign-in} vào danh sách địa chỉ chuyển hướng được phép. Scheme \code{campusbeat} khai báo trong \route{mobile/app.json}. Tệp \route{supabase/config.jsonc} hiện chưa bật Google và chỉ cho phép địa chỉ \route{https://127.0.0.1:3000}. Sau khi thêm \code{expo-web-browser} và \code{expo-sqlite}, cần build lại ứng dụng Android. \DIEN{tình trạng cấu hình Google OAuth và kết quả đăng nhập thử bằng tài khoản thật}
+\item \textbf{Tác vụ làm mới YouTube.} Trên máy Linux kết nối được PostgreSQL, đặt \route{refresh.py} trong \route{/opt/campusbeat-youtube}, tạo môi trường ảo và cài \code{psycopg[binary]}. Chép hai unit \route{campusbeat-youtube.service} và \route{campusbeat-youtube.timer} vào \route{/etc/systemd/system} rồi bật timer. Xem kết quả bằng \code{journalctl -u campusbeat-youtube.service}. Các lệnh nằm ở Phụ lục~\ref{app:setup}.
+\item \textbf{Kiểm tra tự động.} \route{.github/workflows/mobile-checks.yml} chạy trên Ubuntu với Node.js 24 ở mỗi lần push và pull request. Quy trình cài thư viện bằng \code{npm ci} theo tệp khóa, rồi chạy \code{typecheck}, \code{lint} và toàn bộ Jest. Quyền của quy trình chỉ là đọc mã nguồn.
 \end{itemize}
 
 \textbf{Điều kiện khi chạy}
 \begin{itemize}
-\item Mạng hoạt động là điều kiện để tra cứu nội dung, lấy ảnh và phát media. Giao diện báo trạng thái ngay khi gửi yêu cầu, tải từng trang và đọc chi tiết khi mở để giảm dữ liệu truyền. Tải lại danh mục hoặc chi tiết kiểm tra tình trạng công bố hiện tại.
-\item Phiên đăng nhập lưu bằng \code{expo-secure-store}, được mã hóa bằng Android Keystore. Ứng dụng không lưu mật khẩu, OTP hoặc dữ liệu media trên thiết bị. Ý định lưu và hàng đợi nghe chỉ nằm trong bộ nhớ ứng dụng. Đăng xuất xóa toàn bộ hàng đợi nhạc và dữ liệu riêng của tài khoản trong bộ nhớ giao diện.
+\item Mạng hoạt động là điều kiện để tra cứu nội dung, lấy ảnh và phát media. Chỉ bản tin đã tải về đọc được khi mất mạng, không kèm ảnh bìa. Giao diện báo trạng thái ngay khi gửi yêu cầu, tải từng trang và đọc chi tiết khi mở để giảm dữ liệu truyền. Tải lại danh mục hoặc chi tiết kiểm tra tình trạng công bố hiện tại. Bản tin đã tải không được kiểm tra lại, nên có thể còn nội dung của bản tin đã sửa hoặc đã gỡ.
+\item Phiên đăng nhập lưu bằng \code{expo-secure-store}, được mã hóa bằng Android Keystore. Ứng dụng không lưu mật khẩu, OTP hoặc tệp nhạc, video trên thiết bị. Ý định lưu và hàng đợi nghe chỉ nằm trong bộ nhớ ứng dụng. Đăng xuất xóa toàn bộ hàng đợi nhạc và dữ liệu riêng của tài khoản trong bộ nhớ giao diện. Bản tin đã tải, playlist và lịch sử nằm trong SQLite và không bị xóa khi đăng xuất (Mục~\ref{sec:local-data}).
 \end{itemize}
 
 \subsection{Giấy phép và điều khoản nhà cung cấp}
 \label{sec:provider-terms}
-Ứng dụng giữ điều khiển, nhận diện YouTube và vùng nhúng đủ kích thước theo tài liệu. Luồng video truyền trực tiếp từ YouTube. CampusBeat lưu tham chiếu, không lưu bản sao video.\citep{youtubeiframe,youtubereq} Tài liệu YouTube yêu cầu cập nhật hoặc loại bỏ dữ liệu API lưu trữ trong thời hạn áp dụng. Ứng dụng chưa tự làm mới metadata YouTube; trước khi phát hành cần thêm tác vụ làm mới định kỳ trước 30 ngày theo chính sách của YouTube. Lệnh phục hồi chỉ đổi trạng thái trong CampusBeat và không tra lại nguồn (Mục~\ref{sec:api-admin}), nên cần rà soát lại dữ liệu khi phục hồi mục cũ.\citep{youtubepolicies}
+Ứng dụng giữ điều khiển, nhận diện YouTube và vùng nhúng đủ kích thước theo tài liệu. Luồng video truyền trực tiếp từ YouTube. CampusBeat lưu tham chiếu, không lưu bản sao video.\citep{youtubeiframe,youtubereq} Tài liệu YouTube yêu cầu cập nhật hoặc loại bỏ dữ liệu API lưu trữ trong thời hạn áp dụng. Tác vụ ở Mục~\ref{sec:impl-refresh} kiểm tra lại mỗi video khi dữ liệu cũ hơn 21 ngày, sớm hơn mốc 30 ngày theo chính sách của YouTube. Lệnh phục hồi chỉ đổi trạng thái trong CampusBeat và không tra lại nguồn (Mục~\ref{sec:api-admin}), nên cần rà soát lại dữ liệu khi phục hồi mục cũ. Với video do tác vụ ẩn, tiêu đề “Video không khả dụng” còn giữ sau khi phục hồi cho đến lần làm mới kế tiếp.\citep{youtubepolicies}
 
 Màn Đang phát ghi tên bài, nghệ sĩ, nguồn Jamendo, liên kết bài gốc và giấy phép của từng bài. Phạm vi sử dụng là phi thương mại và theo giấy phép của từng bài cùng điều khoản API. Dữ liệu seed cần được xác minh quyền sử dụng trước khi đưa vào danh mục. Với cả hai nguồn, việc nhà cung cấp đổi quyền hoặc gỡ nội dung là trạng thái khả dụng nguồn.\citep{jamtracks,jamauth,jamdocs}

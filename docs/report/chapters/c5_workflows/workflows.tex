@@ -4,9 +4,11 @@ Sơ đồ điều hướng giữa các màn hình ở Mục~\ref{sec:ui-nav}.
 
 \subsubsection{Xác thực và tiếp tục thao tác lưu}
 \label{sec:auth-flow}
-Bật Confirm email của Supabase Auth. Đặt mẫu Confirm signup chứa \verb|{{ .Token }}| và hướng dẫn nhập mã trực tiếp trên S09. Định cấu hình SMTP với địa chỉ gửi thuộc miền đã xác minh và gửi thử tới hộp thư thật của ca nghiệm thu. Mật khẩu tối thiểu tám ký tự theo cấu hình đề xuất, kiểm tra cùng quy tắc tại app và Auth. S08 dùng \code{signUp} cho đăng ký và \code{signInWithPassword} cho lần đăng nhập sau. S09 dùng \code{verifyOtp} với \code{type: 'email'}. Gửi lại bằng \code{resend} với \code{type: 'signup'}. Mã sai hoặc hết hạn có thể cùng trả \code{otp_expired}. Hiển thị “Mã không đúng hoặc đã hết hạn”, giữ ô nhập và cho gửi lại theo giới hạn của Auth. Cấu hình Auth trong \route{supabase/config.jsonc} đặt thời hạn OTP 10 phút và khoảng chờ gửi lại 60 giây. Bộ đếm giao diện chỉ hỗ trợ người dùng. Máy chủ xác định thời hạn và giới hạn thực tế.\citep{supaauth,supatemplate,supaotp,suparesend,supasmtp}
- 
-Khi khách bấm Lưu, app nhớ \code{item_id} và tuyến màn hình cùng tham số trong bộ nhớ tiến trình. Chuyển qua ứng dụng email vẫn giữ ý định nếu tiến trình còn sống. Đóng hẳn app, hủy luồng hoặc đăng xuất xóa ý định. Phiên được lưu an toàn để tiếp tục dùng tài khoản, còn ý định lưu chỉ thuộc lần sử dụng hiện tại. Khi trở lại màn đích, đọc lại quyền đọc mục. Nếu mục đã gỡ sau lúc bấm Lưu, hiển thị mục không còn khả dụng. Lỗi ghi tạm thời cho phép Thử lưu lại bằng cùng ID. Máy chủ chống trùng khi gửi lại sau khi mất phản hồi.
+Bật Confirm email của Supabase Auth. Đặt mẫu Confirm signup chứa \verb|{{ .Token }}| và hướng dẫn nhập mã trực tiếp trên S09. Định cấu hình SMTP với địa chỉ gửi thuộc miền đã xác minh và gửi thử tới hộp thư thật của ca nghiệm thu. Mật khẩu tối thiểu tám ký tự theo cấu hình đề xuất, kiểm tra cùng quy tắc tại app và Auth. S08 dùng \code{signUp} cho đăng ký và \code{signInWithPassword} cho lần đăng nhập sau. S09 dùng \code{verifyOtp} với \code{type: 'email'}. Gửi lại bằng \code{resend} với \code{type: 'signup'}. Mã sai hoặc hết hạn có thể cùng trả \code{otp_expired}. Hiển thị “Mã không đúng hoặc đã hết hạn”, giữ ô nhập và cho gửi lại theo giới hạn của Auth. Cấu hình Auth trong \route{supabase/config.jsonc} đặt thời hạn OTP 10 phút và khoảng chờ gửi lại 60 giây. Bộ đếm giao diện chỉ hỗ trợ người dùng. Máy chủ xác định thời hạn và giới hạn thực tế.\citep{supaauth,supatemplate,supaotp,suparesend,supasmtp} Bộ đếm tính theo thời điểm hết lượt chờ và cập nhật khi ứng dụng trở lại từ ứng dụng email, nên không chậm hơn thời gian thật. Khi đăng nhập bằng email chưa xác nhận, S08 mở S09 mà chưa gửi mã, nên người dùng có thể yêu cầu gửi mã ngay.
+
+Sau bản MVP, S08 có thêm hai đường vào (Hình~\ref{fig:seq-uc06-extra}). \textbf{Khôi phục mật khẩu} mở S15. Người dùng nhập email, ứng dụng gọi A25 và luôn hiện “Nếu email đã đăng ký, bạn sẽ nhận được mã khôi phục”. Thư dùng mẫu \route{supabase/templates/recovery.html} có mã \verb|{{ .Token }}|. Người dùng nhập mã 6 chữ số, A26 xác minh mã với \code{type: 'recovery'} và cấp phiên. Sau đó người dùng đặt mật khẩu mới từ 8 ký tự qua A27 và về S07. Luồng này không gửi lệnh lưu đang chờ. \textbf{Tiếp tục với Google} gọi \code{signInWithOAuth} với \code{skipBrowserRedirect}, mở địa chỉ A28 bằng \code{openAuthSessionAsync} và chờ địa chỉ trả về \code{campusbeat://auth/sign-in}. Ứng dụng kiểm tra scheme, host và đường dẫn, lấy tham số \code{code} rồi đổi lấy phiên bằng A29 theo PKCE. Có phiên thì xử lý như đăng nhập bằng mật khẩu, kể cả yêu cầu lưu đang chờ. Người dùng đóng trình duyệt thì S08 giữ nguyên, không báo lỗi. Địa chỉ trả về sai hoặc đổi mã thất bại thì báo “Không đăng nhập được bằng Google”.
+
+Khi khách bấm Lưu, app nhớ \code{item_id}, tiêu đề và tuyến màn hình cùng tham số trong bộ nhớ tiến trình. S08 hiện tên mục đang chờ lưu. Chuyển qua ứng dụng email vẫn giữ ý định nếu tiến trình còn sống. Đóng hẳn app, hủy luồng, bấm Back hệ thống ở S08 hoặc đăng xuất xóa ý định. Chuyển tiếp từ S08 sang S09 vẫn giữ ý định. Phiên được lưu an toàn để tiếp tục dùng tài khoản, còn ý định lưu chỉ thuộc lần sử dụng hiện tại. Khi trở lại màn đích, đọc lại quyền đọc mục. Nếu mục đã gỡ sau lúc bấm Lưu, hiển thị mục không còn khả dụng. Lỗi ghi tạm thời cho phép Thử lưu lại bằng cùng ID. Máy chủ chống trùng khi gửi lại sau khi mất phản hồi.
 
 \begin{figure}[H]
 \centering
@@ -16,19 +18,22 @@ Khi khách bấm Lưu, app nhớ \code{item_id} và tuyến màn hình cùng tha
 \node[otpbox,text width=4.9cm,below=of sign,xshift=-4.8cm] (pass) {A08 · Đăng nhập bằng mật khẩu\\Sai thông tin thì thử lại};
 \node[otpbox,text width=4.9cm,below=of sign,xshift=4.8cm] (reg) {A07 · Đăng ký\\Máy chủ gửi OTP qua SMTP};
 \node[otpbox,text width=4.9cm,below=of reg] (otp) {S09 · A09 nhập và xác nhận OTP\\A10 gửi lại khi cần};
+\node[otpbox,text width=3.6cm,below=of sign] (google) {Google · A28, A29\\qua trình duyệt};
 \node[otpbox,text width=4.9cm,below=3mm of otp,xshift=-4.8cm] (session) {Nhận phiên hợp lệ\\A05 · Gửi lệnh lưu};
 \node[otpbox,text width=4.9cm,below=of session,xshift=-4.4cm] (ok) {Thành công\\Quay về màn cũ, hiện Đã lưu};
 \node[otpbox,text width=4.9cm,below=of session,xshift=4.4cm] (fail) {Ghi lỗi\\Quay về, giữ phiên, cho thử lại};
 \draw[flowedge] (start)--(sign);
 \draw[flowedge] (sign)--(pass);
 \draw[flowedge] (sign)--(reg);
+\draw[flowedge] (sign)--(google);
 \draw[flowedge] (reg)--(otp);
+\draw[flowedge] (google)--(session);
 \draw[flowedge] (pass.south)|-(session.west);
 \draw[flowedge] (otp.south)--(otp.south |- session.east)--node[flowlabel,above]{Mã hợp lệ}(session.east);
 \draw[flowedge] (session)--(ok);
 \draw[flowedge] (session)--(fail);
 \end{tikzpicture}
-\caption[Lưu nội dung sau khi xác thực]{Lưu sau đăng nhập hoặc đăng ký OTP. Hủy hay đóng app kết thúc nhánh lưu chờ.}
+\caption[Lưu nội dung sau khi xác thực]{Lưu sau đăng nhập bằng mật khẩu, đăng ký OTP hoặc đăng nhập Google. Hủy, bấm Back ở S08 hay đóng app kết thúc nhánh lưu chờ.}
 \label{fig:otpflow}
 \end{figure}
 
@@ -54,7 +59,8 @@ Với bản tin, S13 kiểm tra trường bắt buộc, tải ảnh bìa mới l
 \begin{enumerate}
 \item Khi chọn bài trong Nhạc, danh sách kết quả hoặc Thư viện, ghi lại thứ tự các hàng đã tải trong danh sách tại thời điểm chọn và giữ các ID bài hát phía sau. Với Trang chủ, dùng thứ tự nhóm Nhạc đang hiển thị. Nếu xuất phát từ Thư viện Tất cả thì chỉ lấy các bài hát phía sau. Mục vừa ẩn không được phát. Kết quả tìm kiếm hoặc lọc thay đổi sau đó không sửa hàng đợi hiện tại.
 \item Mỗi lần bắt đầu bài, yêu cầu URL stream mới. Nếu phát bài do người dùng chọn mà nguồn lỗi thì hiển thị lỗi và cho thử lại. Khi hết bài, duyệt các ID kế tiếp theo thứ tự đã ghi, bỏ qua bài đã gỡ hoặc được xác định không khả dụng ở nguồn. Lỗi mạng tạm thời dừng chuyển bài và cho thử lại mục đang xét. Hết danh sách thì dừng. Nút Bài sau dùng cùng quy tắc, Bài trước quay về bài khả dụng đã phát trong phiên này.
-\item Vào S03 khi đang nghe nhạc vẫn tiếp tục nghe tới khi IFrame báo \code{PLAYING}. Khi đó dừng tạm nhạc tại vị trí hiện tại. Chặn phát nhạc từ thanh thu gọn, màn Đang phát hoặc điều khiển Android trong khi video giữ phiên phát. Khi rời S03 hoặc Android đưa ứng dụng xuống nền, dừng và hủy IFrame. Nhạc tiếp tục sau khi người dùng bấm Phát tiếp.
+\item Vào S03 khi đang nghe nhạc vẫn tiếp tục nghe tới khi IFrame báo \code{PLAYING}. Khi đó dừng tạm nhạc tại vị trí hiện tại. Chặn phát nhạc từ thanh thu gọn, màn Đang phát hoặc điều khiển Android trong khi video giữ phiên phát. Video trả phiên phát khi tạm dừng, phát hết, gặp lỗi, khi người dùng rời S03 hoặc khi Android đưa ứng dụng xuống nền. Hai trường hợp cuối còn dừng và hủy IFrame. Nhạc tiếp tục sau khi người dùng bấm Phát tiếp. Nếu video bắt đầu phát trong lúc bài nhạc đang chờ URL từ A13, khi URL về bài được chuẩn bị nhưng không tự phát, kể cả khi người dùng đã rời S03.
+\item Từ S17, người dùng phát một playlist bắt đầu từ bài được chọn. Hàng đợi là các bài trong playlist theo thứ tự đã thêm và tuân theo quy tắc ở bước 2. Khi trình phát nhạc hoặc IFrame báo đang phát và có phiên, ứng dụng ghi mục vào lịch sử trên thiết bị. Mỗi lượt tải bài chỉ ghi một lần.
 \item Khi quay lại ứng dụng từ Home hoặc màn khóa, trình phát nhạc và vị trí khớp với điều khiển media của Android. Danh sách và vị trí phát chỉ phục vụ phiên nghe hiện tại. Khi mở lại sau khi ứng dụng đã bị đóng hẳn thì bắt đầu phiên mới.
 \end{enumerate}
 
@@ -84,15 +90,15 @@ Hình~\ref{fig:player-state} tóm tắt các quy tắc trên thành các trạng
 \draw[flowedge] (pause.north east)--node[lbl,left,pos=.45]{Bài sau/\\Bài trước}(load.south west);
 \draw[flowedge] (play.south) |- node[lbl,above,pos=.75]{video bắt đầu phát} (video.east);
 \draw[flowedge] ([xshift=-3mm]pause.south)--node[lbl,left]{video bắt đầu\\phát}([xshift=-3mm]video.north);
-\draw[flowedge] ([xshift=3mm]video.north)--node[lbl,right]{rời màn video,\\xuống nền\\hoặc video lỗi}([xshift=3mm]pause.south);
+\draw[flowedge] ([xshift=3mm]video.north)--node[lbl,right]{video tạm dừng, hết,\\lỗi, rời màn video\\hoặc xuống nền}([xshift=3mm]pause.south);
 \end{tikzpicture}
-\caption{Trạng thái của trình phát nhạc}
+\caption[Trạng thái của trình phát nhạc]{Trạng thái của trình phát nhạc. Nếu video bắt đầu phát khi đang tải, bài vừa tải chuyển sang Nhường video hoặc Tạm dừng thay vì Đang phát.}
 \label{fig:player-state}
 \end{figure}
 
 \subsubsection{Đặc tả thao tác}
 \label{sec:uc-sequences}
-Hình~\ref{fig:seq-uc01} đến Hình~\ref{fig:seq-uc11} đặc tả thao tác của từng ca sử dụng bằng sơ đồ tuần tự. Chú thích hình nêu điểm vào và tiền điều kiện. Các khung \textsf{alt}, \textsf{opt}, \textsf{loop} và \textsf{break} nêu nhánh rẽ và ngoại lệ. Khung \textsf{ref} dẫn tới ca sử dụng khác. Mũi tên nét đứt là phản hồi.
+Hình~\ref{fig:seq-uc01} đến Hình~\ref{fig:seq-uc11} đặc tả thao tác của từng ca sử dụng bằng sơ đồ tuần tự. Hình~\ref{fig:seq-uc06-extra} bổ sung hai luồng xác thực sau bản MVP. Chú thích hình nêu điểm vào và tiền điều kiện. Các khung \textsf{alt}, \textsf{opt}, \textsf{loop} và \textsf{break} nêu nhánh rẽ và ngoại lệ. Khung \textsf{ref} dẫn tới ca sử dụng khác. Mũi tên nét đứt là phản hồi.
 
 % Thu hẹp khoảng cách quanh các hình tuần tự để mỗi trang chứa được hai hình.
 {\setlength{\intextsep}{8pt plus 2pt minus 2pt}

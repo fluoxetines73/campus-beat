@@ -49,11 +49,13 @@ Phần này nêu các công nghệ chính và lý do chọn. Cách tích hợp c
 
 \textbf{React Native, TypeScript và Expo development build:} Nhóm viết ứng dụng Android bằng React Native và TypeScript, dùng \code{expo-router} để điều hướng giữa các màn hình. Nhóm chuyển từ mã mẫu Flutter sang React Native để ứng dụng và Edge Functions của Supabase dùng chung một ngôn ngữ là TypeScript, đồng thời tận dụng các thư viện Expo như \texttt{expo-audio} có sẵn phát nhạc nền và điều khiển trên màn khóa. Expo development build cần thiết vì cấu hình phát nền là cấu hình gốc, Expo Go không cho thay đổi.\citep{expo-dev,expoaudio}
 
-\textbf{Supabase Auth:} Supabase Auth quản lý đăng ký, xác nhận email bằng mã OTP, đăng nhập bằng mật khẩu và làm mới phiên. Ứng dụng gọi dịch vụ qua thư viện \code{@supabase/supabase-js} nên nhóm không phải tự viết máy chủ xác thực.\citep{supaauth,supaotp}
+\textbf{Supabase Auth:} Supabase Auth quản lý đăng ký, xác nhận email bằng mã OTP, đăng nhập bằng mật khẩu và làm mới phiên. Sau bản MVP, ứng dụng dùng thêm hai chức năng có sẵn của dịch vụ: khôi phục mật khẩu bằng mã OTP và đăng nhập Google qua OAuth với PKCE. Ứng dụng gọi dịch vụ qua thư viện \code{@supabase/supabase-js} nên nhóm không phải tự viết máy chủ xác thực.\citep{supaauth,supaotp}
+
+\textbf{expo-sqlite và expo-web-browser:} \code{expo-sqlite} cung cấp SQLite trong ứng dụng. Nhóm dùng kho khóa và giá trị \code{expo-sqlite/kv-store} để lưu bản tin đã tải, playlist và lịch sử phát trên thiết bị. \code{expo-web-browser} mở trang đăng nhập Google trong trình duyệt của hệ thống và nhận địa chỉ trả về ứng dụng (Mục~\ref{sec:auth-flow}, \ref{sec:local-data}).
 
 \textbf{PostgreSQL, RLS và RPC:} Dữ liệu nằm trong PostgreSQL của Supabase. RLS kiểm soát quyền đọc và ghi theo từng hàng. Ứng dụng truy cập dữ liệu qua các hàm RPC đã định nghĩa, không truy cập bảng trực tiếp (Mục~\ref{sec:data-security}).\citep{supa-api,supa-rls}
 
-\textbf{Edge Functions và Storage:} Edge Functions giữ khóa YouTube Data API và Jamendo trên máy chủ, kiểm tra nguồn khi quản trị viên thêm mục. Storage riêng tư lưu ảnh bìa bản tin và chỉ trả ảnh qua hàm có kiểm tra quyền.\citep{supafunctionauth,supa-storage}
+\textbf{Edge Functions và Storage:} Edge Functions giữ khóa YouTube Data API và Jamendo trên máy chủ, kiểm tra nguồn khi quản trị viên thêm mục. Tác vụ làm mới metadata YouTube chạy riêng trên máy chủ Linux (Mục~\ref{sec:youtube-refresh}). Storage riêng tư lưu ảnh bìa bản tin và chỉ trả ảnh qua hàm có kiểm tra quyền.\citep{supafunctionauth,supa-storage}
 
 \textbf{YouTube IFrame Player API:} Trình phát chính thức của YouTube phát video trong WebView qua thư viện \code{react-native-webview}. Cách này đáp ứng yêu cầu nhúng của YouTube và ứng dụng không lưu bản sao video (Mục~\ref{sec:youtube}, \ref{sec:provider-terms}).\citep{youtubeiframe,youtubereq}
 

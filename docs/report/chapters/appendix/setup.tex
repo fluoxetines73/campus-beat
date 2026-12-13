@@ -41,14 +41,14 @@ Trên Android 17, ứng dụng cần quyền truy cập mạng cục bộ để 
 adb shell pm grant dev.campusbeat.mobile android.permission.ACCESS_LOCAL_NETWORK
 \end{contract}
 
-Ở các lần sau, chỉ cần chạy \code{supabase start}, \code{functions serve} rồi \code{npm start} trong \route{mobile/}. Chạy lại \code{npm run android} khi \route{package.json} hoặc \route{app.json} thay đổi. Khi có migration mới, chạy \code{supabase db reset} để áp lại toàn bộ migration và seed. Lệnh này xóa mọi dữ liệu tạo thêm.
+Ở các lần sau, chỉ cần chạy \code{supabase start}, \code{functions serve} rồi \code{npm start} trong \route{mobile/}. Chạy lại \code{npm run android} khi \route{package.json} hoặc \route{app.json} thay đổi. Bản build trước pull request \#16 và \#17 chưa có \code{expo-web-browser} và \code{expo-sqlite}, nên cần chạy \code{npm ci} và \code{npm run android} lại. Khi có migration mới, chạy \code{supabase db reset} để áp lại toàn bộ migration và seed. Lệnh này xóa mọi dữ liệu tạo thêm.
 
 \subsection{Chạy kiểm thử}
 \begin{contract}
 cd mobile
 npm run typecheck                   # kiểm tra kiểu TypeScript
 npm run lint                        # ESLint theo cấu hình Expo
-npm test                            # 21 unit test Jest cho hàng đợi nhạc
+npm test                            # 27 test Jest: 21 hàng đợi nhạc, 6 hồi quy
 cd ..
 
 npx --yes supabase@3.4.0 test db    # 64 test pgTAP
@@ -56,7 +56,7 @@ npx --yes supabase@3.4.0 db reset
 bash supabase/tests/acceptance/api.sh   # 76 kiểm tra API, cần curl và jq
 npx --yes supabase@3.4.0 db reset
 \end{contract}
-Script API ghi dữ liệu thử và gọi YouTube, Jamendo thật, nên cần Edge Functions đang chạy và cần \code{db reset} trước và sau khi chạy. Các ca giao diện chạy theo cột thao tác của Bảng~\ref{tab:ca-kiem-thu}.
+Script API ghi dữ liệu thử và gọi YouTube, Jamendo thật, nên cần Edge Functions đang chạy và cần \code{db reset} trước và sau khi chạy. Các ca giao diện chạy theo cột thao tác của Bảng~\ref{tab:ca-kiem-thu}. Ba lệnh kiểm tra trong \route{mobile/} cũng chạy tự động trên GitHub Actions ở mỗi lần push và pull request.
 
 \subsection{Triển khai lên Supabase trên mây}
 Các lệnh dưới đây là lệnh chuẩn của Supabase CLI. Nhóm chưa chạy chúng trên một dự án thật (Mục~\ref{sec:test-gaps}).
@@ -67,4 +67,18 @@ npx --yes supabase@3.4.0 db push                  # áp migration, bỏ seed
 npx --yes supabase@3.4.0 secrets set --env-file supabase/functions/.env
 npx --yes supabase@3.4.0 functions deploy         # triển khai cả năm hàm
 \end{contract}
-Sau khi triển khai, quản trị dự án đặt SMTP cho Auth trên trang quản lý Supabase, rồi chèn dòng \code{private.admins} cho tài khoản quản trị đã xác nhận bằng SQL. Trong \route{mobile/.env.local}, đổi \code{EXPO_PUBLIC_SUPABASE_URL} và publishable key sang giá trị của dự án mới rồi build lại ứng dụng. Bản release dựng bằng \code{npx expo run:android --variant release} cần khóa ký riêng. Nhóm chưa dùng bản release để nghiệm thu.
+Sau khi triển khai, quản trị dự án đặt SMTP và mẫu thư khôi phục mật khẩu cho Auth trên trang quản lý Supabase, rồi chèn dòng \code{private.admins} cho tài khoản quản trị đã xác nhận bằng SQL. Để dùng đăng nhập Google, bật nhà cung cấp Google với OAuth client của nhóm và thêm \code{campusbeat://auth/sign-in} vào danh sách địa chỉ chuyển hướng (Mục~\ref{sec:deploy-config}). Trong \route{mobile/.env.local}, đổi \code{EXPO_PUBLIC_SUPABASE_URL} và publishable key sang giá trị của dự án mới rồi build lại ứng dụng. Bản release dựng bằng \code{npx expo run:android --variant release} cần khóa ký riêng. Nhóm chưa dùng bản release để nghiệm thu.
+
+\subsection{Tác vụ làm mới metadata YouTube}
+Các bước dưới đây theo \route{ops/youtube/README.md}, chạy với quyền root trên máy Linux kết nối được PostgreSQL. Tệp \route{/etc/campusbeat/youtube.env} chứa \code{DATABASE_URL} và \code{YOUTUBE_API_KEY}, quyền 0600.
+\begin{contract}
+mkdir -p /opt/campusbeat-youtube
+cp ops/youtube/refresh.py /opt/campusbeat-youtube/
+python3 -m venv /opt/campusbeat-youtube/venv
+/opt/campusbeat-youtube/venv/bin/pip install "psycopg[binary]>=3.2,<4"
+cp ops/youtube/campusbeat-youtube.service ops/youtube/campusbeat-youtube.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl start campusbeat-youtube.service      # chạy thử một lần
+systemctl enable --now campusbeat-youtube.timer
+journalctl -u campusbeat-youtube.service        # xem kết quả
+\end{contract}

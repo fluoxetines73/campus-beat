@@ -18,5 +18,7 @@ Xác nhận email & Mã OTP nhập trong ứng dụng & Liên kết xác nhận 
 Truy cập dữ liệu & Schema \code{private} và RPC & Cho ứng dụng truy cập bảng trực tiếp & Chỉ công bố các thao tác đã định nghĩa. Quyền được kiểm tra trong hàm. Quyền truy cập bảng của \code{anon} và \code{authenticated} bị thu hồi (Mục~\ref{sec:data-security}). \\
 Gỡ nội dung & Gỡ mềm bằng trạng thái \code{withdrawn} & Xóa bản ghi & Giữ nguyên ID và các dòng đã lưu trong Thư viện. Mục được phục hồi với cùng ID (Mục~\ref{sec:publish-flow}). \\
 Phân trang & Cursor theo (thời điểm, ID) & Offset & Không lặp mục giữa hai trang (Mục~\ref{sec:apiconventions}). \\
+Đăng nhập Google & Trình duyệt hệ thống và PKCE & Trang đăng nhập trong WebView của ứng dụng & Ứng dụng không thấy mật khẩu Google. Mã ủy quyền trả về qua scheme \code{campusbeat://} chỉ đổi được phiên khi có mã bí mật PKCE do ứng dụng giữ (Mục~\ref{sec:auth-flow}). \\
+Bản tin tải về, playlist, lịch sử & SQLite trên thiết bị & Bảng mới trong PostgreSQL & Không cần migration, RPC hay RLS mới và đọc được khi mất mạng. Đổi lại dữ liệu không đồng bộ giữa các thiết bị (Mục~\ref{sec:local-data}). \\
 \bottomrule
 \end{longtable}
